@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-xCord-r21@local",
+    "version": "1.15.19-xCord-r22@local",
     "files": [
         {
             "name": "patcher.js",
@@ -14,7 +14,7 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "a998f0615bf0f9ca8b70549190bbfce0ef86b54b265788fce9ccc4dcec3c8125"
+            "sha256": "a9466ef25447ffa39ca683bc54da2b99c63603e35a54d2924ea9cd3709a7ead0"
         },
         {
             "name": "renderer.css",
@@ -34,7 +34,7 @@
         {
             "name": "vencordDesktopRenderer.js",
             "dest": "dist/vencordDesktopRenderer.js",
-            "sha256": "e69dcee3c0ad97b208e4cd3994eee53678280d38980cc177c3acd1c0b9272e97"
+            "sha256": "90e6a75d6a93af31b3f836f3330fbe92cd8189bb417b6164def11281b50f2bb9"
         },
         {
             "name": "vencordDesktopRenderer.css",
@@ -44,7 +44,7 @@
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "4985b24f03e13fa6a9cb3ea089b798581763188e24c519c430e60dbc92b594ed"
+            "sha256": "7375322a9bec27f6b2e95463630f65d3affd456bd1a75860e56a9dbfb65b6f9e"
         },
         {
             "name": "xCordUpdate.ps1",
@@ -54,7 +54,7 @@
         {
             "name": "xCordWatch.ps1",
             "dest": "xCordWatch.ps1",
-            "sha256": "857265eea70b32321a38bd6fb9bd61c12bd8a0f84afd483dba0f66f50437c9c6"
+            "sha256": "71c7035ff19c4a4d3e25ebc19ff11a3a955bba77a0a0f602c190da452272ea4b"
         },
         {
             "name": "watch.cmd",
