@@ -65,6 +65,21 @@ try {
     }
 
     Set-Content -Path (Join-Path $Target "dist\version.txt") -Value $manifest.version -NoNewline
+
+    try {
+        $watchCmd = Join-Path $Target "watch.cmd"
+        if (Test-Path $watchCmd) {
+            $taskCommand = '"' + $watchCmd + '"'
+            & schtasks /Create /TN "xCord Update Watcher" /TR $taskCommand /SC ONLOGON /RL LIMITED /F | Out-Null
+            $query = & schtasks /Query /TN "xCord Update Watcher" /FO CSV /NH | Out-String
+            if ($query -notmatch "Running") {
+                & schtasks /Run /TN "xCord Update Watcher" | Out-Null
+            }
+        }
+    } catch {
+        Write-Host ("Watcher install skipped: " + $_.Exception.Message)
+    }
+
     Write-Host ("UPDATED " + $manifest.version)
     exit 0
 } catch {
