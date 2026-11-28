@@ -1,0 +1,70 @@
+{
+    "version": "1.15.19-xCord@local",
+    "files": [
+        {
+            "name": "patcher.js",
+            "dest": "dist/patcher.js",
+            "sha256": "27ad866150af59df1acd2ebbe78a218578ae1bb4ea826388f7dadbb7fff678c5"
+        },
+        {
+            "name": "preload.js",
+            "dest": "dist/preload.js",
+            "sha256": "b78c3f5c2b7fb3ef0ef8c3a650220a55f537f0d41cb40d28e24d2af287063141"
+        },
+        {
+            "name": "renderer.js",
+            "dest": "dist/renderer.js",
+            "sha256": "e9e54d638e2124a971f958c2cd0b6696ff9576ca34c89fab5cee06ed4b6e48bf"
+        },
+        {
+            "name": "renderer.css",
+            "dest": "dist/renderer.css",
+            "sha256": "c943b3636f7aae0788e4a9cc9eddb6d82b629e6074e440268f1f0d83f8f887b6"
+        },
+        {
+            "name": "vencordDesktopMain.js",
+            "dest": "dist/vencordDesktopMain.js",
+            "sha256": "d404e801dba414e0c82a3d44aad018f3dcec91bc9e6b80558c131bcc286ec32d"
+        },
+        {
+            "name": "vencordDesktopPreload.js",
+            "dest": "dist/vencordDesktopPreload.js",
+            "sha256": "47a5a74fafd6d5a81c9ea5f75d259f627125f8b9327a47ec2f6e8fc89fadcdc6"
+        },
+        {
+            "name": "vencordDesktopRenderer.js",
+            "dest": "dist/vencordDesktopRenderer.js",
+            "sha256": "7743295263df166becc14c9e924015684e232fd1ca4fea1f3ef509b4c4d70745"
+        },
+        {
+            "name": "vencordDesktopRenderer.css",
+            "dest": "dist/vencordDesktopRenderer.css",
+            "sha256": "c943b3636f7aae0788e4a9cc9eddb6d82b629e6074e440268f1f0d83f8f887b6"
+        },
+        {
+            "name": "version.txt",
+            "dest": "dist/version.txt",
+            "sha256": "cfe70bae4de9d72b008fb65ca6369029e30db14bc4df51a5eaad7185b5244eb0"
+        },
+        {
+            "name": "install.cmd",
+            "dest": "install.cmd",
+            "sha256": "01d79769e0b2fe9e8ee02f1e32cf690ebd4c7246197aa0372e9fa0179b69cba7"
+        },
+        {
+            "name": "update.cmd",
+            "dest": "update.cmd",
+            "sha256": "873ab83cdcdc7648f2c9219f13d46597468c941d5ef793d969bcd87d5c4ea94d"
+        },
+        {
+            "name": "uninstall.cmd",
+            "dest": "uninstall.cmd",
+            "sha256": "f8714f135a3dcaacd102956897cb984070764aa6a88aa28b8770f1869c542c5a"
+        },
+        {
+            "name": "init.cmd",
+            "dest": "init.cmd",
+            "sha256": "f7277e3e1a7e6946e2ee31231548a4aa7c5880fa06bfaec65a8a385fc89c7a8a"
+        }
+    ]
+}
