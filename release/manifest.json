@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-xCord-r20@local",
+    "version": "1.15.19-xCord-r21@local",
     "files": [
         {
             "name": "patcher.js",
@@ -14,7 +14,7 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "24fb13577a04b8a569e4d1982105ccfc7124454fb537474fcd8b6953a431f93d"
+            "sha256": "a998f0615bf0f9ca8b70549190bbfce0ef86b54b265788fce9ccc4dcec3c8125"
         },
         {
             "name": "renderer.css",
@@ -34,7 +34,7 @@
         {
             "name": "vencordDesktopRenderer.js",
             "dest": "dist/vencordDesktopRenderer.js",
-            "sha256": "680af4974d83f226ba5630aaf5622fee05628a965f30472e3e33cba4afa2e687"
+            "sha256": "e69dcee3c0ad97b208e4cd3994eee53678280d38980cc177c3acd1c0b9272e97"
         },
         {
             "name": "vencordDesktopRenderer.css",
@@ -44,7 +44,37 @@
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "6953998d4370845b39578ee70ed38ad3c5036676e1891e68233da2daeff39f23"
+            "sha256": "4985b24f03e13fa6a9cb3ea089b798581763188e24c519c430e60dbc92b594ed"
+        },
+        {
+            "name": "xCordUpdate.ps1",
+            "dest": "xCordUpdate.ps1",
+            "sha256": "d5b6684ac3c5fa5290c58a7db3f780eefa1babd91a4639f3103deb1a7d52e1fd"
+        },
+        {
+            "name": "xCordWatch.ps1",
+            "dest": "xCordWatch.ps1",
+            "sha256": "857265eea70b32321a38bd6fb9bd61c12bd8a0f84afd483dba0f66f50437c9c6"
+        },
+        {
+            "name": "watch.cmd",
+            "dest": "watch.cmd",
+            "sha256": "f3df18e34be1304fc218835496faa286b90368941f83af4d4fc3f15c4c5bf96e"
+        },
+        {
+            "name": "install.cmd",
+            "dest": "install.cmd",
+            "sha256": "08dea7a36a3dded88a09579f37d412ab0d10c5f6e49f64b0349edde3c0f771ea"
+        },
+        {
+            "name": "update.cmd",
+            "dest": "update.cmd",
+            "sha256": "873ab83cdcdc7648f2c9219f13d46597468c941d5ef793d969bcd87d5c4ea94d"
+        },
+        {
+            "name": "uninstall.cmd",
+            "dest": "uninstall.cmd",
+            "sha256": "2832b39a9ce551ccf959ca862c5e8ae513284a87c1c57a21f1d3995feb3656c1"
         }
     ]
 }
