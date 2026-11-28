@@ -26,10 +26,10 @@ mkdir "%TARGET%\dist" 2>nul
 mkdir "%TARGET%\settings" 2>nul
 if not exist "%TARGET%\settings\settings.json" if exist "%USERPROFILE%\Vencord\settings" xcopy /E /I /Y "%USERPROFILE%\Vencord\settings\*" "%TARGET%\settings\" >nul
 if not exist "%TARGET%\settings\settings.json" if exist "%APPDATA%\xCord\settings" xcopy /E /I /Y "%APPDATA%\xCord\settings\*" "%TARGET%\settings\" >nul
-copy /Y "%SRC%*.js" "%TARGET%\dist\" >nul
-copy /Y "%SRC%*.css" "%TARGET%\dist\" >nul
-copy /Y "%SRC%*.txt" "%TARGET%\dist\" >nul
-copy /Y "%SRC%VencordInstallerCli.exe" "%TARGET%\" >nul
+if exist "%SRC%*.js" copy /Y "%SRC%*.js" "%TARGET%\dist\" >nul
+if exist "%SRC%*.css" copy /Y "%SRC%*.css" "%TARGET%\dist\" >nul
+if exist "%SRC%*.txt" copy /Y "%SRC%*.txt" "%TARGET%\dist\" >nul
+if exist "%SRC%VencordInstallerCli.exe" copy /Y "%SRC%VencordInstallerCli.exe" "%TARGET%\" >nul
 copy /Y "%SRC%install.cmd" "%TARGET%\" >nul
 copy /Y "%SRC%update.cmd" "%TARGET%\" >nul
 copy /Y "%SRC%uninstall.cmd" "%TARGET%\" >nul
