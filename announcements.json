@@ -7,6 +7,13 @@
             "body": "Patch notes 1.15.19 : page Update, inbox, Bot Manager, NoTrack, messages globaux et installateur. Télécharge la nouvelle build pour activer l'auto-update distant.",
             "url": "https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe",
             "buttonText": "Télécharger"
+        },
+        {
+            "id": "xcord-r20-fix-stale-files",
+            "title": "xCord r20 correctif",
+            "body": "Correction d'un auto-update qui pouvait réinstaller d'anciens fichiers et masquer les derniers ajouts. Mets à jour pour retrouver les badges, l'inbox et le RPC.",
+            "url": "https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe",
+            "buttonText": "Mettre à jour"
         }
     ]
 }
