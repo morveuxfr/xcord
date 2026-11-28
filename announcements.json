@@ -2,9 +2,9 @@
     "version": 1,
     "messages": [
         {
-            "id": "xcord-update-1.15.19-xCord-r36@local",
+            "id": "xcord-update-1.15.19-xCord-r37@local",
             "title": "xCord update",
-            "body": "Nouvelle mise à jour 1.15.19-xCord-r36@local disponible. Redémarre votre Discord pour l'appliquer.",
+            "body": "Nouvelle mise à jour 1.15.19-xCord-r37@local disponible. Redémarre votre Discord pour l'appliquer.",
             "url": "https://github.com/morveuxfr/xcord/releases/tag/v1.15.19-xCord",
             "buttonText": "Voir la release"
         },
