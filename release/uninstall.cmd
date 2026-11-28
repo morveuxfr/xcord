@@ -15,8 +15,9 @@ if exist "%CLI%" (
     "%CLI%" --uninstall
 )
 
-echo [xCord] Removing auto-update task...
+echo [xCord] Removing auto-update tasks...
 schtasks /Delete /TN "xCord Auto Update" /F >nul 2>&1
+schtasks /Delete /TN "xCord Update Watcher" /F >nul 2>&1
 
 echo [xCord] Uninstalled. Your settings were kept in %TARGET%.
 exit /b 0
