@@ -26,14 +26,16 @@ mkdir "%TARGET%\dist" 2>nul
 mkdir "%TARGET%\settings" 2>nul
 if not exist "%TARGET%\settings\settings.json" if exist "%USERPROFILE%\Vencord\settings" xcopy /E /I /Y "%USERPROFILE%\Vencord\settings\*" "%TARGET%\settings\" >nul
 if not exist "%TARGET%\settings\settings.json" if exist "%APPDATA%\xCord\settings" xcopy /E /I /Y "%APPDATA%\xCord\settings\*" "%TARGET%\settings\" >nul
-if exist "%SRC%*.js" copy /Y "%SRC%*.js" "%TARGET%\dist\" >nul
-if exist "%SRC%*.css" copy /Y "%SRC%*.css" "%TARGET%\dist\" >nul
-if exist "%SRC%*.txt" copy /Y "%SRC%*.txt" "%TARGET%\dist\" >nul
-if exist "%SRC%VencordInstallerCli.exe" copy /Y "%SRC%VencordInstallerCli.exe" "%TARGET%\" >nul
+if exist "%SRC%version.txt" (
+    if exist "%SRC%*.js" copy /Y "%SRC%*.js" "%TARGET%\dist\" >nul
+    if exist "%SRC%*.css" copy /Y "%SRC%*.css" "%TARGET%\dist\" >nul
+    if exist "%SRC%*.txt" copy /Y "%SRC%*.txt" "%TARGET%\dist\" >nul
+    if exist "%SRC%VencordInstallerCli.exe" copy /Y "%SRC%VencordInstallerCli.exe" "%TARGET%\" >nul
+    copy /Y "%SRC%version.txt" "%TARGET%\dist\" >nul
+)
 copy /Y "%SRC%install.cmd" "%TARGET%\" >nul
 copy /Y "%SRC%update.cmd" "%TARGET%\" >nul
 copy /Y "%SRC%uninstall.cmd" "%TARGET%\" >nul
-copy /Y "%SRC%version.txt" "%TARGET%\dist\" >nul
 
 echo [xCord] Checking remote update...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "& { $api='https://api.github.com/repos/morveuxfr/xcord/contents/release'; $target='%TARGET%'; $headers=@{ 'User-Agent'='xCord-Updater' }; try { $manifestResponse = Invoke-RestMethod -Uri ($api + '/manifest.json') -Headers $headers -UseBasicParsing -ErrorAction Stop; $m = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($manifestResponse.content -replace '\s',''))) | ConvertFrom-Json; $local = ''; if (Test-Path ($target + '/dist/version.txt')) { $local = (Get-Content ($target + '/dist/version.txt') -Raw).Trim() }; $rev={param($v) if ($v -match '-r(\d+)@') { [int]$matches[1] } else { 0 }}; if ($m.version -eq $local -or (& $rev $m.version) -le (& $rev $local)) { Write-Host '[xCord] Already up to date.'; exit 0 }; foreach ($f in $m.files) { $out = Join-Path $target $f.dest; $dir = Split-Path $out -Parent; if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }; $fileResponse = Invoke-RestMethod -Uri ($api + '/' + $f.name) -Headers $headers -UseBasicParsing -ErrorAction Stop; [IO.File]::WriteAllBytes($out, [Convert]::FromBase64String(($fileResponse.content -replace '\s',''))); if ($f.sha256) { $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLowerInvariant(); if ($hash -ne $f.sha256.ToLowerInvariant()) { throw ('Hash mismatch: ' + $f.name) } } }; Set-Content -Path ($target + '/dist/version.txt') -Value $m.version -NoNewline; Write-Host ('[xCord] Remote update installed: ' + $m.version) } catch { Write-Host ('[xCord] Remote update skipped: ' + $_.Exception.Message) } }"
