@@ -24,7 +24,7 @@ const SOURCE_FILE = join(ROOT, "scripts", "xcord-installer.cs");
 const OUTPUT_EXE = join(OUT_DIR, "xCord-Installer.exe");
 const FRAMEWORK_DIR = join(process.env.WINDIR ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319");
 const CSC = join(FRAMEWORK_DIR, "csc.exe");
-const BUILD_VERSION = `1.15.19-xCord-r36@${gitHash}`;
+const BUILD_VERSION = `1.15.19-xCord-r37@${gitHash}`;
 
 /** @type {{ src: string, name: string }[]} */
 const RUNTIME_FILES = [

@@ -6,6 +6,7 @@
 
 import { get as getData, set as setData } from "@api/DataStore";
 import { showNotice } from "@api/Notices";
+import { showNotification } from "@api/Notifications";
 import { Settings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
 import { React } from "@webpack/common";
@@ -82,6 +83,14 @@ export async function checkAnnouncements() {
         await setData(SEEN_KEY, [...seen, ...unseen.map(a => a.id)].slice(-MAX_SEEN));
 
         for (const announcement of unseen) {
+            if (announcement.id.startsWith("xcord-update-")) {
+                void showNotification({
+                    title: announcement.title,
+                    body: announcement.body,
+                    color: "#5865F2"
+                });
+            }
+
             showNotice({
                 message: (
                     <div className="xcord-announcement">

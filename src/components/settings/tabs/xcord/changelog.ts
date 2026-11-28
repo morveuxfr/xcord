@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-xCord-r36",
+    version: "1.15.19-xCord-r37",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -167,7 +167,7 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                 },
                 {
                     title: "Update visible",
-                    detail: "Chaque publication envoie un message xCord : redémarre Discord pour appliquer la mise à jour."
+                    detail: "Chaque publication envoie une notification xCord : redémarre Discord pour appliquer la mise à jour."
                 }
             ]
         },
