@@ -49,7 +49,7 @@
         {
             "name": "install.cmd",
             "dest": "install.cmd",
-            "sha256": "8e5f04d8161d1053b9073e4e56a58b69274ada1c1faf6845b158842ec9b9303d"
+            "sha256": "4f00ed86346de181e6a6314970260b283fc65c87866caab60059e25197cbb7d0"
         },
         {
             "name": "update.cmd",
