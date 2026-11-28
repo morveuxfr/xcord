@@ -11,6 +11,15 @@ function Get-DiscordIds {
     @(Get-Process -Name Discord -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
 }
 
+function Get-DiscordExe {
+    $root = Join-Path $env:LOCALAPPDATA "Discord"
+    Get-ChildItem -Path $root -Directory -Filter "app-*" -ErrorAction SilentlyContinue |
+        ForEach-Object { Join-Path $_.FullName "Discord.exe" } |
+        Where-Object { Test-Path $_ } |
+        Sort-Object |
+        Select-Object -Last 1
+}
+
 $known = Get-DiscordIds
 
 while ($true) {
@@ -29,6 +38,13 @@ while ($true) {
 
             if ($LASTEXITCODE -eq 2) {
                 & $updater --silent
+                Start-Sleep -Seconds 3
+
+                if ((Get-DiscordIds).Count -eq 0) {
+                    $exe = Get-DiscordExe
+                    if ($exe) { Start-Process -FilePath $exe }
+                }
+
                 Start-Sleep -Seconds 10
             }
         }
