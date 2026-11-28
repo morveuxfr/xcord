@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-xCord-r13@local",
+    "version": "1.15.19-xCord-r14@local",
     "files": [
         {
             "name": "patcher.js",
@@ -14,7 +14,7 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "92b28f026f9e659270ace1084188c85f913fcc94854ae9a51e7faefc79cc14ef"
+            "sha256": "3317ca06ee7f570f5e48425b3337b832adba421980661d14801d5c45985a11eb"
         },
         {
             "name": "renderer.css",
@@ -34,7 +34,7 @@
         {
             "name": "vencordDesktopRenderer.js",
             "dest": "dist/vencordDesktopRenderer.js",
-            "sha256": "65b3a44e4ad0f79789022bdb24589e2697ed3e0aab3bc3efc4c9a7d9ff197688"
+            "sha256": "22f451a125e3f44014fb0a6029959b7bf025817bc7384001915a082803f332f8"
         },
         {
             "name": "vencordDesktopRenderer.css",
@@ -44,7 +44,7 @@
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "3448d2169c261d09f9cd14dfd71dbdb75fc1727b9dbc15e113c7fe9158d69b4d"
+            "sha256": "f1869050af61aa543aa9ec747b827f28f950066a67cdd5cf891187d701c0b301"
         }
     ]
 }
