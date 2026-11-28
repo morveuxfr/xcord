@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-xCord-r4@local",
+    "version": "1.15.19-xCord-r5@local",
     "files": [
         {
             "name": "patcher.js",
@@ -44,7 +44,7 @@
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "2eab2b4035413ed2d7d411b8c68573233b52a7792aa5a9f2ac5167106a1b698e"
+            "sha256": "aa40ce4de7b49aa8a6f2963f33e59b7ddaeb9f008b377385d25f04ef3bd0d004"
         }
     ]
 }
