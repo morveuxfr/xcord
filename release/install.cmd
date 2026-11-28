@@ -31,6 +31,9 @@ if exist "%SRC%version.txt" (
     if exist "%SRC%*.css" copy /Y "%SRC%*.css" "%TARGET%\dist\" >nul
     if exist "%SRC%*.txt" copy /Y "%SRC%*.txt" "%TARGET%\dist\" >nul
     if exist "%SRC%VencordInstallerCli.exe" copy /Y "%SRC%VencordInstallerCli.exe" "%TARGET%\" >nul
+    if exist "%SRC%xCordUpdate.ps1" copy /Y "%SRC%xCordUpdate.ps1" "%TARGET%\" >nul
+    if exist "%SRC%xCordWatch.ps1" copy /Y "%SRC%xCordWatch.ps1" "%TARGET%\" >nul
+    if exist "%SRC%watch.cmd" copy /Y "%SRC%watch.cmd" "%TARGET%\" >nul
     copy /Y "%SRC%version.txt" "%TARGET%\dist\" >nul
 )
 copy /Y "%SRC%install.cmd" "%TARGET%\" >nul
@@ -38,7 +41,11 @@ copy /Y "%SRC%update.cmd" "%TARGET%\" >nul
 copy /Y "%SRC%uninstall.cmd" "%TARGET%\" >nul
 
 echo [xCord] Checking remote update...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "& { $api='https://api.github.com/repos/morveuxfr/xcord/contents/release'; $target='%TARGET%'; $headers=@{ 'User-Agent'='xCord-Updater' }; try { $manifestResponse = Invoke-RestMethod -Uri ($api + '/manifest.json') -Headers $headers -UseBasicParsing -ErrorAction Stop; $m = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($manifestResponse.content -replace '\s',''))) | ConvertFrom-Json; $local = ''; if (Test-Path ($target + '/dist/version.txt')) { $local = (Get-Content ($target + '/dist/version.txt') -Raw).Trim() }; $rev={param($v) if ($v -match '-r(\d+)@') { [int]$matches[1] } else { 0 }}; if ($m.version -eq $local -or (& $rev $m.version) -le (& $rev $local)) { Write-Host '[xCord] Already up to date.'; exit 0 }; foreach ($f in $m.files) { $out = Join-Path $target $f.dest; $dir = Split-Path $out -Parent; if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }; $fileResponse = Invoke-RestMethod -Uri ($api + '/' + $f.name) -Headers $headers -UseBasicParsing -ErrorAction Stop; [IO.File]::WriteAllBytes($out, [Convert]::FromBase64String(($fileResponse.content -replace '\s',''))); if ($f.sha256) { $hash = (Get-FileHash $out -Algorithm SHA256).Hash.ToLowerInvariant(); if ($hash -ne $f.sha256.ToLowerInvariant()) { throw ('Hash mismatch: ' + $f.name) } } }; Set-Content -Path ($target + '/dist/version.txt') -Value $m.version -NoNewline; Write-Host ('[xCord] Remote update installed: ' + $m.version) } catch { Write-Host ('[xCord] Remote update skipped: ' + $_.Exception.Message) } }"
+if exist "%TARGET%\xCordUpdate.ps1" (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%TARGET%\xCordUpdate.ps1" -Target "%TARGET%"
+) else (
+    echo [xCord] Updater script missing, skipping remote update...
+)
 
 echo [xCord] Closing Discord...
 taskkill /IM Discord.exe /F >nul 2>&1
@@ -59,6 +66,13 @@ echo [xCord] Installing auto-update task...
 set "TASK_CMD=\"%TARGET%\update.cmd\" --silent"
 schtasks /Create /TN "xCord Auto Update" /TR "!TASK_CMD!" /SC ONLOGON /RL LIMITED /F >nul
 if errorlevel 1 goto :fail
+
+echo [xCord] Installing update watcher...
+set "WATCH_TASK_CMD=\"%TARGET%\watch.cmd\""
+schtasks /Create /TN "xCord Update Watcher" /TR "!WATCH_TASK_CMD!" /SC ONLOGON /RL LIMITED /F >nul
+if errorlevel 1 goto :fail
+schtasks /Query /TN "xCord Update Watcher" /FO CSV /NH | find /I "Running" >nul
+if errorlevel 1 schtasks /Run /TN "xCord Update Watcher" >nul
 
 if "%NO_RESTART%"=="1" goto :done
 tasklist /FI "IMAGENAME eq Discord.exe" | find /I "Discord.exe" >nul
