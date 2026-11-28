@@ -14,6 +14,13 @@
             "body": "Correction d'un auto-update qui pouvait réinstaller d'anciens fichiers et masquer les derniers ajouts. Mets à jour pour retrouver les badges, l'inbox et le RPC.",
             "url": "https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe",
             "buttonText": "Mettre à jour"
+        },
+        {
+            "id": "xcord-r23-restart-updates",
+            "title": "Updates sans réinstaller",
+            "body": "Installe xCord une fois. Les prochaines versions se téléchargent et s'appliquent au redémarrage de Discord.",
+            "url": "https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe",
+            "buttonText": "Voir la release"
         }
     ]
 }
