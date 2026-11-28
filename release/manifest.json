@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-xCord-r2@local",
+    "version": "1.15.19-xCord-r3@local",
     "files": [
         {
             "name": "patcher.js",
@@ -44,12 +44,12 @@
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "90c09e4e632c216abab735b2883fe7064c360a548580b0a46ac3d7c694022d85"
+            "sha256": "541c179e6b0a884803897c4bad5faaef391244867c4f38a30c6384e5451a4caf"
         },
         {
             "name": "install.cmd",
             "dest": "install.cmd",
-            "sha256": "5c6f1a52845cbddcb65d36b463a802378c3ffac299bc2d7be2dd73edf3e4735d"
+            "sha256": "8e5f04d8161d1053b9073e4e56a58b69274ada1c1faf6845b158842ec9b9303d"
         },
         {
             "name": "update.cmd",
