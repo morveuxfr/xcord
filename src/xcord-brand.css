@@ -1,0 +1,1474 @@
+/*
+ * xCord Pro — branding only
+ * Discord's native colors, statuses, badges and media are preserved.
+ * Only xCord marks and glyphs replace the default private-channel icons.
+ */
+
+:root {
+    --xcord-ink: #000000;
+    --xcord-paper: #ffffff;
+    --xcord-line-strong: rgba(255, 255, 255, 0.22);
+
+    --xcord-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath fill='%23fff' d='M5.8 4.8h3.6L12 8.7l2.6-3.9h3.6l-4.8 6.7 4.9 7.7h-3.6L12 14.3 8.7 19.1H5.1l4.9-7.7L5.8 4.8Z'/%3E%3Cpath fill='%23fff' d='M17.2 16.6h5v5l-5-5Z'/%3E%3C/svg%3E");
+    --xcord-friends: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M8.4 4.8h3.1L12 6.8l.5-.8h3.1l-3 4.1 3.2 5.9h-3.2L12 12.4l-2.6 3.6H6.2l3.2-5.9-3-4.1Z'/%3E%3Cpath fill='%23fff' opacity='.68' d='M14.8 12.8h2.4l1.2 1.7 1.2-1.7h2.4l-2.3 3.3 2.3 4.3h-2.4l-1.2-1.9-1.2 1.9h-2.4l2.3-4.3-2.3-3.3Z'/%3E%3C/svg%3E");
+    --xcord-message: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.6 6.2h16.8v11.6H3.6z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M4.2 6.9 12 13l7.8-6.1' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3Cpath d='m10.2 16.2 1.8-2 1.8 2' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E");
+    --xcord-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xcord-discover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 2.4 14.1 9.9 21.6 12l-7.5 2.1L12 21.6 9.9 14.1 2.4 12l7.5-2.1L12 2.4Z'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23000'/%3E%3C/svg%3E");
+    --xcord-favorite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 2.8 14.7 9.3 21.2 12l-6.5 2.7L12 21.2 9.3 14.7 2.8 12l6.5-2.7L12 2.8Z'/%3E%3Cpath fill='%23000' d='M12 8.4 13.3 12 12 15.6 10.7 12 12 8.4Z'/%3E%3C/svg%3E");
+    --xcord-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M5.8 4.8h3.6L12 8.7l2.6-3.9h3.6l-4.8 6.7 4.9 7.7h-3.6L12 14.3 8.7 19.1H5.1l4.9-7.7L5.8 4.8Z'/%3E%3Cpath fill='%23fff' d='M17.2 16.6h5v5l-5-5Z'/%3E%3C/svg%3E");
+
+    --xcord-on-brand: var(--control-primary-text-default, #ffffff);
+    --xcord-base: var(--background-base-lowest, #1e1f22);
+    --xcord-base-lower: var(--background-base-lower, #2b2d31);
+    --xcord-panel: var(--card-background-default, #2b2d31);
+    --xcord-input: var(--input-background-default, #1e1f22);
+    --xcord-border: var(--card-border-default, rgba(255, 255, 255, 0.08));
+    --xcord-hover: var(--interactive-background-hover, rgba(255, 255, 255, 0.06));
+    --xcord-brand: var(--background-brand, var(--brand-500, #5865f2));
+    --xcord-success: var(--status-positive-background, #23a55a);
+    --xcord-warning: var(--status-warning-background, #f0b232);
+    --xcord-danger: var(--control-critical-primary-background-default, #f23f43);
+}
+
+@keyframes xcord-boot {
+    from {
+        opacity: 0;
+        transform: scale(0.82) rotate(-10deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+/* Startup mark, visible before Discord's renderer mounts. */
+#app-mount:empty::before,
+#app-mount:not(:has(> div))::before {
+    content: "";
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    background: var(--xcord-logo) center / contain no-repeat;
+    animation: xcord-boot 420ms ease-out both;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* Top-left home button: Discord mark → xCord. */
+[data-list-item-id="guildsnav___home"] [class*="childWrapper_"] > svg {
+    display: none !important;
+    opacity: 0 !important;
+}
+
+div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
+    background:
+        var(--xcord-logo) center / 32px 32px no-repeat,
+        var(--xcord-ink) !important;
+    border-radius: 12px;
+}
+
+[data-list-item-id="guildsnav___home"] {
+    background: transparent !important;
+}
+
+[data-list-item-id="guildsnav___home"] [class*="childWrapper_"] {
+    background: transparent !important;
+    box-shadow: inset 0 0 0 1px var(--xcord-line-strong);
+}
+
+[data-list-item-id="guildsnav___home"] [class*="childWrapper_"]::before {
+    content: none !important;
+}
+
+/* Private-channel shortcut glyphs. */
+[data-list-item-id$="___nitro"] svg,
+[data-list-item-id$="___shop"] svg,
+[data-list-item-id$="___quests"] svg {
+    opacity: 0 !important;
+}
+
+[data-list-item-id$="___friends"] svg {
+    color: var(--xcord-paper) !important;
+    opacity: 1 !important;
+}
+
+[data-list-item-id$="___friends"] [class*="avatar_"] {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+}
+
+[data-list-item-id$="___nitro"] [class*="avatar_"],
+[data-list-item-id$="___shop"] [class*="avatar_"],
+[data-list-item-id$="___quests"] [class*="avatar_"] {
+    position: relative;
+}
+
+[data-list-item-id$="___nitro"] [class*="avatar_"]::before,
+[data-list-item-id$="___shop"] [class*="avatar_"]::before,
+[data-list-item-id$="___quests"] [class*="avatar_"]::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+[data-list-item-id$="___nitro"] [class*="avatar_"]::before {
+    background-image: var(--xcord-favorite);
+}
+
+[data-list-item-id$="___shop"] [class*="avatar_"]::before {
+    background-image: var(--xcord-plus);
+}
+
+[data-list-item-id$="___quests"] [class*="avatar_"]::before {
+    background-image: var(--xcord-discover);
+}
+
+[class*="privateChannels_"] [class*="searchBar_"] button::before {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    vertical-align: -3px;
+    background: var(--xcord-message) center / contain no-repeat;
+}
+
+/* Guild rail glyphs. */
+[data-list-item-id="guildsnav___favorites"] svg,
+[data-list-item-id="guildsnav___create-join-button"] svg,
+[data-list-item-id="guildsnav___guild-discover-button"] svg {
+    opacity: 0 !important;
+}
+
+[data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"]::before,
+[data-list-item-id="guildsnav___create-join-button"]::before,
+[data-list-item-id="guildsnav___guild-discover-button"]::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+}
+
+[data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"] {
+    position: relative;
+}
+
+[data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"]::before {
+    background-image: var(--xcord-favorite);
+}
+
+[data-list-item-id="guildsnav___create-join-button"],
+[data-list-item-id="guildsnav___guild-discover-button"] {
+    position: relative;
+}
+
+[data-list-item-id="guildsnav___create-join-button"]::before {
+    background-image: var(--xcord-plus);
+}
+
+[data-list-item-id="guildsnav___guild-discover-button"]::before {
+    background-image: var(--xcord-discover);
+}
+
+/* Add tab: white with black text. */
+[class*="addFriend_"] {
+    background: var(--xcord-paper) !important;
+    color: var(--xcord-ink) !important;
+}
+
+[class*="addFriend_"] [class*="itemText_"],
+[class*="addFriend_"] span {
+    color: var(--xcord-ink) !important;
+}
+
+[class*="addFriend_"]:hover {
+    background: #dedede !important;
+}
+
+/* Chat input tools menu. */
+.xcord-plugin-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.xcord-plugin-menu {
+    position: fixed;
+    transform: translateY(calc(-100% - 10px));
+    z-index: 3000;
+    width: 232px;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--card-background-default);
+    box-shadow: var(--elevation-high);
+    color: var(--text-default);
+    font-size: 14px;
+}
+
+.xcord-plugin-menu-title {
+    padding: 6px 8px 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.xcord-plugin-menu button {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-default);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.xcord-plugin-menu button.xcord-plugin-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.xcord-plugin-menu-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border: 1px solid var(--interactive-muted);
+    border-radius: 4px;
+    color: var(--xcord-on-brand);
+    font-size: 13px;
+    line-height: 1;
+}
+
+.xcord-plugin-menu-toggle[aria-pressed="true"] .xcord-plugin-menu-check {
+    border-color: var(--background-brand);
+    background: var(--background-brand);
+}
+
+.xcord-plugin-menu button:hover {
+    background: var(--interactive-background-hover);
+}
+
+.xcord-plugin-menu button:active {
+    background: var(--control-secondary-background-active);
+}
+
+.xcord-plugin-menu-status {
+    margin: 6px 8px 2px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.xcord-delete-progress {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 3001;
+    width: 260px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--card-background-default);
+    box-shadow: var(--elevation-high);
+    color: var(--text-default);
+    font-size: 14px;
+}
+
+.xcord-delete-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 700;
+}
+
+.xcord-delete-progress-head button {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.xcord-delete-progress-count {
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.xcord-delete-progress-track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--xcord-border);
+}
+
+.xcord-delete-progress-track > div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--background-brand);
+    transition: width 200ms ease;
+}
+
+.xcord-platform-indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: top;
+    position: relative;
+    gap: 2px;
+}
+
+.xcord-platform-indicator svg {
+    display: block;
+}
+
+.xcord-member-last-seen {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.xcord-member-last-seen::before {
+    content: "";
+    width: 4px;
+    height: 4px;
+    margin-right: 3px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.xcord-member-last-seen-compact {
+    margin-left: 3px;
+    font-size: 9px;
+}
+
+.vc-message-decorations-wrapper,
+.vc-member-list-decorators-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
+}
+
+.vc-message-decorations-wrapper:not(:empty),
+.vc-member-list-decorators-wrapper:not(:empty) {
+    margin-left: 0.25em;
+}
+
+.vc-message-decorations-wrapper:not(:empty) {
+    position: relative;
+    top: 0.1rem;
+    height: calc(1rem + 4px);
+    max-height: calc(1rem + 4px);
+    vertical-align: top;
+}
+
+/* Bot Manager. */
+.xcord-bot-icon {
+    color: var(--text-default);
+}
+
+[aria-label="Bot Manager"]:hover .xcord-bot-icon {
+    color: var(--xcord-brand);
+}
+
+.bm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.72);
+    color: var(--text-default);
+    font-size: 14px;
+}
+
+.bm-shell {
+    display: flex;
+    width: min(1180px, 96vw);
+    height: min(760px, 92vh);
+    overflow: hidden;
+    border: 1px solid var(--xcord-border);
+    border-radius: 14px;
+    background: var(--xcord-base);
+    box-shadow: var(--elevation-high);
+}
+
+.bm-sidebar {
+    display: flex;
+    width: 224px;
+    flex: 0 0 224px;
+    flex-direction: column;
+    padding: 18px 12px;
+    background: var(--xcord-base-lower);
+}
+
+.bm-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 4px 20px;
+}
+
+.bm-mark {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--xcord-brand);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.bm-mark::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    background: var(--xcord-mark) center / contain no-repeat;
+}
+
+.bm-brand strong,
+.bm-brand span {
+    display: block;
+}
+
+.bm-brand span {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.bm-nav-item,
+.bm-header-actions button,
+.bm-card-actions button,
+.bm-folder button,
+.bm-terminal-bar button,
+.bm-terminal-input button,
+.bm-form-actions button {
+    border: 0;
+    border-radius: 6px;
+    background: var(--xcord-border);
+    color: var(--text-default);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bm-nav-item {
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.bm-nav-item:hover,
+.bm-card-actions button:hover,
+.bm-folder button:hover,
+.bm-terminal-bar button:hover,
+.bm-terminal-input button:hover {
+    background: var(--interactive-background-hover);
+}
+
+.bm-nav-item.active {
+    background: var(--background-brand);
+    color: var(--xcord-on-brand);
+    font-weight: 700;
+}
+
+.bm-sidebar-foot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: auto;
+    padding: 10px 12px 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.bm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--xcord-border);
+}
+
+.bm-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.bm-header span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bm-header-actions button {
+    padding: 8px 14px;
+}
+
+.bm-header-actions .bm-primary,
+.bm-primary {
+    background: var(--background-brand);
+    color: var(--xcord-on-brand);
+    font-weight: 700;
+}
+
+.bm-header-actions .bm-icon {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.bm-toast {
+    margin: 12px 24px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--xcord-base-lower);
+    color: var(--text-default);
+    cursor: pointer;
+}
+
+.bm-content {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    padding: 24px;
+}
+
+.bm-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.bm-kpi {
+    padding: 16px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 10px;
+    background: var(--xcord-base-lower);
+}
+
+.bm-kpi span,
+.bm-kpi strong {
+    display: block;
+}
+
+.bm-kpi span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-kpi strong {
+    margin-top: 6px;
+    font-size: 24px;
+}
+
+.bm-panel {
+    padding: 16px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 10px;
+    background: var(--xcord-base-lower);
+}
+
+.bm-panel h3,
+.bm-group h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+}
+
+.bm-group {
+    margin-bottom: 20px;
+}
+
+.bm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.bm-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--xcord-base);
+}
+
+.bm-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--xcord-border);
+    font-size: 12px;
+}
+
+.bm-badge.start,
+.bm-badge.started {
+    color: var(--xcord-success);
+}
+
+.bm-badge.stop,
+.bm-badge.stopped {
+    color: var(--text-muted);
+}
+
+.bm-badge.crash,
+.bm-badge.error,
+.bm-badge.crashed {
+    color: var(--xcord-danger);
+}
+
+.bm-empty {
+    padding: 18px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.bm-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.bm-card {
+    padding: 14px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 10px;
+    background: var(--xcord-base-lower);
+}
+
+.bm-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.bm-card-head strong,
+.bm-card-head span {
+    display: block;
+}
+
+.bm-card-head span {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.bm-status {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--xcord-border);
+    font-size: 12px;
+}
+
+.bm-status.running {
+    background: var(--xcord-success);
+    color: var(--xcord-on-brand);
+}
+
+.bm-status.starting {
+    background: var(--xcord-warning);
+    color: #0d0d0d;
+}
+
+.bm-status.crashed {
+    background: var(--xcord-danger);
+    color: var(--xcord-on-brand);
+}
+
+.bm-card-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.bm-card-actions button {
+    padding: 6px 9px;
+    font-size: 12px;
+}
+
+.bm-card-actions .bm-danger,
+.bm-danger {
+    background: var(--xcord-danger);
+    color: var(--xcord-on-brand);
+}
+
+.bm-terminal-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.bm-terminal-bar select,
+.bm-form select,
+.bm-form input,
+.bm-form textarea,
+.bm-terminal-input input {
+    min-width: 0;
+    border: 1px solid var(--xcord-border);
+    border-radius: 6px;
+    background: var(--xcord-base);
+    color: var(--text-default);
+    font: inherit;
+}
+
+.bm-terminal-bar select {
+    flex: 1;
+    padding: 8px;
+}
+
+.bm-terminal-bar button,
+.bm-terminal-input button {
+    padding: 8px 12px;
+}
+
+.bm-terminal {
+    display: flex;
+    min-height: 360px;
+    max-height: 58vh;
+    flex-direction: column;
+    gap: 2px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 8px 8px 0 0;
+    background: #0d0d0d;
+    color: #d6d6d6;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+}
+
+.bm-log {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 8px;
+    padding: 2px 0;
+    line-height: 1.35;
+}
+
+.bm-log span {
+    color: #777;
+}
+
+.bm-log code {
+    overflow-wrap: anywhere;
+    color: inherit;
+    font: inherit;
+    white-space: pre-wrap;
+}
+
+.bm-log.stderr code,
+.bm-log.error code {
+    color: #ff7373;
+}
+
+.bm-log.system code {
+    color: #72b7ff;
+}
+
+.bm-terminal-input {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid var(--xcord-border);
+    border-top: 0;
+    border-radius: 0 0 8px 8px;
+    background: var(--xcord-base-lower);
+}
+
+.bm-terminal-input input {
+    flex: 1;
+    padding: 8px;
+}
+
+.bm-table {
+    display: flex;
+    flex-direction: column;
+}
+
+.bm-table-head,
+.bm-table-row {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 1fr 0.8fr 0.8fr;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+}
+
+.bm-table-head {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.bm-table-row {
+    border-top: 1px solid var(--xcord-border);
+}
+
+.bm-table-row > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bm-bar {
+    display: block;
+    width: 64px;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--xcord-border);
+}
+
+.bm-bar b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--background-brand);
+}
+
+.bm-form {
+    display: flex;
+    max-width: 720px;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.bm-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.bm-form input,
+.bm-form select,
+.bm-form textarea {
+    width: 100%;
+    padding: 9px 10px;
+    color: var(--text-default);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.bm-form textarea {
+    resize: vertical;
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.bm-folder {
+    display: flex;
+    gap: 8px;
+}
+
+.bm-folder button {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+}
+
+.bm-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.bm-switches label {
+    flex-direction: row;
+    align-items: center;
+    color: var(--text-default);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.bm-switches input {
+    width: auto;
+}
+
+.bm-hint {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bm-form-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.bm-form-actions button {
+    padding: 9px 14px;
+}
+
+@media (max-width: 820px) {
+    .bm-shell {
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+    }
+
+    .bm-sidebar {
+        width: 100%;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 10px;
+    }
+
+    .bm-brand {
+        margin: 0;
+    }
+
+    .bm-nav {
+        flex-direction: row;
+    }
+
+    .bm-sidebar-foot,
+    .bm-header > div:first-child span {
+        display: none;
+    }
+
+    .bm-content {
+        padding: 16px;
+    }
+}
+
+/* Top bar: no Help or Inbox. */
+[data-window-chrome="true"] [aria-label="Aide"],
+[data-window-chrome="true"] [aria-label="Boîte de réception"],
+[data-window-chrome="true"] [aria-label="Boite de reception"],
+[data-window-chrome="true"] [aria-label="Help"],
+[data-window-chrome="true"] [aria-label="Inbox"] {
+    display: none !important;
+}
+
+/* xCord Inbox. */
+.xcord-inbox-icon {
+    color: var(--text-default);
+}
+
+[aria-label="Inbox xCord"]:hover .xcord-inbox-icon {
+    color: var(--xcord-brand);
+}
+
+@keyframes xi-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.xi-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4001;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.74);
+    color: var(--text-default);
+    font-size: 14px;
+}
+
+.xi-shell {
+    display: flex;
+    width: min(1240px, 96vw);
+    height: min(820px, 92vh);
+    overflow: hidden;
+    border: 1px solid var(--xcord-border);
+    border-radius: 16px;
+    background: var(--xcord-base);
+    box-shadow: var(--elevation-high);
+    animation: xi-in 180ms ease-out both;
+}
+
+.xi-sidebar {
+    display: flex;
+    width: 260px;
+    flex: 0 0 260px;
+    flex-direction: column;
+    padding: 18px 14px;
+    border-right: 1px solid var(--xcord-border);
+    background: var(--xcord-base-lower);
+}
+
+.xi-shell.focus .xi-sidebar {
+    display: none;
+}
+
+.xi-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.xi-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--xcord-brand) var(--xcord-mark) center / 22px 22px no-repeat;
+}
+
+.xi-brand > div:last-child {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.xi-brand strong {
+    font-size: 16px;
+}
+
+.xi-brand span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.xi-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.xi-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        color 120ms ease;
+}
+
+.xi-nav-item:hover {
+    background: var(--xcord-hover);
+    color: var(--text-default);
+}
+
+.xi-nav-item.active {
+    background: var(--xcord-brand);
+    color: var(--xcord-on-brand);
+}
+
+.xi-count {
+    min-width: 22px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--xcord-hover);
+    color: inherit;
+    font-size: 11px;
+    text-align: center;
+}
+
+.xi-nav-item.active .xi-count {
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.xi-sidebar-foot {
+    margin-top: auto;
+    padding: 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.xi-main {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.xi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 22px 12px;
+}
+
+.xi-header > div:first-child {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.xi-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.xi-header span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.xi-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.xi-header-actions button,
+.xi-card-actions button {
+    padding: 7px 11px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 8px;
+    background: var(--xcord-input);
+    color: var(--text-default);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        background 120ms ease,
+        border-color 120ms ease,
+        transform 120ms ease;
+}
+
+.xi-header-actions button:hover,
+.xi-card-actions button:hover {
+    border-color: var(--xcord-brand);
+    background: var(--xcord-hover);
+}
+
+.xi-header-actions button:active,
+.xi-card-actions button:active {
+    transform: translateY(1px);
+}
+
+.xi-header-actions button.active,
+.xi-card-actions button.active {
+    border-color: var(--xcord-brand);
+    background: var(--xcord-brand);
+    color: var(--xcord-on-brand);
+}
+
+.xi-header-actions .xi-icon {
+    width: 34px;
+    padding: 6px 0;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.xi-search {
+    padding: 0 22px 14px;
+}
+
+.xi-search input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 10px;
+    outline: none;
+    background: var(--xcord-input);
+    color: var(--text-default);
+    font: inherit;
+    transition:
+        border-color 120ms ease,
+        box-shadow 120ms ease;
+}
+
+.xi-search input:focus {
+    border-color: var(--xcord-brand);
+    box-shadow: 0 0 0 2px rgba(88, 101, 242, 0.22);
+}
+
+.xi-toast {
+    margin: 0 22px 12px;
+    padding: 9px 12px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 8px;
+    background: var(--xcord-panel);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.xi-content {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 22px 22px;
+}
+
+.xi-group + .xi-group {
+    margin-top: 18px;
+}
+
+.xi-group h3 {
+    margin: 0 0 10px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.xi-cards {
+    display: grid;
+    gap: 10px;
+}
+
+.xi-card {
+    display: flex;
+    gap: 12px;
+    padding: 13px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 12px;
+    background: var(--xcord-panel);
+    transition:
+        border-color 120ms ease,
+        background 120ms ease,
+        transform 120ms ease;
+    animation: xi-in 160ms ease-out both;
+}
+
+.xi-card:hover {
+    border-color: var(--xcord-brand);
+    transform: translateY(-1px);
+}
+
+.xi-card.unread {
+    border-left: 3px solid var(--xcord-brand);
+}
+
+.xi-avatar {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--xcord-base-lower);
+    color: var(--xcord-on-brand);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.xi-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.xi-card-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.xi-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.xi-card-head strong {
+    overflow: hidden;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xi-card-head time {
+    flex: 0 0 auto;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.xi-card-subtitle {
+    margin-top: 2px;
+    color: var(--text-link, var(--xcord-brand));
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.xi-card-preview {
+    margin: 7px 0 10px;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xi-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.xi-empty {
+    display: flex;
+    min-height: 220px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px dashed var(--xcord-border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.xi-empty strong {
+    color: var(--text-default);
+}
+
+@media (max-width: 900px) {
+    .xi-shell {
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+    }
+
+    .xi-sidebar,
+    .xi-shell.focus .xi-sidebar {
+        display: flex;
+        width: 100%;
+        flex: 0 0 auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--xcord-border);
+    }
+
+    .xi-brand {
+        margin: 0;
+    }
+
+    .xi-nav {
+        flex-direction: row;
+    }
+
+    .xi-nav-item {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .xi-sidebar-foot,
+    .xi-header > div:first-child span {
+        display: none;
+    }
+
+    .xi-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .xi-header-actions {
+        justify-content: flex-start;
+    }
+
+    .xi-content {
+        padding-inline: 14px;
+    }
+
+    .xi-search {
+        padding-inline: 14px;
+    }
+}
+
+.xcord-announcement {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.xcord-announcement strong {
+    color: var(--text-normal);
+}
+
+.xcord-announcement div {
+    color: var(--text-muted);
+}
