@@ -1,0 +1,12 @@
+{
+    "version": 1,
+    "messages": [
+        {
+            "id": "xcord-update-1-15-19",
+            "title": "Mise à jour xCord disponible",
+            "body": "Patch notes 1.15.19 : page Update, inbox, Bot Manager, NoTrack, messages globaux et installateur. Télécharge la nouvelle build pour activer l'auto-update distant.",
+            "url": "https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe",
+            "buttonText": "Télécharger"
+        }
+    ]
+}
