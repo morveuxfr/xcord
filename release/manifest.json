@@ -1,50 +1,50 @@
 {
-    "version": "1.15.19-xCord-r37@local",
+    "version": "1.15.19-xCord-r38@local",
     "files": [
         {
             "name": "patcher.js",
             "dest": "dist/patcher.js",
-            "sha256": "27ad866150af59df1acd2ebbe78a218578ae1bb4ea826388f7dadbb7fff678c5"
+            "sha256": "ddc53fc565b9779f7f24cce0a92cb4d65c5411c3e9d44fbac2c4377afc5d02b7"
         },
         {
             "name": "preload.js",
             "dest": "dist/preload.js",
-            "sha256": "b78c3f5c2b7fb3ef0ef8c3a650220a55f537f0d41cb40d28e24d2af287063141"
+            "sha256": "43f32b534fff25750a8a4b0a206fe6d76a224f2011677cffae2916b254f6fbbf"
         },
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "cfb7798d3c25be58bcce212c4ab3ac2511c5203c2b04806121abcc1c85969650"
+            "sha256": "2cca36fb37d5f80c4184af2ec233c78664ac9d46e1cf61b12b76f53dddd5b85f"
         },
         {
             "name": "renderer.css",
             "dest": "dist/renderer.css",
-            "sha256": "e7f407eb90539d750f862ef891eaab1681279f06c31b9a31a39a4f6415c70604"
+            "sha256": "86a30eb67c4adf36d6151d6647d399682bc506f8099a42837d6c7eaf6a9eabab"
         },
         {
             "name": "vencordDesktopMain.js",
             "dest": "dist/vencordDesktopMain.js",
-            "sha256": "d404e801dba414e0c82a3d44aad018f3dcec91bc9e6b80558c131bcc286ec32d"
+            "sha256": "38dd0eacf0b8e062f4a8784b290805bb2a62e32e0300a4964a6971a40a46c700"
         },
         {
             "name": "vencordDesktopPreload.js",
             "dest": "dist/vencordDesktopPreload.js",
-            "sha256": "47a5a74fafd6d5a81c9ea5f75d259f627125f8b9327a47ec2f6e8fc89fadcdc6"
+            "sha256": "5f25a24a8a6b3741d7b17f3d2b91ac2301765a29499f0423d2d3538013f1341e"
         },
         {
             "name": "vencordDesktopRenderer.js",
             "dest": "dist/vencordDesktopRenderer.js",
-            "sha256": "0e58b00125f2513f58b47df953ead21fba7ef414c9ce8a302f0ad2582ca894ad"
+            "sha256": "43227e6a0857e973340f161f67bd55dc005f042bd3a18a8af4c079557f7d17dd"
         },
         {
             "name": "vencordDesktopRenderer.css",
             "dest": "dist/vencordDesktopRenderer.css",
-            "sha256": "e7f407eb90539d750f862ef891eaab1681279f06c31b9a31a39a4f6415c70604"
+            "sha256": "86a30eb67c4adf36d6151d6647d399682bc506f8099a42837d6c7eaf6a9eabab"
         },
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "60cdff51bdc71155c73adb0c386d7825b455845869659b9faa0fd993a3bf2057"
+            "sha256": "2861951c06f824773202f5d1b79db3f4be8355434cf16cbf44f3841abe076d16"
         }
     ]
 }
