@@ -1,22 +1,19 @@
 {
     "manifest_version": 2,
     "minimum_chrome_version": "91",
-
     "name": "xCord Web",
-    "description": "The cutest Discord mod now in your browser",
-    "author": "Vendicated",
-    "homepage_url": "https://github.com/Vendicated/Vencord",
+    "description": "xCord — a Discord client mod, in your browser",
+    "author": "morveuxfr",
+    "homepage_url": "https://github.com/morveuxfr/xcord",
     "icons": {
         "128": "icon.png"
     },
-
     "permissions": [
         "webRequest",
         "webRequestBlocking",
         "*://*.discord.com/*",
         "https://raw.githubusercontent.com/*"
     ],
-
     "content_scripts": [
         {
             "run_at": "document_start",
@@ -28,18 +25,15 @@
         {
             "run_at": "document_start",
             "matches": ["*://*.discord.com/*"],
-            "js": ["dist/Vencord.js"],
+            "js": ["dist/xCord.js"],
             "all_frames": true,
             "world": "MAIN"
         }
     ],
-
     "background": {
         "scripts": ["background.js"]
     },
-
-    "web_accessible_resources": ["dist/Vencord.js", "dist/Vencord.css", "vendor/*"],
-
+    "web_accessible_resources": ["dist/xCord.js", "dist/xCord.css", "vendor/*"],
     "browser_specific_settings": {
         "gecko": {
             "id": "vencord-firefox@vendicated.dev",

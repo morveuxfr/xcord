@@ -36,6 +36,9 @@ export const enum IpcEvents {
     OPEN_DISCORD_WEB = "VencordOpenDiscordWeb",
     RUN_INSTALLER = "xCordRunInstaller",
 
+    XCORD_UPDATE_CHECK = "xCordUpdateCheck",
+    XCORD_UPDATE_APPLY = "xCordUpdateApply",
+
     BOT_MANAGER_GET_STATE = "VencordBotManagerGetState",
     BOT_MANAGER_PICK_FOLDER = "VencordBotManagerPickFolder",
     BOT_MANAGER_ADD_BOT = "VencordBotManagerAddBot",

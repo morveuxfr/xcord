@@ -61,7 +61,7 @@ const buildConfigs = [
     {
         ...commonOptions,
         outfile: "dist/browser.js",
-        footer: { js: "//# sourceURL=file:///VencordWeb" }
+        footer: { js: "//# sourceURL=file:///xCordWeb" }
     },
     {
         ...commonOptions,
@@ -70,7 +70,7 @@ const buildConfigs = [
             ...commonOptions.define,
             IS_EXTENSION: "true"
         },
-        footer: { js: "//# sourceURL=file:///VencordWeb" }
+        footer: { js: "//# sourceURL=file:///xCordWeb" }
     },
     {
         ...commonOptions,
@@ -80,7 +80,7 @@ const buildConfigs = [
             IS_USERSCRIPT: "true",
             window: "unsafeWindow",
         },
-        outfile: "dist/Vencord.user.js",
+        outfile: "dist/xCord.user.js",
         banner: {
             js: readFileSync("browser/userscript.meta.js", "utf-8").replace("%version%", `${VERSION}.${new Date().getTime()}`)
         },
@@ -128,8 +128,8 @@ async function buildExtension(target, files) {
         monacoFiles[monacoIndex] = Buffer.from(monacoFiles[monacoIndex].toString("utf8").replaceAll("Vencord QuickCSS Editor", "xCord QuickCSS Editor"));
 
     const entries = {
-        "dist/Vencord.js": await readFile("dist/extension.js"),
-        "dist/Vencord.css": await readFile("dist/extension.css"),
+        "dist/xCord.js": await readFile("dist/extension.js"),
+        "dist/xCord.css": await readFile("dist/extension.css"),
         ...monacoFiles,
         ...Object.fromEntries(await Promise.all(files.map(async f => {
             let content = await readFile(join("browser", f));
@@ -157,10 +157,10 @@ async function buildExtension(target, files) {
     console.info("Unpacked Extension written to dist/" + target);
 }
 
-const appendCssRuntime = readFile("dist/Vencord.user.css", "utf-8").then(content => {
+const appendCssRuntime = readFile("dist/xCord.user.css", "utf-8").then(content => {
     const cssRuntime = `unsafeWindow._vcUserScriptRendererCss=\`${content.replaceAll("`", "\\`")}\``;
 
-    return appendFile("dist/Vencord.user.js", cssRuntime);
+    return appendFile("dist/xCord.user.js", cssRuntime);
 });
 
 if (!process.argv.includes("--skip-extension")) {

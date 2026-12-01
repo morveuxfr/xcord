@@ -154,10 +154,24 @@
     border: 1px solid var(--border-subtle);
 }
 
+.xcord-settings-section {
+    margin-top: 16px;
+}
+
+.xcord-settings-section > h2,
+.xcord-settings-section > h3 {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
 .xcord-settings-rows {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
+}
+
+.xcord-settings-rows + .xcord-last-connection {
+    margin-top: 10px;
 }
 
 .xcord-opsec-select {
@@ -445,8 +459,16 @@
 
 .xcord-release-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.xcord-release-status {
+    position: relative;
+    margin-top: 10px;
     color: var(--text-muted);
     font-size: 12px;
 }

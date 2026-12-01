@@ -12,7 +12,7 @@ import { addMemberListDecorator, removeMemberListDecorator } from "@api/MemberLi
 import { addMessageDecoration, removeMessageDecoration } from "@api/MessageDecorations";
 import { showNotification } from "@api/Notifications";
 import { Settings, SettingsStore, useSettings } from "@api/Settings";
-import { applyXcordAutoMarker, applyXcordRpc, getXcordDirectoryBadge, getXcordDirectoryBadges, getXcordIdentityBadges, isXcordBadgeHidden, isXcordBadgeId, loadXcordRpc, loadXcordUserRegistry, registerXcordIdentityBadges, setXcordHiddenBadgeIds } from "@api/XcordRpc";
+import { getXcordDirectoryBadge, getXcordDirectoryBadges, getXcordIdentityBadges, isXcordBadgeHidden, isXcordBadgeId, loadXcordRpc, loadXcordUserRegistry, registerXcordIdentityBadges, setXcordHiddenBadgeIds, syncXcordStatus } from "@api/XcordRpc";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { PaintbrushIcon, UpdaterIcon } from "@components/Icons";
 import { ThemesTab, UpdateTab, XCordTab } from "@components/settings/tabs";
@@ -88,14 +88,16 @@ waitForStore("UserProfileSettingsStore", store => {
     userProfileSettingsStore = store;
 });
 
-async function applyAutoMarkerWithRetry() {
+// The RPC text and the user-badge marker share one custom status, so a single sync
+// applies both; retry a few times because the settings endpoint can refuse right after login.
+async function syncStatusWithRetry() {
     for (let attempt = 0; attempt < 5; attempt++) {
         try {
-            await applyXcordAutoMarker();
+            await syncXcordStatus();
             return;
         } catch (error) {
             if (attempt === 4) {
-                noTrackLogger.error("Marqueur auto xCord impossible", error);
+                noTrackLogger.error("Statut xCord non appliqué", error);
                 return;
             }
             await new Promise(resolve => setTimeout(resolve, 2000));
@@ -103,21 +105,11 @@ async function applyAutoMarkerWithRetry() {
     }
 }
 
-void loadXcordRpc().then(() => {
-    void applyAutoMarkerWithRetry();
-    if (Settings.xcordRpcEnabled) {
-        void applyXcordRpc(true, Settings.xcordRpcText).catch(() => undefined);
-    }
-});
+void loadXcordRpc().then(() => void syncStatusWithRetry());
 
-SettingsStore.addChangeListener("xcordRpcEnabled", () => {
-    void applyXcordRpc(Settings.xcordRpcEnabled, Settings.xcordRpcText).catch(() => undefined);
-});
-SettingsStore.addChangeListener("xcordRpcText", () => {
-    if (Settings.xcordRpcEnabled) {
-        void applyXcordRpc(true, Settings.xcordRpcText).catch(() => undefined);
-    }
-});
+for (const key of ["xcordRpcEnabled", "xcordRpcText", "xcordUserBadge"] as const) {
+    SettingsStore.addChangeListener(key, () => void syncXcordStatus());
+}
 window.addEventListener("beforeunload", () => void flushMemberLastSeen());
 
 function xcordAnalyticsTrackingStoreMaker() {
@@ -355,12 +347,14 @@ function XcordPlatformIcon(path: string, opts?: { viewBox?: string; width?: numb
     );
 }
 
+// Same behaviour as Vencord's platform indicator; only the glyphs are xCord's own.
+// All five are drawn on the same 24x24 grid with solid shapes so they sit level with each other.
 const XcordPlatformIcons = {
-    desktop: XcordPlatformIcon("M4 2.5c-1.103 0-2 .897-2 2v11c0 1.104.897 2 2 2h7v2H7v2h10v-2h-4v-2h7c1.103 0 2-.896 2-2v-11c0-1.103-.897-2-2-2H4Zm16 2v9H4v-9h16Z"),
-    web: XcordPlatformIcon("M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93Zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39Z"),
-    mobile: XcordPlatformIcon("M 187 0 L 813 0 C 916.277 0 1000 83.723 1000 187 L 1000 1313 C 1000 1416.277 916.277 1500 813 1500 L 187 1500 C 83.723 1500 0 1416.277 0 1313 L 0 187 C 0 83.723 83.723 0 187 0 Z M 125 1000 L 875 1000 L 875 250 L 125 250 Z M 500 1125 C 430.964 1125 375 1180.964 375 1250 C 375 1319.036 430.964 1375 500 1375 C 569.036 1375 625 1319.036 625 1250 C 625 1180.964 569.036 1125 500 1125 Z", { viewBox: "0 0 1000 1500", height: 17, width: 17 }),
-    embedded: XcordPlatformIcon("M3.06 20.4q-1.53 0-2.37-1.065T.06 16.74l1.26-9q.27-1.8 1.605-2.97T6.06 3.6h11.88q1.8 0 3.135 1.17t1.605 2.97l1.26 9q.21 1.53-.63 2.595T20.94 20.4q-.63 0-1.17-.225T18.78 19.5l-2.7-2.7H7.92l-2.7 2.7q-.45.45-.99.675t-1.17.225Zm14.94-7.2q.51 0 .855-.345T19.2 12q0-.51-.345-.855T18 10.8q-.51 0-.855.345T16.8 12q0 .51.345 .855T18 13.2Zm-2.4-3.6q.51 0 .855-.345T16.8 8.4q0-.51-.345-.855T15.6 7.2q-.51 0-.855.345T14.4 8.4q0 .51.345 .855T15.6 9.6ZM6.9 13.2h1.8v-2.1h2.1v-1.8h-2.1v-2.1h-1.8v2.1h-2.1v1.8h2.1v2.1Z", { height: 20, width: 20 }),
-    vr: XcordPlatformIcon("M8.46 8.64a1 1 0 0 1 1 1c0 .44-.3.8-.72.92l-.11.07c-.08.06-.2.19-.2.41a.99.99 0 0 1-.98.86h-.06a1 1 0 0 1-.94-1.05l.02-.32c.05-1.06.92-1.9 1.99-1.9ZM15.55 5a5.5 5.5 0 0 1 5.15 3.67h.3a2 2 0 0 1 2 2v3.18a2 2 0 0 1-2 1.99h-.2A4.54 4.54 0 0 1 16.55 19a4.45 4.45 0 0 1-3.6-1.83 1.2 1.2 0 0 0-1.9 0 4.44 4.44 0 0 1-3.9 1.82 4.54 4.54 0 0 1-3.94-3.15H3a2 2 0 0 1-2-2v-3.18c0-1.1.9-1.99 2-1.99h.3A5.5 5.5 0 0 1 8.46 5h7.09Zm-7.1 2C6.6 7 5.06 8.5 4.97 10.41l-.02.66v3.18c0 1.43 1.05 2.66 2.34 2.74.85.06 1.63-.32 2.14-1.01a3.2 3.2 0 0 1 2.57-1.3c1 0 1.97.48 2.57 1.3.5.69 1.3 1.08 2.14 1.01 1.3-.08 2.34-1.31 2.34-2.74l-.02-3.84a3.54 3.54 0 0 0-3.49-3.43H8.45Z", { viewBox: "0 4 24 16", height: 20, width: 20 })
+    desktop: XcordPlatformIcon("M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6.2v1.5h2.7a.9.9 0 0 1 0 1.8H7.5a.9.9 0 0 1 0-1.8h2.7V16.5H4A1.5 1.5 0 0 1 2.5 15V6A1.5 1.5 0 0 1 4 4.5Zm.3 2v8.2h15.4V6.5H4.3Z"),
+    web: XcordPlatformIcon("M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm5.9 6.3h-2.5a14.4 14.4 0 0 0-1.3-3.9 7.8 7.8 0 0 1 3.8 3.9ZM12 4.4c.7.9 1.3 2.4 1.6 4.4h-3.2c.3-2 .9-3.5 1.6-4.4ZM4.4 12c0-.6.1-1.1.2-1.6h2.9a17.6 17.6 0 0 0 0 3.2H4.6c-.1-.5-.2-1-.2-1.6Zm1.7 3.4h2.5c.3 1.5.7 2.8 1.3 3.9a7.8 7.8 0 0 1-3.8-3.9Zm2.5-6.6H6.1a7.8 7.8 0 0 1 3.8-3.9 14.4 14.4 0 0 0-1.3 3.9ZM12 19.6c-.7-.9-1.3-2.4-1.6-4.4h3.2c-.3 2-.9 3.5-1.6 4.4Zm1.9-6.2h-3.8a15.6 15.6 0 0 1 0-2.8h3.8a15.6 15.6 0 0 1 0 2.8Zm.2 5.9c.6-1.1 1-2.4 1.3-3.9h2.5a7.8 7.8 0 0 1-3.8 3.9Zm2.4-5.7a17.6 17.6 0 0 0 0-3.2h2.9a7.7 7.7 0 0 1 0 3.2h-2.9Z"),
+    mobile: XcordPlatformIcon("M8 2.5h8A2.5 2.5 0 0 1 18.5 5v14a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19V5A2.5 2.5 0 0 1 8 2.5Zm-.7 3v11.2h9.4V5.5H7.3ZM12 17.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z", { height: 18, width: 18 }),
+    embedded: XcordPlatformIcon("M7.6 6h8.8a4.6 4.6 0 0 1 4.5 3.7l1 5a2.6 2.6 0 0 1-4.5 2.2l-1.7-1.9H8.3l-1.7 1.9a2.6 2.6 0 0 1-4.5-2.2l1-5A4.6 4.6 0 0 1 7.6 6Zm-.4 2.8v1.8H5.4v1.7h1.8v1.8h1.7v-1.8h1.8v-1.7H8.9V8.8H7.2Zm8.3.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm2.4 2.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"),
+    vr: XcordPlatformIcon("M4.5 6h15A2.5 2.5 0 0 1 22 8.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.1a2 2 0 0 1-1.6-.8l-1-1.3a2.2 2.2 0 0 0-3.6 0l-1 1.3a2 2 0 0 1-1.6.8H4.5A2.5 2.5 0 0 1 2 13.5v-5A2.5 2.5 0 0 1 4.5 6Zm2.2 3.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10.6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z")
 } satisfies Record<DiscordPlatform, any>;
 
 const XcordPlatformNames: Partial<Record<DiscordPlatform, string>> = {
@@ -473,14 +467,41 @@ function applyXcordPlatformIndicators(enabled: boolean) {
 applyXcordPlatformIndicators(Settings.xcordPlatformIndicator !== false);
 SettingsStore.addChangeListener("xcordPlatformIndicator", () => applyXcordPlatformIndicators(Settings.xcordPlatformIndicator !== false));
 
-addMemberListDecorator("xcord-last-seen", ({ user }) =>
-    user?.bot ? null : <MemberLastSeenLabel userId={user.id} />
-);
-addMessageDecoration("xcord-last-seen", props => {
-    const author = props.message?.author as User | undefined;
-    if (!author || author.bot) return null;
-    return <MemberLastSeenLabel userId={author.id} compact />;
-});
+let xcordLastSeenListActive = false;
+let xcordLastSeenMessagesActive = false;
+
+function applyXcordLastSeen() {
+    const inList = Settings.xcordLastSeen !== false;
+    const inMessages = inList && Settings.xcordLastSeenMessages === true;
+
+    if (inList !== xcordLastSeenListActive) {
+        xcordLastSeenListActive = inList;
+        if (inList) {
+            addMemberListDecorator("xcord-last-seen", ({ user }) =>
+                user?.bot ? null : <MemberLastSeenLabel userId={user.id} />
+            );
+        } else {
+            removeMemberListDecorator("xcord-last-seen");
+        }
+    }
+
+    if (inMessages !== xcordLastSeenMessagesActive) {
+        xcordLastSeenMessagesActive = inMessages;
+        if (inMessages) {
+            addMessageDecoration("xcord-last-seen", props => {
+                const author = props.message?.author as User | undefined;
+                if (!author || author.bot) return null;
+                return <MemberLastSeenLabel userId={author.id} compact />;
+            });
+        } else {
+            removeMessageDecoration("xcord-last-seen");
+        }
+    }
+}
+
+applyXcordLastSeen();
+SettingsStore.addChangeListener("xcordLastSeen", applyXcordLastSeen);
+SettingsStore.addChangeListener("xcordLastSeenMessages", applyXcordLastSeen);
 
 const xcordClearedChannels = new Set<string>();
 const xcordClearStyles = new Map<string, HTMLStyleElement>();
@@ -722,7 +743,7 @@ function XCordPluginButton(props: any) {
     const [menuPos, setMenuPos] = useState({ left: 0, top: 0 });
     const wrapRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    const settings = useSettings(["xcordPlatformIndicator"]);
+    const settings = useSettings(["xcordPlatformIndicator", "xcordLastSeen"]);
 
     useEffect(() => {
         setOpen(false);
@@ -835,14 +856,28 @@ function XCordPluginButton(props: any) {
                         className="xcord-plugin-menu-toggle"
                         aria-pressed={settings.xcordPlatformIndicator}
                         onClick={() => {
+                            // applyXcordPlatformIndicators reacts to the setting, so no reload is needed
                             settings.xcordPlatformIndicator = !settings.xcordPlatformIndicator;
-                            setStatus("Rechargement...");
-                            setTimeout(() => location.reload(), 250);
+                            setStatus(settings.xcordPlatformIndicator ? "Indicateur activé." : "Indicateur désactivé.");
                         }}
                     >
                         <span>Indicateur de plateforme</span>
                         <span className="xcord-plugin-menu-check" aria-hidden="true">
                             {settings.xcordPlatformIndicator ? "✓" : ""}
+                        </span>
+                    </button>
+                    <button
+                        type="button"
+                        className="xcord-plugin-menu-toggle"
+                        aria-pressed={settings.xcordLastSeen}
+                        onClick={() => {
+                            settings.xcordLastSeen = !settings.xcordLastSeen;
+                            setStatus(settings.xcordLastSeen ? "Inactivité affichée." : "Inactivité masquée.");
+                        }}
+                    >
+                        <span>Durée d'inactivité</span>
+                        <span className="xcord-plugin-menu-check" aria-hidden="true">
+                            {settings.xcordLastSeen ? "✓" : ""}
                         </span>
                     </button>
                     <button type="button" onClick={cleared ? restoreLocal : clearLocal}>
@@ -978,12 +1013,16 @@ function makeInfoElements(Component: React.ComponentType<React.PropsWithChildren
 }
 
 const LAST_SEEN_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'><defs><linearGradient id='a' x1='2' y1='2' x2='14' y2='14' gradientUnits='userSpaceOnUse'><stop stop-color='#8B5CF6'/><stop offset='1' stop-color='#5865F2'/></linearGradient></defs><circle cx='8' cy='8' r='7' fill='#232428'/><circle cx='8' cy='8' r='6.25' fill='none' stroke='url(#a)' stroke-width='1.5'/><path d='M8 4.2v4.05l2.55 1.5' fill='none' stroke='#F2F3F5' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'/><circle cx='8' cy='8' r='0.85' fill='#F2F3F5'/></svg>"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'>"
+    + "<path d='M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z' fill='#4E5058'/>"
+    + "<circle cx='12' cy='12' r='5' fill='none' stroke='#fff' stroke-width='1.8'/>"
+    + "<path d='M12 8.8V12l2.2 1.4' fill='none' stroke='#fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>"
+    + "</svg>"
 );
 
 function getMemberLastSeenBadges(profile: { userId?: string; }) {
     const userId = profile?.userId;
-    if (!userId) return [];
+    if (!userId || Settings.xcordLastSeen === false) return [];
 
     const status = PresenceStore.getStatus(userId);
     const label = formatMemberLastSeen(userId, status);

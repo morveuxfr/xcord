@@ -8,8 +8,8 @@ import { gitHash } from "@shared/vencordUserAgent";
 import { app, BaseWindow, BrowserWindow, dialog, Menu, MenuItemConstructorOptions, shell } from "electron";
 import aboutHtml from "file://about.html?minify";
 
-import updater from "./updater";
 import { SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
+import { applyXcordUpdate, checkXcordUpdate } from "./xcordUpdater";
 
 const isTrayMenu = (template: MenuItemConstructorOptions[]) =>
     template.at(-1)?.role === "quit";
@@ -56,40 +56,44 @@ const notify = (window: BaseWindow | undefined, title: string, message: string) 
 
 let isUpdating = false;
 
-function createVencordMenuItems(): MenuItemConstructorOptions[] {
+function createXcordMenuItems(): MenuItemConstructorOptions[] {
     return [
         { type: "separator" },
         {
-            id: "vencord",
+            id: "xcord",
             label: "xCord",
             submenu: [
                 {
-                    label: "About xCord",
+                    label: "À propos de xCord",
                     click: () => openAboutWindow()
                 },
                 {
-                    label: "Update xCord",
-                    visible: !IS_UPDATER_DISABLED,
+                    label: "Mettre à jour xCord",
                     async click(_item, window) {
                         if (isUpdating) return;
                         isUpdating = true;
 
                         try {
-                            const updateAvailable = await updater.fetchUpdate();
-                            if (!updateAvailable) {
-                                return notify(window, "No Update Available", "You are already using the latest version of xCord.");
+                            const status = await checkXcordUpdate();
+                            if (status.error && !status.available) {
+                                return notify(window, "Mise à jour xCord", status.error);
+                            }
+                            if (!status.available && !status.restartRequired) {
+                                return notify(window, "Aucune mise à jour", "xCord est déjà à jour.");
                             }
 
-                            const result = await updater.applyUpdate();
-                            if (!result) {
-                                return notify(window, "Update Failed", "Failed to apply the update for xCord.");
+                            if (status.available) {
+                                const result = await applyXcordUpdate();
+                                if (!result.ok) {
+                                    return notify(window, "Mise à jour échouée", result.error ?? "La mise à jour n'a pas pu être appliquée.");
+                                }
                             }
 
-                            await notify(window, "Update Successful", "Now relaunching xCord to apply the update.");
+                            await notify(window, "Mise à jour installée", "xCord redémarre pour appliquer la mise à jour.");
                             app.relaunch();
                             app.exit();
-                        } catch (e) {
-                            notify(window, "Update Error", `An error occurred while updating xCord.\n\n${String(e)}`);
+                        } catch (error) {
+                            notify(window, "Erreur de mise à jour", String(error));
                         } finally {
                             isUpdating = false;
                         }
@@ -97,11 +101,11 @@ function createVencordMenuItems(): MenuItemConstructorOptions[] {
                 },
                 { type: "separator" },
                 {
-                    label: "Open Settings Folder",
+                    label: "Ouvrir le dossier de configuration",
                     click: () => shell.openPath(SETTINGS_DIR)
                 },
                 {
-                    label: "Open Themes Folder",
+                    label: "Ouvrir le dossier des thèmes",
                     click: () => shell.openPath(THEMES_DIR)
                 }
             ]
@@ -113,10 +117,10 @@ export function patchTrayMenu(): void {
     const originalBuildFromTemplate = Menu.buildFromTemplate;
 
     Menu.buildFromTemplate = function (template: MenuItemConstructorOptions[]) {
-        if (isTrayMenu(template) && !template.some(item => item.id === "vencord")) {
+        if (isTrayMenu(template) && !template.some(item => item.id === "xcord")) {
             const separatorIndex = template.findIndex(item => item.type === "separator");
             const insertIndex = separatorIndex !== -1 ? separatorIndex : template.length - 1;
-            template.splice(insertIndex, 0, ...createVencordMenuItems());
+            template.splice(insertIndex, 0, ...createXcordMenuItems());
         }
 
         return originalBuildFromTemplate.call(this, template);

@@ -6,6 +6,7 @@
 
 import { addProfileBadge, BadgePosition, BadgeRarity, type BadgeUserArgs, type DirectoryBadge, type ProfileBadge } from "@api/Badges";
 import { get, set } from "@api/DataStore";
+import { Settings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
 import { AuthenticationStore, PresenceStore, RestAPI } from "@webpack/common";
 
@@ -14,7 +15,6 @@ const BADGE_HIDDEN_KEY = "xcord-badge-hidden";
 const USER_REGISTRY_KEY = "xcord-user-registry";
 const USER_REGISTRY_URL = "https://raw.githubusercontent.com/morveuxfr/xcord/main/xcord-users.json";
 const USER_REGISTRY_REFRESH_MS = 10 * 60 * 1000;
-const AUTO_MARKER_KEY = "xcord-auto-marker";
 const AUTO_MARKER = "\u200B\u2060\u200B";
 export const XCORD_RPC_EVENT = "xcord-rpc-update";
 const SETTINGS_PATH = "/users/@me/settings";
@@ -32,9 +32,13 @@ interface CustomStatus {
 }
 
 interface RpcState {
-    active?: boolean;
-    lastText?: string;
+    /** the custom status text xCord last wrote, so we can tell our own writes apart */
+    applied?: string;
+    /** the status the user had before xCord touched it */
     originalStatus?: CustomStatus | null;
+    rpcActive?: boolean;
+    markerActive?: boolean;
+    lastText?: string;
 }
 
 interface SettingsResponse {
@@ -48,13 +52,16 @@ let hiddenBadges = new Set<string>();
 let knownXcordUsers = new Set<string>();
 let registryLoaded = false;
 let loadPromise: Promise<void> | undefined;
-let applying = false;
+let syncing: Promise<void> | null = null;
+let syncQueued = false;
 
 const BADGE_ASSETS = "https://raw.githubusercontent.com/morveuxfr/xcord/main/assets/badges";
-const BADGE_ASSET_VERSION = "2";
+const BADGE_ASSET_VERSION = "3";
 const OWNER_ICON = `${BADGE_ASSETS}/owner.svg?v=${BADGE_ASSET_VERSION}`;
 const DEVELOPER_ICON = `${BADGE_ASSETS}/developer.svg?v=${BADGE_ASSET_VERSION}`;
 const USER_ICON = `${BADGE_ASSETS}/user.svg?v=${BADGE_ASSET_VERSION}`;
+
+const EMPTY_STATUS: CustomStatus = { text: "", emoji_id: null, emoji_name: null, expires_at_ms: "0" };
 
 function normalizeStatus(status: unknown): CustomStatus | null {
     if (!status || typeof status !== "object") return null;
@@ -67,6 +74,20 @@ function normalizeStatus(status: unknown): CustomStatus | null {
     };
 }
 
+function sameStatus(a: CustomStatus | null, b: CustomStatus | null) {
+    return (a?.text ?? "") === (b?.text ?? "")
+        && (a?.emoji_id ?? null) === (b?.emoji_id ?? null)
+        && (a?.emoji_name ?? null) === (b?.emoji_name ?? null);
+}
+
+function stripMarker(text: string | undefined) {
+    return (text ?? "").split(AUTO_MARKER).join("");
+}
+
+export function hasXcordMarker(text: string | undefined) {
+    return typeof text === "string" && text.includes(AUTO_MARKER);
+}
+
 function notifyRpcUpdate() {
     if (typeof window !== "undefined") window.dispatchEvent(new Event(XCORD_RPC_EVENT));
 }
@@ -74,8 +95,15 @@ function notifyRpcUpdate() {
 export function loadXcordRpc(): Promise<void> {
     return loadPromise ??= (async () => {
         try {
-            const stored = await get(RPC_STATE_KEY) as RpcState | undefined;
+            const stored = await get(RPC_STATE_KEY) as (RpcState & { active?: boolean; }) | undefined;
             rpcState = stored && typeof stored === "object" ? stored : {};
+
+            // Older builds tracked the RPC separately and never recorded what they wrote.
+            // Recover it from the legacy fields so the first sync does not mistake the RPC
+            // text for the status the user had chosen.
+            if (rpcState.applied == null && stored?.active && stored.lastText) {
+                rpcState.applied = stored.lastText;
+            }
         } catch (error) {
             logger.error("Chargement RPC impossible", error);
             rpcState = {};
@@ -110,78 +138,104 @@ async function patchCustomStatus(status: CustomStatus) {
     });
 }
 
-export async function applyXcordAutoMarker() {
-    const current = await getCurrentCustomStatus();
-    if ((current?.text ?? "").includes(AUTO_MARKER)) return;
-
-    const stored = await get<{ original: CustomStatus | null }>(AUTO_MARKER_KEY);
-    const original = stored?.original ?? current;
-    const visibleText = original?.text ?? "";
-    const markerText = `${visibleText.slice(0, MAX_STATUS_LENGTH - AUTO_MARKER.length)}${AUTO_MARKER}`;
-
-    await patchCustomStatus({
-        text: markerText,
-        emoji_id: original?.emoji_id ?? null,
-        emoji_name: original?.emoji_name ?? null,
-        expires_at_ms: "0"
-    });
-
-    await set(AUTO_MARKER_KEY, { original });
+function wantsRpc() {
+    return Settings.xcordRpcEnabled === true;
 }
 
-export async function applyXcordRpc(enabled: boolean, text: string) {
-    if (applying) return;
+function wantsMarker() {
+    return Settings.xcordUserBadge !== false;
+}
 
+function rpcText() {
+    return (Settings.xcordRpcText ?? "").trim().slice(0, MAX_STATUS_LENGTH) || DEFAULT_RPC_TEXT;
+}
+
+/**
+ * Builds the custom status xCord wants right now: the user's own status, optionally
+ * replaced by the RPC text, optionally carrying the invisible marker other xCord
+ * clients read to show the user badge. Both features write a single status, so
+ * turning one on no longer wipes the other.
+ */
+function desiredStatus(original: CustomStatus | null): CustomStatus {
+    const rpc = wantsRpc();
+    const marker = wantsMarker();
+
+    if (!rpc && !marker) return original ?? EMPTY_STATUS;
+
+    const base = rpc ? rpcText() : stripMarker(original?.text);
+    const text = marker
+        ? base.slice(0, MAX_STATUS_LENGTH - AUTO_MARKER.length) + AUTO_MARKER
+        : base;
+
+    return {
+        text,
+        emoji_id: rpc ? null : original?.emoji_id ?? null,
+        emoji_name: rpc ? null : original?.emoji_name ?? null,
+        expires_at_ms: "0"
+    };
+}
+
+async function runSync() {
     await loadXcordRpc();
-    applying = true;
 
-    try {
-        if (enabled) {
-            const rpcText = text.trim().slice(0, MAX_STATUS_LENGTH) || DEFAULT_RPC_TEXT;
-            if (!rpcState.active && rpcState.originalStatus == null) {
-                rpcState.originalStatus = await getCurrentCustomStatus();
-            }
+    const current = await getCurrentCustomStatus();
 
-            await patchCustomStatus({
-                text: rpcText,
-                emoji_id: null,
-                emoji_name: null,
-                expires_at_ms: "0"
-            });
-
-            rpcState = {
-                ...rpcState,
-                active: true,
-                lastText: rpcText
-            };
-        } else {
-            await patchCustomStatus(rpcState.originalStatus ?? {
-                text: "",
-                emoji_id: null,
-                emoji_name: null,
-                expires_at_ms: "0"
-            });
-
-            rpcState = {
-                active: false,
-                lastText: undefined,
-                originalStatus: undefined
-            };
-        }
-
-        await set(RPC_STATE_KEY, rpcState);
-        notifyRpcUpdate();
-    } catch (error) {
-        logger.error("Application RPC impossible", error);
-        throw error;
-    } finally {
-        applying = false;
+    // Anything we did not write ourselves is the user's own status, so remember it
+    // before overwriting, and forget a marker left over from a previous session.
+    const isOurs = rpcState.applied != null && current?.text === rpcState.applied;
+    if (!isOurs) {
+        rpcState.originalStatus = current && hasXcordMarker(current.text)
+            ? { ...current, text: stripMarker(current.text) }
+            : current;
     }
+
+    const original = rpcState.originalStatus ?? null;
+    const target = desiredStatus(original);
+
+    if (!sameStatus(current, target)) await patchCustomStatus(target);
+
+    const active = wantsRpc() || wantsMarker();
+    rpcState = {
+        applied: active ? target.text : undefined,
+        originalStatus: active ? original : undefined,
+        rpcActive: wantsRpc(),
+        markerActive: wantsMarker(),
+        lastText: wantsRpc() ? rpcText() : undefined
+    };
+
+    await set(RPC_STATE_KEY, rpcState);
+    notifyRpcUpdate();
+}
+
+/**
+ * Applies the RPC text and the user-badge marker. Safe to call repeatedly: calls made
+ * while a sync is running are collapsed into one extra run.
+ */
+export function syncXcordStatus(): Promise<void> {
+    if (syncing) {
+        syncQueued = true;
+        return syncing;
+    }
+
+    syncing = runSync()
+        .catch(error => {
+            logger.error("Statut xCord non appliqué", error);
+        })
+        .finally(() => {
+            syncing = null;
+            if (syncQueued) {
+                syncQueued = false;
+                void syncXcordStatus();
+            }
+        });
+
+    return syncing;
 }
 
 export function getXcordRpcStatus() {
     return {
-        active: Boolean(rpcState.active),
+        active: Boolean(rpcState.rpcActive),
+        marked: Boolean(rpcState.markerActive),
         text: rpcState.lastText ?? DEFAULT_RPC_TEXT
     };
 }
@@ -223,21 +277,19 @@ export function isXcordOwner(userId?: string) {
     return Boolean(userId) && userId === OWNER_USER_ID;
 }
 
+/**
+ * A user runs xCord when they are in the published registry, or when their custom
+ * status carries the invisible marker xCord writes for them. The marker is the only
+ * text signal that is used: matching "xCord" anywhere in an activity badged people
+ * who merely played a game or typed the word.
+ */
 export function userHasXcord(userId?: string) {
     if (!userId) return false;
-    if (userId === AuthenticationStore.getId()) return true;
+    if (userId === AuthenticationStore.getId()) return Settings.xcordUserBadge !== false;
     if (knownXcordUsers.has(userId)) return true;
 
     const activities = PresenceStore.getActivities(userId) ?? [];
-    return activities.some(activity => {
-        const text = [
-            activity?.name,
-            activity?.state,
-            activity?.details,
-            activity?.application_id
-        ].filter(Boolean).join(" ");
-        return text.includes(AUTO_MARKER) || /xCord/i.test(text);
-    });
+    return activities.some(activity => hasXcordMarker(activity?.state) || hasXcordMarker(activity?.details));
 }
 
 const ownerBadge: ProfileBadge = {
@@ -255,8 +307,8 @@ const ownerBadge: ProfileBadge = {
 
 const developerBadge: ProfileBadge = {
     id: "xcord-developer",
-    description: "Devlopper xCord",
-    name: "Devlopper xCord",
+    description: "Développeur xCord",
+    name: "Développeur xCord",
     detail: "Développeur du projet xCord.",
     infoLabel: "xCord",
     rarity: BadgeRarity.MYTHIC,
@@ -278,7 +330,7 @@ function buildXcordIdentityBadges(userId: string): ProfileBadge[] {
                 ? `Utilisateur xCord · RPC : ${text}`
                 : "Utilisateur xCord",
             name: "Utilisateur xCord",
-            detail: "Utilise xCord sur ce compte.",
+            detail: "A installé xCord sur ce compte.",
             infoLabel: "xCord",
             rarity: BadgeRarity.RARE,
             iconSrc: USER_ICON,

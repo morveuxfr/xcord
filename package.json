@@ -1,17 +1,17 @@
 {
-    "name": "vencord",
+    "name": "xcord",
     "version": "1.15.19",
     "private": true,
-    "description": "The cutest Discord client mod",
-    "homepage": "https://github.com/Vendicated/Vencord#readme",
+    "description": "xCord, a minimal Discord client mod",
+    "homepage": "https://github.com/morveuxfr/xcord#readme",
     "bugs": {
-        "url": "https://github.com/Vendicated/Vencord/issues"
+        "url": "https://github.com/morveuxfr/xcord/issues"
     },
     "license": "GPL-3.0-or-later",
-    "author": "Vendicated",
+    "author": "morveuxfr",
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Vendicated/Vencord.git"
+        "url": "git+https://github.com/morveuxfr/xcord.git"
     },
     "scripts": {
         "build": "node --require=./scripts/suppressExperimentalWarnings.js scripts/build/build.mjs --disable-updater",

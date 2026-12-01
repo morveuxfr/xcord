@@ -64,9 +64,8 @@ function updateAnnouncements(version) {
     data.messages.unshift({
         id: `xcord-update-${version}`,
         title: "xCord update",
-        body: `Nouvelle mise à jour ${version} disponible. Redémarre votre Discord pour l'appliquer.`,
-        url: `https://github.com/${REPO}/releases/tag/${TAG}`,
-        buttonText: "Voir la release"
+        body: `Nouvelle mise à jour ${version} disponible. Ouvre Paramètres > Update xCord et clique sur Installer : aucune réinstallation n'est nécessaire.`,
+        buttonText: "OK"
     });
 
     writeFileSync(path, JSON.stringify(data, null, 4) + "\n", "utf8");
@@ -95,23 +94,35 @@ function listSourceFiles() {
     return [...new Set(files)].map(path => relative(ROOT, path).split(sep).join("/"));
 }
 
+const TREE_CHUNK = 50;
+
 function pushSource(version) {
     const paths = listSourceFiles();
     const ref = gh(["api", `repos/${REPO}/branches/main`, "--jq", ".commit.sha"]).trim();
-    const baseTree = gh(["api", `repos/${REPO}/git/commits/${ref}`, "--jq", ".tree.sha"]).trim();
-    const tree = paths.map(path => {
+    let tree = gh(["api", `repos/${REPO}/git/commits/${ref}`, "--jq", ".tree.sha"]).trim();
+
+    const entries = paths.map((path, index) => {
         const content = readFileSync(join(ROOT, path)).toString("base64");
         const sha = gh(["api", "--method", "POST", `repos/${REPO}/git/blobs`, "--input", "-", "--jq", ".sha"], {
             input: JSON.stringify({ content, encoding: "base64" })
         }).trim();
+
+        if ((index + 1) % 50 === 0) console.log(`[xCord] Blobs ${index + 1}/${paths.length}`);
         return { path, mode: "100644", type: "blob", sha };
     });
 
-    const newTree = gh(["api", "--method", "POST", `repos/${REPO}/git/trees`, "--input", "-", "--jq", ".sha"], {
-        input: JSON.stringify({ base_tree: baseTree, tree })
-    }).trim();
+    // GitHub rejects a tree holding every file at once ("input was too large"), so
+    // layer the entries on in chunks, each one based on the tree the last call returned.
+    for (let index = 0; index < entries.length; index += TREE_CHUNK) {
+        const chunk = entries.slice(index, index + TREE_CHUNK);
+        tree = gh(["api", "--method", "POST", `repos/${REPO}/git/trees`, "--input", "-", "--jq", ".sha"], {
+            input: JSON.stringify({ base_tree: tree, tree: chunk })
+        }).trim();
+        console.log(`[xCord] Arbre ${Math.min(index + TREE_CHUNK, entries.length)}/${entries.length}`);
+    }
+
     const commit = gh(["api", "--method", "POST", `repos/${REPO}/git/commits`, "--input", "-", "--jq", ".sha"], {
-        input: JSON.stringify({ message: `publish xcord source ${version}`, parents: [ref], tree: newTree })
+        input: JSON.stringify({ message: `publish xcord source ${version}`, parents: [ref], tree })
     }).trim();
     gh(["api", "--method", "PATCH", `repos/${REPO}/git/refs/heads/main`, "--input", "-", "--jq", ".object.sha"], {
         input: JSON.stringify({ sha: commit, force: false })
@@ -158,6 +169,16 @@ async function replaceReleaseAsset(token, releaseId) {
         throw new Error(`Asset hash mismatch: ${remoteHash} != ${localHash}`);
 
     return { name: uploaded.name, sha256: remoteHash };
+}
+
+const SOURCE_ONLY = process.argv.includes("--source-only");
+
+if (SOURCE_ONLY) {
+    const manifest = JSON.parse(readFileSync(join(RELEASE_DIR, "manifest.json"), "utf8"));
+    console.log("[xCord] Publishing source only...");
+    pushSource(manifest.version);
+    console.log(`[xCord] Published source for ${manifest.version}`);
+    process.exit(0);
 }
 
 console.log("[xCord] Building installer...");

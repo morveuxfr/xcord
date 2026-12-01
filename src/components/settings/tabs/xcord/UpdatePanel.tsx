@@ -5,13 +5,14 @@
  */
 
 import { showNotice } from "@api/Notices";
+import { checkXcordUpdate, getXcordUpdateState, installXcordUpdate, XCORD_UPDATE_EVENT, type XcordUpdateState } from "@api/XcordUpdater";
 import { Button } from "@components/Button";
 import { Card } from "@components/Card";
 import { Heading } from "@components/Heading";
 import { FolderIcon, PencilIcon, PlusIcon, RestartIcon, SafetyIcon } from "@components/Icons";
 import { Paragraph } from "@components/Paragraph";
-import { XCordLogo } from "@components/XCordLogo";
-import { React, useState } from "@webpack/common";
+import { XCordMark } from "@components/XCordLogo";
+import { React, useEffect, useState } from "@webpack/common";
 
 import gitHash from "~git-hash";
 
@@ -32,22 +33,56 @@ function PatchNoteIcon({ kind }: { kind: PatchNoteKind }) {
     }
 }
 
+function shortVersion(version: string) {
+    return version.replace(/^1\.15\.19-xCord-/, "").replace(/@.*$/, "") || version;
+}
+
+function useXcordUpdateState(): XcordUpdateState {
+    const [state, setState] = useState(getXcordUpdateState);
+
+    useEffect(() => {
+        const sync = () => setState(getXcordUpdateState());
+        window.addEventListener(XCORD_UPDATE_EVENT, sync);
+        void checkXcordUpdate();
+        return () => window.removeEventListener(XCORD_UPDATE_EVENT, sync);
+    }, []);
+
+    return state;
+}
+
+function updateLabel(state: XcordUpdateState) {
+    if (state.installing) return "Installation...";
+    if (state.restartPending) return "Redémarrer Discord";
+    if (state.checking && !state.status) return "Vérification...";
+    if (state.status?.available) return `Installer ${shortVersion(state.status.remoteVersion)}`;
+    return "Aucune mise à jour";
+}
+
+function statusLabel(state: XcordUpdateState) {
+    if (state.restartPending) return "Mise à jour installée, en attente de redémarrage.";
+    if (state.installing) return "Téléchargement des fichiers xCord...";
+    if (state.checking) return "Vérification des mises à jour...";
+    if (state.error) return state.error;
+    if (!state.status) return "Statut inconnu.";
+    if (!state.status.supported) return "Cette installation ne gère pas les mises à jour automatiques.";
+    if (state.status.available) return `Version ${shortVersion(state.status.remoteVersion)} disponible.`;
+    return "xCord est à jour.";
+}
+
 export function UpdatePanel() {
-    const [updating, setUpdating] = useState(false);
+    const state = useXcordUpdateState();
 
     const totalNotes = XCORD_PATCH_NOTES.groups.reduce((total, group) => total + group.notes.length, 0);
+    const canUpdate = Boolean(state.status?.available) || state.restartPending;
 
-    async function handleUpdate() {
-        if (!confirm("Lancer la mise à jour xCord ? Discord va redémarrer.")) return;
+    async function handleRepair() {
+        if (!confirm("Réparer l'installation avec l'installateur local ? Discord va redémarrer.")) return;
 
-        setUpdating(true);
         try {
             const started = await VencordNative.native.runInstaller();
-            showNotice({ message: started ? "Mise à jour xCord lancée." : "Installateur xCord introuvable." });
+            showNotice({ message: started ? "Réparation xCord lancée." : "Installateur xCord introuvable." });
         } catch (error) {
-            showNotice({ message: `Mise à jour impossible : ${String(error)}` });
-        } finally {
-            setUpdating(false);
+            showNotice({ message: `Réparation impossible : ${String(error)}` });
         }
     }
 
@@ -56,7 +91,7 @@ export function UpdatePanel() {
             <Card className="xcord-release-hero" defaultPadding={false}>
                 <div className="xcord-release-glow" aria-hidden="true" />
                 <div className="xcord-release-hero-main">
-                    <XCordLogo width={56} height={56} />
+                    <XCordMark width={56} height={56} />
                     <div className="xcord-release-hero-copy">
                         <div className="xcord-release-kicker">Release {XCORD_PATCH_NOTES.version}</div>
                         <Heading>Centre de mise à jour xCord</Heading>
@@ -64,14 +99,27 @@ export function UpdatePanel() {
                     </div>
                 </div>
                 <div className="xcord-release-hero-actions">
-                    <Button variant="primary" onClick={() => void handleUpdate()} disabled={updating}>
-                        {updating ? "Lancement..." : "Update xCord"}
+                    <Button
+                        variant="primary"
+                        onClick={() => void installXcordUpdate()}
+                        disabled={state.installing || !canUpdate}
+                    >
+                        {updateLabel(state)}
+                    </Button>
+                    <Button
+                        variant="secondary"
+                        onClick={() => void checkXcordUpdate()}
+                        disabled={state.checking || state.installing}
+                    >
+                        <RestartIcon width={16} height={16} />
+                        Vérifier
                     </Button>
                     <Button variant="secondary" onClick={() => VencordNative.settings.openFolder()}>
                         <FolderIcon width={16} height={16} />
                         Ouvrir les données
                     </Button>
                 </div>
+                <Paragraph className="xcord-release-status">{statusLabel(state)}</Paragraph>
             </Card>
 
             <div className="xcord-release-stats">
@@ -125,7 +173,8 @@ export function UpdatePanel() {
 
             <div className="xcord-release-footer">
                 <RestartIcon width={14} height={14} />
-                La mise à jour relance Discord automatiquement.
+                Les mises à jour remplacent seulement les fichiers xCord : pas de réinstallation.
+                <Button variant="secondary" size="xs" onClick={() => void handleRepair()}>Réparer l'installation</Button>
             </div>
         </div>
     );

@@ -99,6 +99,19 @@ window.VencordNative = {
         applyUpdate: async () => ({ ok: true, value: true }),
     },
 
+    xcordUpdater: {
+        check: async () => ({
+            supported: false,
+            available: false,
+            restartRequired: false,
+            localVersion: "",
+            remoteVersion: "",
+            fileCount: 0,
+            error: "Les mises à jour xCord ne sont pas disponibles sur le web."
+        }),
+        apply: async () => ({ ok: false, error: "Les mises à jour xCord ne sont pas disponibles sur le web." }),
+    },
+
     quickCss: {
         get: () => DataStore.get("VencordQuickCss").then(s => s ?? ""),
         set: async (css: string) => {

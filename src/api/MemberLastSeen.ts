@@ -5,7 +5,6 @@
  */
 
 import { get, set } from "@api/DataStore";
-import { formatLastConnection } from "@api/LastConnection";
 import { GuildMemberStore, GuildStore, PresenceStore, UserStore } from "@webpack/common";
 
 const LAST_SEEN_KEY = "xcord-member-last-seen";
@@ -192,34 +191,64 @@ export function getMemberLastSeen(userId: string): number | undefined {
     return times[userId]?.lastSeen;
 }
 
+/** Absolute moment the member was last seen online, when we know it. */
+export function getMemberOfflineSince(userId: string): number | undefined {
+    const entry = times[userId];
+    return entry?.offlineSince ?? entry?.lastSeen;
+}
+
+function elapsedLabel(elapsed: number) {
+    if (elapsed < MINUTE) return "moins d'une minute";
+
+    const minutes = Math.floor(elapsed / MINUTE);
+    if (minutes < 60) return `${minutes} min`;
+
+    const hours = Math.floor(elapsed / HOUR);
+    if (hours < 24) return `${hours} h`;
+
+    const days = Math.floor(elapsed / DAY);
+    if (days < 7) return `${days} jour${days === 1 ? "" : "s"}`;
+
+    const weeks = Math.floor(elapsed / WEEK);
+    if (weeks < 5) return `${weeks} semaine${weeks === 1 ? "" : "s"}`;
+
+    return undefined;
+}
+
+/** Full sentence shown on profiles and in tooltips. */
 export function formatMemberLastSeen(userId: string, status?: string): string | undefined {
     if (!isMemberOffline(status)) return undefined;
 
-    const entry = times[userId];
-    if (entry?.offlineSince) return `hors ligne depuis ${formatLastConnection(entry.offlineSince)}`;
-    if (entry?.lastSeen) return `vu ${formatLastConnection(entry.lastSeen)}`;
-    return "hors ligne";
+    const since = getMemberOfflineSince(userId);
+    if (!since) return "Hors ligne · durée inconnue";
+
+    const label = elapsedLabel(Date.now() - since);
+    return label
+        ? `Hors ligne depuis ${label}`
+        : `Hors ligne depuis le ${new Date(since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`;
 }
 
+/** Short badge shown in the member list; never empty, so it is always readable. */
 export function formatMemberLastSeenCompact(userId: string, status?: string): string | undefined {
     if (!isMemberOffline(status)) return undefined;
 
-    const entry = times[userId];
-    const timestamp = entry?.offlineSince ?? entry?.lastSeen;
-    if (!timestamp) return "";
+    const since = getMemberOfflineSince(userId);
+    if (!since) return undefined;
 
-    const elapsed = Date.now() - timestamp;
-    if (elapsed < MINUTE) return "maint.";
-    if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m`;
-    if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h`;
-    if (elapsed < WEEK) return `${Math.floor(elapsed / DAY)}j`;
-    return "";
+    const elapsed = Date.now() - since;
+    if (elapsed < MINUTE) return "à l'instant";
+    if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)} min`;
+    if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)} h`;
+    if (elapsed < WEEK) return `${Math.floor(elapsed / DAY)} j`;
+    if (elapsed < 5 * WEEK) return `${Math.floor(elapsed / WEEK)} sem.`;
+
+    return new Date(since).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
 
+/** Exact date and time, for the tooltip. */
 export function formatMemberLastSeenDate(userId: string, status?: string): string | undefined {
     if (!isMemberOffline(status)) return undefined;
 
-    const entry = times[userId];
-    const timestamp = entry?.offlineSince ?? entry?.lastSeen;
-    return timestamp ? new Date(timestamp).toLocaleString() : undefined;
+    const since = getMemberOfflineSince(userId);
+    return since ? new Date(since).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }) : undefined;
 }

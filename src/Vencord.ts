@@ -37,6 +37,7 @@ import { openSettingsTabModal, UpdaterTab } from "@components/settings";
 import { checkAnnouncements } from "./api/Announcements";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { PlainSettings, Settings } from "./api/Settings";
+import { startXcordUpdateWatcher } from "./api/XcordUpdater";
 import { relaunch } from "./utils/native";
 import { checkForUpdates, update, UpdateLogger } from "./utils/updater";
 import { onceReady } from "./webpack";
@@ -91,6 +92,8 @@ async function init() {
     await onceReady;
 
     void checkAnnouncements();
+
+    if (!IS_WEB) startXcordUpdateWatcher();
 
     if (!IS_WEB && !IS_UPDATER_DISABLED) {
         runUpdateCheck();

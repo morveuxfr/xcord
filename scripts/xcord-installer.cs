@@ -106,42 +106,29 @@ internal static class Program
         Log("Uninstalled; settings kept in " + Target);
     }
 
+    // xCord announces updates inside Discord and the user installs them from there, so the
+    // watcher never closes a running client. It only applies updates while Discord is closed.
     private static void Watch()
     {
-        HashSet<int> known = DiscordIds();
         while (true)
         {
-            Thread.Sleep(2000);
-            HashSet<int> current = DiscordIds();
-            bool started = current.Any(id => !known.Contains(id));
+            Thread.Sleep(60000);
 
-            if (started)
+            Manifest manifest;
+            if (!TryGetManifest(out manifest)) continue;
+            if (!IsUpdateNeeded(manifest, ReadVersion())) continue;
+
+            if (DiscordIds().Count > 0)
             {
-                Thread.Sleep(3000);
-                current = DiscordIds();
-
-                if (current.Count > 0)
-                {
-                    Manifest manifest;
-                    if (TryGetManifest(out manifest) && IsUpdateNeeded(manifest, ReadVersion()))
-                    {
-                        Log("Update detected on Discord start: " + manifest.version);
-                        if (KillDiscord())
-                        {
-                            ApplyRemoteUpdate();
-                            Patch(true, "auto");
-                            LaunchDiscord();
-                            Thread.Sleep(10000);
-                        }
-                        else
-                        {
-                            Log("Update reporté : Discord ne s'est pas arrêté");
-                        }
-                    }
-                }
+                Log("Update " + manifest.version + " pending: user installs it from Discord");
+                Thread.Sleep(240000);
+                continue;
             }
 
-            known = DiscordIds();
+            Log("Applying update while Discord is closed: " + manifest.version);
+            ApplyRemoteUpdate();
+            Patch(true, "auto");
+            Thread.Sleep(10000);
         }
     }
 

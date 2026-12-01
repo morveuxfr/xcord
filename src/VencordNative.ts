@@ -10,6 +10,7 @@ import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
 import { UpdateData } from "@main/updater";
+import type { XcordUpdateResult, XcordUpdateStatus } from "@main/xcordUpdater";
 import { IpcEvents } from "@shared/IpcEvents";
 import type { IpcRes } from "@utils/types";
 import { ipcRenderer } from "electron/renderer";
@@ -52,6 +53,11 @@ export default {
         getUpdates: () => invoke<IpcRes<UpdateData[]>>(IpcEvents.UPDATER_LIST_UPDATES),
         fetchUpdate: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATER_FETCH_UPDATE),
         applyUpdate: () => invoke<IpcRes<boolean>>(IpcEvents.UPDATER_APPLY_UPDATE),
+    },
+
+    xcordUpdater: {
+        check: () => invoke<XcordUpdateStatus>(IpcEvents.XCORD_UPDATE_CHECK),
+        apply: () => invoke<XcordUpdateResult>(IpcEvents.XCORD_UPDATE_APPLY),
     },
 
     settings: {
