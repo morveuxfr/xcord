@@ -2,9 +2,9 @@
     "version": 1,
     "messages": [
         {
-            "id": "xcord-update-1.15.19-xCord-r38@local",
+            "id": "xcord-update-1.15.19-xCord-r39@local",
             "title": "xCord update",
-            "body": "Nouvelle mise à jour 1.15.19-xCord-r38@local disponible. Ouvre Paramètres > Update xCord et clique sur Installer : aucune réinstallation n'est nécessaire.",
+            "body": "Nouvelle mise à jour 1.15.19-xCord-r39@local disponible. Ouvre Paramètres > Update xCord et clique sur Installer : aucune réinstallation n'est nécessaire.",
             "buttonText": "OK"
         },
         {
