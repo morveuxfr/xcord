@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-xCord-r39",
+    version: "1.15.19-xCord-r41",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -33,6 +33,14 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             kind: "added",
             label: "Ajouts",
             notes: [
+                {
+                    title: "Page Plugins",
+                    detail: "Chaque fonction est devenue un plugin, activable, désactivable et réglable depuis Paramètres > Plugins."
+                },
+                {
+                    title: "Nouveaux plugins",
+                    detail: "ViewRaw, BiggerAvatars, UserNotes, ClearURLs, KeywordRadar et BackOnline s'ajoutent à PlatformIndicator et LastSeen."
+                },
                 {
                     title: "Installateur avec interface",
                     detail: "Choisis le dossier d'installation et la version de Discord (Discord, PTB ou Canary) ; les versions absentes sont grisées."
@@ -109,6 +117,14 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             kind: "fixed",
             label: "Corrections",
             notes: [
+                {
+                    title: "Page Plugins absente",
+                    detail: "L'import de la page se résolvait sur sa feuille de style, donc l'onglet Plugins n'était pas livré dans le bundle."
+                },
+                {
+                    title: "xCord Web inerte",
+                    detail: "La barre d'outils dépendait d'un pont exposé depuis le preload ; toute la logique est maintenant dans le preload, la fenêtre a sa propre session et les erreurs sont journalisées."
+                },
                 {
                     title: "Hover du bouton Web",
                     detail: "La couleur au survol utilise maintenant la marque xCord au lieu du gris Discord."

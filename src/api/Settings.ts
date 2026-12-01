@@ -47,15 +47,10 @@ export interface Settings {
     frameless: boolean;
     transparent: boolean;
     winCtrlQ: boolean;
-    xcordPlatformIndicator: boolean;
     xcordRpcEnabled: boolean;
     xcordRpcText: string;
     /** Let other xCord clients see the "Utilisateur xCord" badge on this account */
     xcordUserBadge: boolean;
-    /** Show how long a member has been offline in the member list and on profiles */
-    xcordLastSeen: boolean;
-    /** Also show it next to every message (noisy, off by default) */
-    xcordLastSeenMessages: boolean;
     announcementsEnabled: boolean;
     announcementsUrl: string;
     /** Check GitHub for published xCord builds and offer to install them in place */
@@ -119,12 +114,9 @@ const DefaultSettings: Settings = {
     frameless: false,
     transparent: false,
     winCtrlQ: false,
-    xcordPlatformIndicator: true,
     xcordRpcEnabled: false,
     xcordRpcText: "Using xCord",
     xcordUserBadge: true,
-    xcordLastSeen: true,
-    xcordLastSeenMessages: false,
     announcementsEnabled: true,
     announcementsUrl: "https://raw.githubusercontent.com/morveuxfr/xcord/main/announcements.json",
     xcordUpdateCheck: true,

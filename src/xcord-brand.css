@@ -134,13 +134,28 @@ div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
     background-image: var(--xcord-quests);
 }
 
+/* Discord sizes this button for its own label, so lay it out as a flex row and let
+   the text shrink instead of being clipped by the glyph we add in front of it. */
+[class*="privateChannels_"] [class*="searchBar_"] button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+[class*="privateChannels_"] [class*="searchBar_"] button > * {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 [class*="privateChannels_"] [class*="searchBar_"] button::before {
     content: "";
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin-right: 8px;
-    vertical-align: -3px;
+    flex: none;
+    width: 14px;
+    height: 14px;
     background: var(--xcord-message) center / contain no-repeat;
 }
 

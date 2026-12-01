@@ -144,40 +144,6 @@ function IdentitySection() {
     );
 }
 
-function MembersSection() {
-    const settings = useSettings(["xcordPlatformIndicator", "xcordLastSeen", "xcordLastSeenMessages"]);
-
-    return (
-        <Section title="Membres">
-            <SwitchList
-                rows={[
-                    {
-                        key: "xcordPlatformIndicator",
-                        title: "Indicateur de plateforme",
-                        description: "Montre sur quel appareil un membre est connecté",
-                        value: settings.xcordPlatformIndicator,
-                        onChange: v => { settings.xcordPlatformIndicator = v; }
-                    },
-                    {
-                        key: "xcordLastSeen",
-                        title: "Durée d'inactivité",
-                        description: "Affiche depuis combien de temps un membre est hors ligne, dans la liste des membres et sur son profil",
-                        value: settings.xcordLastSeen,
-                        onChange: v => { settings.xcordLastSeen = v; }
-                    },
-                    settings.xcordLastSeen && {
-                        key: "xcordLastSeenMessages",
-                        title: "Inactivité sur les messages",
-                        description: "Répète la durée à côté de chaque message : utile, mais chargé",
-                        value: settings.xcordLastSeenMessages,
-                        onChange: v => { settings.xcordLastSeenMessages = v; }
-                    }
-                ]}
-            />
-        </Section>
-    );
-}
-
 function ClientSection() {
     const settings = useSettings([
         "useQuickCss",
@@ -271,9 +237,6 @@ function XCordSettings() {
 
             <Divider className={Margins.top16} />
             <IdentitySection />
-
-            <Divider className={Margins.top16} />
-            <MembersSection />
 
             <Divider className={Margins.top16} />
             <MessagesSection />

@@ -38,6 +38,7 @@ import { checkAnnouncements } from "./api/Announcements";
 import { NotificationData, showNotification } from "./api/Notifications";
 import { PlainSettings, Settings } from "./api/Settings";
 import { startXcordUpdateWatcher } from "./api/XcordUpdater";
+import { startAllPlugins } from "./plugins";
 import { relaunch } from "./utils/native";
 import { checkForUpdates, update, UpdateLogger } from "./utils/updater";
 import { onceReady } from "./webpack";
@@ -90,6 +91,8 @@ async function runUpdateCheck() {
 
 async function init() {
     await onceReady;
+
+    startAllPlugins();
 
     void checkAnnouncements();
 

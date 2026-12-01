@@ -4,30 +4,27 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { addProfileBadge, BadgePosition, type BadgeUserArgs, type ProfileBadge, removeProfileBadge } from "@api/Badges";
+import { BadgePosition } from "@api/Badges";
 import { addChatBarButton, ChatBarButton } from "@api/ChatButtons";
 import { recordConnection } from "@api/LastConnection";
 import { flushMemberLastSeen, formatMemberLastSeen, loadMemberLastSeen, observeGuildPresences, observePresencesReplace,observePresenceUpdates, startMemberLastSeenDetector } from "@api/MemberLastSeen";
-import { addMemberListDecorator, removeMemberListDecorator } from "@api/MemberListDecorators";
-import { addMessageDecoration, removeMessageDecoration } from "@api/MessageDecorations";
 import { showNotification } from "@api/Notifications";
-import { Settings, SettingsStore, useSettings } from "@api/Settings";
+import { SettingsStore, useSettings } from "@api/Settings";
 import { getXcordDirectoryBadge, getXcordDirectoryBadges, getXcordIdentityBadges, isXcordBadgeHidden, isXcordBadgeId, loadXcordRpc, loadXcordUserRegistry, registerXcordIdentityBadges, setXcordHiddenBadgeIds, syncXcordStatus } from "@api/XcordRpc";
 import ErrorBoundary from "@components/ErrorBoundary";
 import { PaintbrushIcon, UpdaterIcon } from "@components/Icons";
-import { ThemesTab, UpdateTab, XCordTab } from "@components/settings/tabs";
+import { PluginsTab, ThemesTab, UpdateTab, XCordTab } from "@components/settings/tabs";
 import BotManagerDashboard from "@components/xcord/BotManager";
 import InboxDashboard from "@components/xcord/Inbox";
-import { MemberLastSeenLabel } from "@components/xcord/MemberLastSeen";
 import { XCordLogo } from "@components/XCordLogo";
+import { isPluginEnabled, setPluginEnabled } from "@plugins/index";
 import { isDangerousFileName, isSuspiciousUrl, isTrackerUrl, redactSensitive, sanitizePastedText } from "@shared/opsec";
 import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
-import type { ClientStatusMap, DiscordPlatform, OnlineStatus, User } from "@vencord/discord-types";
 import type { WebpackRequire } from "@vencord/discord-types/webpack";
-import { filters, findComponentByCodeLazy, findModuleId, findStoreLazy, mapMangledModuleLazy, waitFor, wreq } from "@webpack";
-import { AuthenticationStore, Flux, PresenceStore, React, ReactDOM, RestAPI, Tooltip, useEffect, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
+import { findComponentByCodeLazy, findModuleId, waitFor, wreq } from "@webpack";
+import { Flux, PresenceStore, React, ReactDOM, RestAPI, useEffect, useRef, UserStore, useState } from "@webpack/common";
 
 import gitHash from "~git-hash";
 
@@ -313,198 +310,6 @@ function PluginIcon() {
     );
 }
 
-interface XcordSession {
-    sessionId: string;
-    status: string;
-    active: boolean;
-    clientInfo: {
-        version: number;
-        os: string;
-        client: string;
-    };
-}
-
-const XcordSessionsStore = findStoreLazy("SessionsStore") as {
-    getSessions(): Record<string, XcordSession>;
-};
-const { useStatusFillColor } = mapMangledModuleLazy([".5625*", "translate"], {
-    useStatusFillColor: filters.byCode(".hex")
-});
-
-function XcordPlatformIcon(path: string, opts?: { viewBox?: string; width?: number; height?: number; }) {
-    return ({ color, tooltip, small }: { color: string; tooltip: string; small: boolean; }) => (
-        <Tooltip text={tooltip}>
-            {tooltipProps => (
-                <svg
-                    {...tooltipProps}
-                    height={(opts?.height ?? 20) - (small ? 3 : 0)}
-                    width={(opts?.width ?? 20) - (small ? 3 : 0)}
-                    viewBox={opts?.viewBox ?? "0 0 24 24"}
-                    fill={color}
-                >
-                    <path d={path} />
-                </svg>
-            )}
-        </Tooltip>
-    );
-}
-
-// Same behaviour as Vencord's platform indicator; only the glyphs are xCord's own.
-// All five are drawn on the same 24x24 grid with solid shapes so they sit level with each other.
-const XcordPlatformIcons = {
-    desktop: XcordPlatformIcon("M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6.2v1.5h2.7a.9.9 0 0 1 0 1.8H7.5a.9.9 0 0 1 0-1.8h2.7V16.5H4A1.5 1.5 0 0 1 2.5 15V6A1.5 1.5 0 0 1 4 4.5Zm.3 2v8.2h15.4V6.5H4.3Z"),
-    web: XcordPlatformIcon("M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm5.9 6.3h-2.5a14.4 14.4 0 0 0-1.3-3.9 7.8 7.8 0 0 1 3.8 3.9ZM12 4.4c.7.9 1.3 2.4 1.6 4.4h-3.2c.3-2 .9-3.5 1.6-4.4ZM4.4 12c0-.6.1-1.1.2-1.6h2.9a17.6 17.6 0 0 0 0 3.2H4.6c-.1-.5-.2-1-.2-1.6Zm1.7 3.4h2.5c.3 1.5.7 2.8 1.3 3.9a7.8 7.8 0 0 1-3.8-3.9Zm2.5-6.6H6.1a7.8 7.8 0 0 1 3.8-3.9 14.4 14.4 0 0 0-1.3 3.9ZM12 19.6c-.7-.9-1.3-2.4-1.6-4.4h3.2c-.3 2-.9 3.5-1.6 4.4Zm1.9-6.2h-3.8a15.6 15.6 0 0 1 0-2.8h3.8a15.6 15.6 0 0 1 0 2.8Zm.2 5.9c.6-1.1 1-2.4 1.3-3.9h2.5a7.8 7.8 0 0 1-3.8 3.9Zm2.4-5.7a17.6 17.6 0 0 0 0-3.2h2.9a7.7 7.7 0 0 1 0 3.2h-2.9Z"),
-    mobile: XcordPlatformIcon("M8 2.5h8A2.5 2.5 0 0 1 18.5 5v14a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 19V5A2.5 2.5 0 0 1 8 2.5Zm-.7 3v11.2h9.4V5.5H7.3ZM12 17.9a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z", { height: 18, width: 18 }),
-    embedded: XcordPlatformIcon("M7.6 6h8.8a4.6 4.6 0 0 1 4.5 3.7l1 5a2.6 2.6 0 0 1-4.5 2.2l-1.7-1.9H8.3l-1.7 1.9a2.6 2.6 0 0 1-4.5-2.2l1-5A4.6 4.6 0 0 1 7.6 6Zm-.4 2.8v1.8H5.4v1.7h1.8v1.8h1.7v-1.8h1.8v-1.7H8.9V8.8H7.2Zm8.3.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm2.4 2.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"),
-    vr: XcordPlatformIcon("M4.5 6h15A2.5 2.5 0 0 1 22 8.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.1a2 2 0 0 1-1.6-.8l-1-1.3a2.2 2.2 0 0 0-3.6 0l-1 1.3a2 2 0 0 1-1.6.8H4.5A2.5 2.5 0 0 1 2 13.5v-5A2.5 2.5 0 0 1 4.5 6Zm2.2 3.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10.6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z")
-} satisfies Record<DiscordPlatform, any>;
-
-const XcordPlatformNames: Partial<Record<DiscordPlatform, string>> = {
-    desktop: "Ordinateur",
-    web: "Navigateur",
-    mobile: "Mobile",
-    embedded: "Console ou jeu",
-    vr: "VR"
-};
-
-function getXcordPlatformTooltip(platform: DiscordPlatform) {
-    return XcordPlatformNames[platform] ?? platform.charAt(0).toUpperCase() + platform.slice(1);
-}
-
-const XcordPlatformIconView = ({ platform, status, small }: { platform: DiscordPlatform; status: OnlineStatus; small: boolean; }) => {
-    const Icon = XcordPlatformIcons[platform] ?? XcordPlatformIcons.desktop;
-    return <Icon color={useStatusFillColor(status)} tooltip={getXcordPlatformTooltip(platform)} small={small} />;
-};
-
-function getXcordOwnStatus() {
-    const sessions = XcordSessionsStore.getSessions();
-    if (typeof sessions !== "object") return null;
-
-    const sortedSessions = Object.values(sessions).sort(({ status: a }, { status: b }) => {
-        if (a === b) return 0;
-        if (a === "online") return 1;
-        if (b === "online") return -1;
-        if (a === "idle") return 1;
-        if (b === "idle") return -1;
-        return 0;
-    });
-
-    return sortedSessions.reduce((acc, curr) => {
-        if (curr.clientInfo.client !== "unknown") acc[curr.clientInfo.client] = curr.status;
-        return acc;
-    }, {} as ClientStatusMap);
-}
-
-const xcordPlatformBadge: ProfileBadge = {
-    id: "xcord-platform-indicator-wrapper",
-    getBadges: ({ userId }: BadgeUserArgs) => {
-        const user = UserStore.getUser(userId);
-        if (!user || user.bot) return [];
-
-        const status = user.id === AuthenticationStore.getId()
-            ? getXcordOwnStatus()
-            : PresenceStore.getClientStatus(user.id);
-        if (!status) return [];
-
-        return Object.entries(status).map(([platform, status]) => ({
-            key: `xcord-platform-indicator-${platform}`,
-            id: `xcord-platform-indicator-${platform}`,
-            component: () => (
-                <span className="xcord-platform-indicator">
-                    <XcordPlatformIconView platform={platform as DiscordPlatform} status={status as OnlineStatus} small={false} />
-                </span>
-            )
-        }));
-    },
-    position: BadgePosition.START
-};
-
-function XcordPlatformIndicators({ statusMap, small }: { statusMap: ClientStatusMap; small: boolean; }) {
-    const icons = Object.entries(statusMap).map(([platform, status]) => (
-        <XcordPlatformIconView
-            key={platform}
-            platform={platform as DiscordPlatform}
-            status={status as OnlineStatus}
-            small={small}
-        />
-    ));
-
-    if (!icons.length) return null;
-    return <span className="xcord-platform-indicator">{icons}</span>;
-}
-
-function renderXcordPlatformIndicators(user: User | null | undefined, small: boolean) {
-    if (!user || user.bot) return null;
-    if (user.id === AuthenticationStore.getId()) return <XcordCurrentPlatformIndicators small={small} />;
-    return <XcordOtherPlatformIndicators user={user} small={small} />;
-}
-
-function XcordCurrentPlatformIndicators({ small }: { small: boolean; }) {
-    const statusMap = useStateFromStores([XcordSessionsStore], getXcordOwnStatus);
-    return statusMap ? <XcordPlatformIndicators statusMap={statusMap} small={small} /> : null;
-}
-
-function XcordOtherPlatformIndicators({ user, small }: { user: User; small: boolean; }) {
-    const statusMap = useStateFromStores([PresenceStore], () => PresenceStore.getClientStatus(user.id));
-    return statusMap ? <XcordPlatformIndicators statusMap={statusMap} small={small} /> : null;
-}
-
-let xcordPlatformIndicatorsActive = false;
-
-function applyXcordPlatformIndicators(enabled: boolean) {
-    if (enabled === xcordPlatformIndicatorsActive) return;
-    xcordPlatformIndicatorsActive = enabled;
-
-    if (enabled) {
-        addMemberListDecorator("xcord-platform-indicator", ({ user }) => renderXcordPlatformIndicators(user, true));
-        addMessageDecoration("xcord-platform-indicator", props => renderXcordPlatformIndicators(props.message?.author as User | undefined, false));
-        addProfileBadge(xcordPlatformBadge);
-    } else {
-        removeMemberListDecorator("xcord-platform-indicator");
-        removeMessageDecoration("xcord-platform-indicator");
-        removeProfileBadge(xcordPlatformBadge);
-    }
-}
-
-applyXcordPlatformIndicators(Settings.xcordPlatformIndicator !== false);
-SettingsStore.addChangeListener("xcordPlatformIndicator", () => applyXcordPlatformIndicators(Settings.xcordPlatformIndicator !== false));
-
-let xcordLastSeenListActive = false;
-let xcordLastSeenMessagesActive = false;
-
-function applyXcordLastSeen() {
-    const inList = Settings.xcordLastSeen !== false;
-    const inMessages = inList && Settings.xcordLastSeenMessages === true;
-
-    if (inList !== xcordLastSeenListActive) {
-        xcordLastSeenListActive = inList;
-        if (inList) {
-            addMemberListDecorator("xcord-last-seen", ({ user }) =>
-                user?.bot ? null : <MemberLastSeenLabel userId={user.id} />
-            );
-        } else {
-            removeMemberListDecorator("xcord-last-seen");
-        }
-    }
-
-    if (inMessages !== xcordLastSeenMessagesActive) {
-        xcordLastSeenMessagesActive = inMessages;
-        if (inMessages) {
-            addMessageDecoration("xcord-last-seen", props => {
-                const author = props.message?.author as User | undefined;
-                if (!author || author.bot) return null;
-                return <MemberLastSeenLabel userId={author.id} compact />;
-            });
-        } else {
-            removeMessageDecoration("xcord-last-seen");
-        }
-    }
-}
-
-applyXcordLastSeen();
-SettingsStore.addChangeListener("xcordLastSeen", applyXcordLastSeen);
-SettingsStore.addChangeListener("xcordLastSeenMessages", applyXcordLastSeen);
-
 const xcordClearedChannels = new Set<string>();
 const xcordClearStyles = new Map<string, HTMLStyleElement>();
 
@@ -745,7 +550,7 @@ function XCordPluginButton(props: any) {
     const [menuPos, setMenuPos] = useState({ left: 0, top: 0 });
     const wrapRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    const settings = useSettings(["xcordPlatformIndicator", "xcordLastSeen"]);
+    useSettings(["plugins.*"]);
 
     useEffect(() => {
         setOpen(false);
@@ -853,35 +658,26 @@ function XCordPluginButton(props: any) {
             {open && ReactDOM.createPortal(
                 <div className="xcord-plugin-menu" ref={menuRef} style={{ left: menuPos.left, top: menuPos.top }}>
                     <div className="xcord-plugin-menu-title">Outils xCord</div>
-                    <button
-                        type="button"
-                        className="xcord-plugin-menu-toggle"
-                        aria-pressed={settings.xcordPlatformIndicator}
-                        onClick={() => {
-                            // applyXcordPlatformIndicators reacts to the setting, so no reload is needed
-                            settings.xcordPlatformIndicator = !settings.xcordPlatformIndicator;
-                            setStatus(settings.xcordPlatformIndicator ? "Indicateur activé." : "Indicateur désactivé.");
-                        }}
-                    >
-                        <span>Indicateur de plateforme</span>
-                        <span className="xcord-plugin-menu-check" aria-hidden="true">
-                            {settings.xcordPlatformIndicator ? "✓" : ""}
-                        </span>
-                    </button>
-                    <button
-                        type="button"
-                        className="xcord-plugin-menu-toggle"
-                        aria-pressed={settings.xcordLastSeen}
-                        onClick={() => {
-                            settings.xcordLastSeen = !settings.xcordLastSeen;
-                            setStatus(settings.xcordLastSeen ? "Inactivité affichée." : "Inactivité masquée.");
-                        }}
-                    >
-                        <span>Durée d'inactivité</span>
-                        <span className="xcord-plugin-menu-check" aria-hidden="true">
-                            {settings.xcordLastSeen ? "✓" : ""}
-                        </span>
-                    </button>
+                    {XCORD_QUICK_PLUGINS.map(({ name, label }) => {
+                        const enabled = isPluginEnabled(name);
+                        return (
+                            <button
+                                key={name}
+                                type="button"
+                                className="xcord-plugin-menu-toggle"
+                                aria-pressed={enabled}
+                                onClick={() => {
+                                    setPluginEnabled(name, !enabled);
+                                    setStatus(`${label} ${enabled ? "désactivé" : "activé"}.`);
+                                }}
+                            >
+                                <span>{label}</span>
+                                <span className="xcord-plugin-menu-check" aria-hidden="true">
+                                    {enabled ? "✓" : ""}
+                                </span>
+                            </button>
+                        );
+                    })}
                     <button type="button" onClick={cleared ? restoreLocal : clearLocal}>
                         {cleared ? "Restaurer la conversation" : "Clear la conversation (local)"}
                     </button>
@@ -895,6 +691,11 @@ function XCordPluginButton(props: any) {
         </>
     );
 }
+
+const XCORD_QUICK_PLUGINS = [
+    { name: "PlatformIndicator", label: "Indicateur de plateforme" },
+    { name: "LastSeen", label: "Durée d'inactivité" }
+];
 
 addChatBarButton("xCordPluginTools", XCordPluginButton, PluginIcon);
 
@@ -980,6 +781,7 @@ function buildLayout(originalLayoutBuilder: SettingsLayoutBuilder) {
 
     const entries = [
         buildEntry({ key: "vencord_main", title: "xCord", Component: XCordTab, Icon: XCordLogo }),
+        buildEntry({ key: "vencord_plugins", title: "Plugins", Component: PluginsTab, Icon: PluginIcon }),
         buildEntry({ key: "vencord_update", title: "Update", Component: UpdateTab, Icon: UpdaterIcon }),
         buildEntry({ key: "vencord_themes", title: "Appearance", Component: ThemesTab, Icon: PaintbrushIcon })
     ].filter(isTruthy);
@@ -1024,7 +826,7 @@ const LAST_SEEN_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
 
 function getMemberLastSeenBadges(profile: { userId?: string; }) {
     const userId = profile?.userId;
-    if (!userId || Settings.xcordLastSeen === false) return [];
+    if (!userId || !isPluginEnabled("LastSeen")) return [];
 
     const status = PresenceStore.getStatus(userId);
     const label = formatMemberLastSeen(userId, status);

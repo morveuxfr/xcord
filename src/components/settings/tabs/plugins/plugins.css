@@ -1,0 +1,330 @@
+/* xCord plugins page: a rail-and-row list that opens in place, not a grid of cards. */
+
+.xcord-pl-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0 4px;
+}
+
+.xcord-pl-header h2,
+.xcord-pl-header h3 {
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.xcord-pl-gauge {
+    margin-left: auto;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 6px 14px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.xcord-pl-gauge strong {
+    color: var(--text-normal);
+    font-size: 16px;
+}
+
+.xcord-pl-search {
+    width: 100%;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: var(--xcord-input);
+    color: var(--text-normal);
+    font: inherit;
+    outline: none;
+}
+
+.xcord-pl-search:focus {
+    border-color: var(--xcord-brand);
+}
+
+.xcord-pl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 10px;
+}
+
+.xcord-pl-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.xcord-pl-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.xcord-pl-cat span {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--xcord-hover);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.xcord-pl-cat:hover {
+    color: var(--text-normal);
+    background: var(--xcord-hover);
+}
+
+.xcord-pl-cat-on {
+    color: var(--xcord-paper);
+    background: var(--xcord-ink);
+}
+
+.xcord-pl-cat-on span {
+    background: rgb(255 255 255 / 18%);
+}
+
+.xcord-pl-filters {
+    display: flex;
+    margin-left: auto;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--xcord-input);
+}
+
+.xcord-pl-filter {
+    height: 24px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.xcord-pl-filter-on {
+    background: var(--xcord-panel);
+    color: var(--text-normal);
+}
+
+.xcord-pl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.xcord-pl-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    padding: 12px 16px 12px 0;
+    border: 1px solid var(--xcord-border);
+    border-radius: 12px;
+    background: var(--xcord-panel);
+    overflow: hidden;
+}
+
+.xcord-pl-rail {
+    align-self: stretch;
+    background: var(--xcord-border);
+    transition: background 140ms ease;
+}
+
+.xcord-pl-row-on .xcord-pl-rail {
+    background: var(--xcord-paper);
+}
+
+.xcord-pl-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.xcord-pl-main:disabled {
+    cursor: default;
+}
+
+.xcord-pl-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-normal);
+    font-weight: 600;
+}
+
+.xcord-pl-count {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--xcord-hover);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.xcord-pl-row-open .xcord-pl-count {
+    background: var(--xcord-ink);
+    color: var(--xcord-paper);
+}
+
+.xcord-pl-restart {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--xcord-warning);
+    color: #1e1f22;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.xcord-pl-desc {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.xcord-pl-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--xcord-border);
+    border-radius: 999px;
+    background: var(--xcord-input);
+    cursor: pointer;
+    transition:
+        background 140ms ease,
+        border-color 140ms ease;
+}
+
+.xcord-pl-switch[aria-checked="true"] {
+    background: var(--xcord-ink);
+    border-color: var(--xcord-paper);
+}
+
+.xcord-pl-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition:
+        transform 140ms ease,
+        background 140ms ease;
+}
+
+.xcord-pl-switch[aria-checked="true"] .xcord-pl-knob {
+    background: var(--xcord-paper);
+    transform: translateX(18px);
+}
+
+.xcord-pl-settings {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--xcord-border);
+}
+
+.xcord-pl-field {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.xcord-pl-field-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.xcord-pl-field-text strong {
+    color: var(--text-normal);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.xcord-pl-field-text span {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.xcord-pl-input {
+    flex: none;
+    width: 240px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--xcord-border);
+    border-radius: 8px;
+    background: var(--xcord-input);
+    color: var(--text-normal);
+    font: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.xcord-pl-input:focus {
+    border-color: var(--xcord-brand);
+}
+
+.xcord-pl-input-number {
+    width: 96px;
+}
+
+.xcord-pl-check {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--xcord-ink);
+    cursor: pointer;
+}
+
+.xcord-pl-empty {
+    padding: 28px 0;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+@media (max-width: 680px) {
+    .xcord-pl-field {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .xcord-pl-input {
+        width: 100%;
+    }
+}

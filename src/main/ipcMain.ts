@@ -13,8 +13,8 @@ import { debounce } from "@shared/debounce";
 import { IpcEvents } from "@shared/IpcEvents";
 import { isSuspiciousUrl, isTrackerUrl, redactSensitive, stripTrackingFromUrl } from "@shared/opsec";
 import { spawn } from "child_process";
-import { app, BrowserWindow, dialog, globalShortcut, ipcMain, type MessageBoxOptions, nativeTheme, screen, type Session, session, shell, systemPreferences, type WebContents, WebContentsView } from "electron";
-import { existsSync, FSWatcher, mkdirSync, readFileSync, watch, writeFileSync } from "fs";
+import { app, BrowserView, BrowserWindow, dialog, globalShortcut, ipcMain, type MessageBoxOptions, nativeTheme, screen, type Session, session, shell, systemPreferences, type WebContents, WebContentsView } from "electron";
+import { appendFileSync, existsSync, FSWatcher, mkdirSync, readFileSync, watch, writeFileSync } from "fs";
 import { open, readdir, readFile } from "fs/promises";
 import { release } from "os";
 import { join } from "path";
@@ -166,6 +166,9 @@ app.on("web-contents-created", (_event, contents) => installNoTracking(contents.
 
 const XCORD_WEB_HOME = "https://discord.com/app";
 const XCORD_WEB_TOOLBAR_HEIGHT = 48;
+const XCORD_WEB_DIR = join(DATA_DIR, "web");
+const XCORD_WEB_COMMAND = "xcord-web:command";
+const XCORD_WEB_STATE = "xcord-web:state";
 const XCORD_WEB_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const XCORD_WEB_PERMISSIONS = new Set([
     "camera", "microphone", "clipboard-read", "clipboard-write", "display-capture",
@@ -173,9 +176,90 @@ const XCORD_WEB_PERMISSIONS = new Set([
 ]);
 
 let xcordWebWindow: BrowserWindow | null = null;
+let xcordWebCommands: ((command: string, value?: string) => void) | null = null;
 let xcordNavPending = false;
 
-const XCORD_WEB_TOOLBAR_HTML = `<!doctype html>
+const XCORD_WEB_LOG = join(DATA_DIR, "xcord-web.log");
+
+function logWeb(message: string) {
+    try {
+        appendFileSync(XCORD_WEB_LOG, `${new Date().toISOString()} ${message}\n`, "utf8");
+    } catch (error) {
+        console.error("[xCord] Web log failed", error);
+    }
+}
+
+// Everything lives in the preload: a page script would depend on whatever CSP the
+// document ends up with, while a preload always runs.
+const XCORD_WEB_PRELOAD = `const { ipcRenderer } = require("electron");
+
+const COMMAND = ${JSON.stringify(XCORD_WEB_COMMAND)};
+const STATE = ${JSON.stringify(XCORD_WEB_STATE)};
+const HOME = ${JSON.stringify(XCORD_WEB_HOME)};
+
+function send(command, value) {
+    ipcRenderer.send(COMMAND, command, value);
+}
+
+function normalize(value) {
+    let raw = value.trim();
+    if (!raw) return HOME;
+    if (raw.indexOf("://") === -1) {
+        if (raw.indexOf(".") === -1 || raw.indexOf(" ") !== -1)
+            return "https://duckduckgo.com/?q=" + encodeURIComponent(raw);
+        raw = "https://" + raw;
+    }
+    try {
+        const parsed = new URL(raw);
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : HOME;
+    } catch (error) {
+        return HOME;
+    }
+}
+
+function wire() {
+    const byId = id => document.getElementById(id);
+    const url = byId("url");
+    const back = byId("back");
+    const forward = byId("forward");
+    if (!url || !back || !forward) {
+        send("log", "toolbar markup missing");
+        return;
+    }
+
+    let editing = false;
+    url.addEventListener("focus", () => { editing = true; url.select(); });
+    url.addEventListener("blur", () => { editing = false; });
+    url.addEventListener("keydown", event => {
+        if (event.key === "Enter") { send("navigate", normalize(url.value)); url.blur(); }
+        if (event.key === "Escape") url.blur();
+    });
+
+    back.addEventListener("click", () => send("back"));
+    forward.addEventListener("click", () => send("forward"));
+    byId("reload").addEventListener("click", () => send("reload"));
+    byId("home").addEventListener("click", () => send("navigate", HOME));
+    byId("min").addEventListener("click", () => send("minimise"));
+    byId("max").addEventListener("click", () => send("maximise"));
+    byId("close").addEventListener("click", () => send("close"));
+
+    ipcRenderer.on(STATE, (_event, state) => {
+        if (!editing) url.value = state.url;
+        back.disabled = !state.canGoBack;
+        forward.disabled = !state.canGoForward;
+        document.body.classList.toggle("loading", state.loading);
+        document.title = state.title ? state.title + " — xCord Web" : "xCord Web";
+        if (state.focusUrl) { url.focus(); url.select(); }
+    });
+
+    send("ready");
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+else wire();
+`;
+
+const XCORD_WEB_TOOLBAR = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -201,7 +285,7 @@ const XCORD_WEB_TOOLBAR_HTML = `<!doctype html>
     #url:hover { background: #313338; }
     #url:focus { background: #111214; border-color: #5865f2; }
     #progress { position: absolute; left: 14px; right: 14px; bottom: -3px; height: 2px; border-radius: 1px;
-        background: #5865f2; opacity: 0; transform: scaleX(0); transform-origin: left; transition: opacity 150ms ease; }
+        background: #5865f2; opacity: 0; transform-origin: left; transition: opacity 150ms ease; }
     body.loading #progress { opacity: 1; animation: load 1.1s ease-in-out infinite; }
     @keyframes load { 0% { transform: scaleX(0); } 55% { transform: scaleX(.75); } 100% { transform: scaleX(1); } }
     #win { display: flex; gap: 2px; margin-left: 2px; -webkit-app-region: no-drag; }
@@ -216,77 +300,52 @@ const XCORD_WEB_TOOLBAR_HTML = `<!doctype html>
         <path d="m8.9 8.9 6.2 6.2M15.1 8.9l-6.2 6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
     </svg>
     <div class="nav">
-        <button id="back" title="Retour" disabled aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button id="forward" title="Suivant" disabled aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-        <button id="reload" title="Recharger" aria-label="Recharger"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
-        <button id="home" title="Accueil Discord" aria-label="Accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>
+        <button id="back" title="Retour" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button id="forward" title="Suivant" disabled><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button id="reload" title="Recharger"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+        <button id="home" title="Accueil Discord"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></button>
     </div>
     <div id="field">
-        <input id="url" spellcheck="false" autocomplete="off" placeholder="Rechercher ou entrer une adresse" aria-label="Adresse">
+        <input id="url" spellcheck="false" autocomplete="off" placeholder="Rechercher ou entrer une adresse">
         <div id="progress"></div>
     </div>
     <div id="win">
-        <button id="min" title="Réduire" aria-label="Réduire"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
-        <button id="max" title="Agrandir" aria-label="Agrandir"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
-        <button id="close" title="Fermer" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+        <button id="min" title="Réduire"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <button id="max" title="Agrandir"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+        <button id="close" title="Fermer"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
     </div>
 </div>
-<script>
-    const url = document.getElementById("url");
-    const back = document.getElementById("back");
-    const forward = document.getElementById("forward");
-    const HOME = "https://discord.com/app";
-    const send = command => console.log("XCORD_" + command);
-
-    function normalize(value) {
-        let raw = value.trim();
-        if (!raw) return HOME;
-        if (!raw.includes("://")) {
-            if (!raw.includes(".") || raw.includes(" "))
-                return "https://duckduckgo.com/?q=" + encodeURIComponent(raw);
-            raw = "https://" + raw;
-        }
-        try {
-            const parsed = new URL(raw);
-            if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return HOME;
-            return parsed.href;
-        } catch {
-            return HOME;
-        }
-    }
-
-    let editing = false;
-    url.addEventListener("focus", () => { editing = true; url.select(); });
-    url.addEventListener("blur", () => { editing = false; });
-    url.addEventListener("keydown", event => {
-        if (event.key === "Enter") { send("NAV:" + normalize(url.value)); url.blur(); }
-        if (event.key === "Escape") url.blur();
-    });
-
-    back.addEventListener("click", () => send("BACK"));
-    forward.addEventListener("click", () => send("FORWARD"));
-    document.getElementById("reload").addEventListener("click", () => send("RELOAD"));
-    document.getElementById("home").addEventListener("click", () => send("NAV:" + HOME));
-    document.getElementById("min").addEventListener("click", () => send("MIN"));
-    document.getElementById("max").addEventListener("click", () => send("MAX"));
-    document.getElementById("close").addEventListener("click", () => send("CLOSE"));
-
-    window.xcordWebUpdate = state => {
-        if (!editing) url.value = state.url;
-        back.disabled = !state.canGoBack;
-        forward.disabled = !state.canGoForward;
-        document.body.classList.toggle("loading", state.loading);
-        document.title = state.title ? state.title + " — xCord Web" : "xCord Web";
-    };
-    window.xcordWebFocusUrl = () => { url.focus(); url.select(); };
-</script>
 </body>
 </html>`;
 
-function makeXcordWebSession() {
-    const webSession = session.fromPartition("persist:xcord-web", { cache: true });
+ipcMain.on(XCORD_WEB_COMMAND, (event, command: string, value?: string) => {
+    const sender = BrowserWindow.fromWebContents(event.sender);
+    if (!sender || sender !== xcordWebWindow) return;
+
+    if (command === "ready" || command === "log") {
+        logWeb(`toolbar: ${command}${value ? " " + value : ""}`);
+        return;
+    }
+
+    logWeb(`command ${command}`);
+    xcordWebCommands?.(command, value);
+});
+
+function writeXcordWebFiles() {
+    mkdirSync(XCORD_WEB_DIR, { recursive: true });
+
+    const toolbar = join(XCORD_WEB_DIR, "toolbar.html");
+    const preload = join(XCORD_WEB_DIR, "preload.js");
+    writeFileSync(toolbar, XCORD_WEB_TOOLBAR, "utf8");
+    writeFileSync(preload, XCORD_WEB_PRELOAD, "utf8");
+
+    return { toolbar, preload };
+}
+
+function makeXcordWebSession(partition: string, noTracking: boolean) {
+    const webSession = session.fromPartition(partition, { cache: true });
     webSession.setUserAgent(XCORD_WEB_UA);
-    installNoTracking(webSession);
+    if (noTracking) installNoTracking(webSession);
 
     const isAllowedOrigin = (url: string) => {
         try {
@@ -324,9 +383,9 @@ code{display:block;margin-top:12px;color:#949ba4;font-size:12px;word-break:break
 }
 
 /**
- * xCord Web: one window holding its own toolbar, with the site rendered in a child
- * view underneath. Keeping it to a single window means native minimise, maximise and
- * resize all work, instead of two frameless windows chasing each other's bounds.
+ * xCord Web: one window holding its own toolbar, with the site in a child view below it.
+ * The toolbar is a real file driven entirely from its preload, and the window runs in its
+ * own session, so nothing Discord does to the default session can make it inert.
  */
 const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
     if (xcordWebWindow && !xcordWebWindow.isDestroyed()) {
@@ -335,9 +394,27 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
         return;
     }
 
+    try {
+        openXcordWebWindow(initialUrl);
+    } catch (error) {
+        logWeb(`FATAL ${String(error)}`);
+        console.error("[xCord] xCord Web failed to open", error);
+        void dialog.showMessageBox({
+            type: "error",
+            title: "xCord Web",
+            message: "xCord Web n'a pas pu s'ouvrir.",
+            detail: `${String(error)}\n\nDétails dans ${XCORD_WEB_LOG}`
+        });
+    }
+};
+
+function openXcordWebWindow(initialUrl: string) {
+    const files = writeXcordWebFiles();
     const area = screen.getPrimaryDisplay().workArea;
     const width = Math.min(1280, area.width - 80);
     const height = Math.min(860, area.height - 80);
+
+    logWeb(`open ${initialUrl} (WebContentsView=${typeof WebContentsView === "function"})`);
 
     const win = new BrowserWindow({
         title: "xCord Web",
@@ -348,19 +425,20 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
         minWidth: 560,
         minHeight: 400,
         frame: false,
-        show: false,
         darkTheme: true,
         backgroundColor: "#1e1f22",
         webPreferences: {
+            preload: files.preload,
             nodeIntegration: false,
             contextIsolation: true,
-            sandbox: true,
+            sandbox: false,
             webSecurity: true,
-            spellcheck: false
+            spellcheck: false,
+            session: makeXcordWebSession("persist:xcord-web-ui", false)
         }
     });
 
-    const view = new WebContentsView({
+    const viewOptions = {
         webPreferences: {
             nodeIntegration: false,
             contextIsolation: true,
@@ -368,12 +446,20 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
             webSecurity: true,
             allowRunningInsecureContent: false,
             spellcheck: false,
-            session: makeXcordWebSession()
+            session: makeXcordWebSession("persist:xcord-web", true)
         }
-    });
+    };
+
+    // WebContentsView landed in Electron 30; older builds still have BrowserView.
+    const useModernView = typeof WebContentsView === "function";
+    const view: any = useModernView ? new WebContentsView(viewOptions) : new (BrowserView as any)(viewOptions);
 
     xcordWebWindow = win;
-    win.contentView.addChildView(view);
+
+    if (useModernView) win.contentView.addChildView(view);
+    else (win as any).setBrowserView(view);
+
+    const site: Electron.WebContents = view.webContents;
 
     const layout = () => {
         if (win.isDestroyed()) return;
@@ -390,65 +476,57 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
     win.on("unmaximize", layout);
     layout();
 
-    const site = view.webContents;
+    const history = () => site.navigationHistory as Electron.NavigationHistory | undefined;
+    const canGoBack = () => history()?.canGoBack() ?? (site as any).canGoBack?.() ?? false;
+    const canGoForward = () => history()?.canGoForward() ?? (site as any).canGoForward?.() ?? false;
+    const goBack = () => history() ? history()!.goBack() : (site as any).goBack?.();
+    const goForward = () => history() ? history()!.goForward() : (site as any).goForward?.();
 
-    const pushToolbarState = () => {
+    const pushState = (extra?: { focusUrl?: boolean; }) => {
         if (win.isDestroyed() || site.isDestroyed()) return;
 
-        const state = {
+        win.webContents.send(XCORD_WEB_STATE, {
             url: site.getURL() || initialUrl,
             title: site.getTitle() || "",
             loading: site.isLoading(),
-            canGoBack: site.navigationHistory.canGoBack(),
-            canGoForward: site.navigationHistory.canGoForward()
-        };
-        void win.webContents
-            .executeJavaScript(`window.xcordWebUpdate && window.xcordWebUpdate(${JSON.stringify(state)})`)
-            .catch(() => { });
+            canGoBack: canGoBack(),
+            canGoForward: canGoForward(),
+            ...extra
+        });
     };
 
     const navigate = (target: string) => {
         if (xcordNavPending || win.isDestroyed() || site.isDestroyed()) return;
+
         xcordNavPending = true;
         void confirmExternalUrl(target, win).then(allowed => {
             if (!allowed || site.isDestroyed()) {
                 xcordNavPending = false;
-                pushToolbarState();
+                pushState();
                 return;
             }
             void site.loadURL(target)
-                .catch(error => console.error("[xCord] Failed to load", target, error))
+                .catch(error => logWeb(`load failed ${target} ${String(error)}`))
                 .finally(() => { xcordNavPending = false; });
         });
     };
 
-    const handleToolbarCommand = (message: string) => {
+    xcordWebCommands = (command, value) => {
         if (win.isDestroyed() || site.isDestroyed()) return;
 
-        if (message.startsWith("XCORD_NAV:")) return navigate(message.slice("XCORD_NAV:".length));
-
-        switch (message) {
-            case "XCORD_BACK": return void site.navigationHistory.goBack();
-            case "XCORD_FORWARD": return void site.navigationHistory.goForward();
-            case "XCORD_RELOAD": return void site.reload();
-            case "XCORD_MIN": return win.minimize();
-            case "XCORD_MAX": return win.isMaximized() ? win.unmaximize() : win.maximize();
-            case "XCORD_CLOSE": return win.close();
+        switch (command) {
+            case "navigate": return value ? navigate(value) : undefined;
+            case "back": return void goBack();
+            case "forward": return void goForward();
+            case "reload": return void site.reload();
+            case "minimise": return win.minimize();
+            case "maximise": return win.isMaximized() ? win.unmaximize() : win.maximize();
+            case "close": return win.close();
         }
     };
 
-    // The toolbar is a page we author ourselves with no remote content, so its console
-    // lines are a safe one-way channel. Electron changed this event's shape, so read both.
-    win.webContents.on("console-message", (...args: any[]) => {
-        const first = args[0];
-        const message = first && typeof first === "object" && typeof first.message === "string"
-            ? first.message
-            : String(args[1] ?? "");
-        handleToolbarCommand(message);
-    });
-
     for (const event of ["did-start-loading", "did-stop-loading", "did-navigate", "did-navigate-in-page", "page-title-updated"])
-        site.on(event as any, () => pushToolbarState());
+        site.on(event as any, () => pushState());
 
     site.on("will-navigate", (event, url) => {
         if (xcordNavPending || !isSuspiciousUrl(url) || url === site.getURL()) return;
@@ -457,8 +535,6 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
     });
 
     site.setWindowOpenHandler(({ url, disposition }) => {
-        // Ordinary target=_blank links stay inside xCord Web; an explicit
-        // "open in new window" goes to the system browser.
         if (disposition === "new-window") void openExternalChecked(url, win);
         else navigate(url);
 
@@ -466,8 +542,8 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
     });
 
     site.on("did-fail-load", (_event, errorCode, errorDescription, failedUrl, isMainFrame) => {
-        if (!isMainFrame || errorCode === -3) return; // -3 is a load the user cancelled
-        console.error("[xCord] Web load failed", errorCode, errorDescription, failedUrl);
+        if (!isMainFrame || errorCode === -3) return;
+        logWeb(`site failed ${errorCode} ${errorDescription} ${failedUrl}`);
         void site.loadURL(xcordWebErrorPage(failedUrl, errorDescription || "La page n'a pas pu être chargée."))
             .catch(() => { });
     });
@@ -480,35 +556,41 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
 
         if (control && key === "l") {
             event.preventDefault();
-            void win.webContents.executeJavaScript("window.xcordWebFocusUrl && window.xcordWebFocusUrl()").catch(() => { });
+            pushState({ focusUrl: true });
         } else if (control && key === "r") {
             event.preventDefault();
             site.reload();
         } else if (input.alt && input.key === "ArrowLeft") {
             event.preventDefault();
-            site.navigationHistory.goBack();
+            goBack();
         } else if (input.alt && input.key === "ArrowRight") {
             event.preventDefault();
-            site.navigationHistory.goForward();
+            goForward();
         }
+    });
+
+    win.webContents.on("preload-error", (_event, path, error) => logWeb(`preload-error ${path} ${String(error)}`));
+    win.webContents.on("did-fail-load", (_event, code, description) => logWeb(`toolbar failed ${code} ${description}`));
+    win.webContents.on("render-process-gone", (_event, details) => logWeb(`toolbar gone ${details.reason}`));
+    win.webContents.on("did-finish-load", () => {
+        logWeb("toolbar loaded");
+        pushState();
     });
 
     win.on("closed", () => {
         if (xcordWebWindow === win) xcordWebWindow = null;
+        xcordWebCommands = null;
         xcordNavPending = false;
+        logWeb("closed");
     });
 
-    win.webContents.on("did-finish-load", pushToolbarState);
-    win.once("ready-to-show", () => {
-        win.show();
-        win.focus();
-    });
-
-    void win.webContents.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(XCORD_WEB_TOOLBAR_HTML))
-        .catch(error => console.error("[xCord] Failed to load the xCord Web toolbar", error));
+    void win.loadFile(files.toolbar)
+        .catch(error => logWeb(`toolbar load threw ${String(error)}`));
     void site.loadURL(initialUrl)
-        .catch(error => console.error("[xCord] Failed to load", initialUrl, error));
-};
+        .catch(error => logWeb(`site load threw ${String(error)}`));
+
+    win.focus();
+}
 
 app.whenReady().then(() => {
     installNoTracking(session.defaultSession);
