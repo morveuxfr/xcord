@@ -24,7 +24,7 @@ const SOURCE_FILE = join(ROOT, "scripts", "xcord-installer.cs");
 const OUTPUT_EXE = join(OUT_DIR, "xCord-Installer.exe");
 const FRAMEWORK_DIR = join(process.env.WINDIR ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319");
 const CSC = join(FRAMEWORK_DIR, "csc.exe");
-const BUILD_VERSION = `1.15.19-xCord-r38@${gitHash}`;
+const BUILD_VERSION = `1.15.19-xCord-r39@${gitHash}`;
 
 /** @type {{ src: string, name: string }[]} */
 const RUNTIME_FILES = [
@@ -73,7 +73,7 @@ writeFileSync(join(PAYLOAD_DIR, "version.txt"), BUILD_VERSION, "utf8");
 
 const embeddedFiles = [...RUNTIME_FILES, { src: join(PAYLOAD_DIR, "version.txt"), name: "version.txt" }];
 const resourceArgs = embeddedFiles.map(file => `/resource:${join(PAYLOAD_DIR, file.name)},res_${file.name}`);
-const referenceArgs = ["System.dll", "System.Core.dll", "System.Web.Extensions.dll"].map(name => `/reference:${join(FRAMEWORK_DIR, name)}`);
+const referenceArgs = ["System.dll", "System.Core.dll", "System.Drawing.dll", "System.Web.Extensions.dll", "System.Windows.Forms.dll"].map(name => `/reference:${join(FRAMEWORK_DIR, name)}`);
 
 execFileSync(CSC, [
     "/nologo",

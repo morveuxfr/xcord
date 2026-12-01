@@ -100,32 +100,44 @@ function encodePng(width, height, rgba) {
     ]);
 }
 
-const pixel = GRID / SIZE;
-const rgba = Buffer.alloc(SIZE * SIZE * 4);
+function render(size) {
+    const pixel = GRID / size;
+    const rgba = Buffer.alloc(size * size * 4);
 
-for (let py = 0; py < SIZE; py++) {
-    for (let px = 0; px < SIZE; px++) {
-        const x = (px + 0.5) * pixel;
-        const y = (py + 0.5) * pixel;
+    for (let py = 0; py < size; py++) {
+        for (let px = 0; px < size; px++) {
+            const x = (px + 0.5) * pixel;
+            const y = (py + 0.5) * pixel;
 
-        const plate = coverage(plateDistance(x, y), pixel);
-        if (plate <= 0) continue;
+            const plate = coverage(plateDistance(x, y), pixel);
+            if (plate <= 0) continue;
 
-        const cross = coverage(
-            Math.min(...CROSS.map(segment => segmentDistance(x, y, segment, CROSS_RADIUS))),
-            pixel
-        ) * plate;
+            const cross = coverage(
+                Math.min(...CROSS.map(segment => segmentDistance(x, y, segment, CROSS_RADIUS))),
+                pixel
+            ) * plate;
 
-        // white cross composited over the black plate, both clipped to the plate
-        const value = Math.round(255 * cross);
-        const offset = (py * SIZE + px) * 4;
-        rgba[offset] = value;
-        rgba[offset + 1] = value;
-        rgba[offset + 2] = value;
-        rgba[offset + 3] = Math.round(255 * plate);
+            // white cross composited over the black plate, both clipped to the plate
+            const value = Math.round(255 * cross);
+            const offset = (py * size + px) * 4;
+            rgba[offset] = value;
+            rgba[offset + 1] = value;
+            rgba[offset + 2] = value;
+            rgba[offset + 3] = Math.round(255 * plate);
+        }
     }
+
+    return encodePng(size, size, rgba);
 }
 
-const out = join(ROOT, "browser", "icon.png");
-writeFileSync(out, encodePng(SIZE, SIZE, rgba));
-console.log(`[xCord] Icon written to ${out} (${SIZE}x${SIZE})`);
+/** @type {[string[], number][]} */
+const OUTPUTS = [
+    [["browser", "icon.png"], SIZE],
+    [["assets", "logo.png"], 256]
+];
+
+for (const [segments, size] of OUTPUTS) {
+    const out = join(ROOT, ...segments);
+    writeFileSync(out, render(size));
+    console.log(`[xCord] Icon written to ${out} (${size}x${size})`);
+}

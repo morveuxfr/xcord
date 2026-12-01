@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-xCord-r38",
+    version: "1.15.19-xCord-r39",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -33,6 +33,10 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             kind: "added",
             label: "Ajouts",
             notes: [
+                {
+                    title: "Installateur avec interface",
+                    detail: "Choisis le dossier d'installation et la version de Discord (Discord, PTB ou Canary) ; les versions absentes sont grisées."
+                },
                 {
                     title: "Mises à jour depuis le client",
                     detail: "Une notification annonce chaque nouvelle version et le bouton Installer l'applique sur place : plus besoin de relancer l'installateur."

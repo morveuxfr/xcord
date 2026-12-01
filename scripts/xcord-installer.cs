@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 
 internal static class Program
 {
@@ -22,49 +24,85 @@ internal static class Program
     private static string InstalledExe;
     private static string LogPath;
 
-    private sealed class Manifest
+    internal sealed class Manifest
     {
         public string version { get; set; }
         public List<RemoteFile> files { get; set; }
     }
 
-    private sealed class RemoteFile
+    internal sealed class RemoteFile
     {
         public string name { get; set; }
         public string dest { get; set; }
         public string sha256 { get; set; }
     }
 
+    /// <summary>A Discord release channel and where it lives on this machine.</summary>
+    internal sealed class Branch
+    {
+        public string Id;
+        public string Label;
+        public string Folder;
+
+        public string Root
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Folder); }
+        }
+
+        public bool Installed
+        {
+            get { return Directory.Exists(Root) && Directory.GetDirectories(Root, "app-*").Length > 0; }
+        }
+    }
+
+    internal static readonly Branch[] Branches =
+    {
+        new Branch { Id = "stable", Label = "Discord", Folder = "Discord" },
+        new Branch { Id = "ptb", Label = "Discord PTB", Folder = "DiscordPTB" },
+        new Branch { Id = "canary", Label = "Discord Canary", Folder = "DiscordCanary" }
+    };
+
+    internal static string DefaultTarget
+    {
+        get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "xCord"); }
+    }
+
+    [STAThread]
     private static int Main(string[] args)
     {
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-        Target = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "xCord");
-        InstalledExe = Path.Combine(Target, "xCordInstaller.exe");
-        LogPath = Path.Combine(Target, "installer.log");
-        Directory.CreateDirectory(Target);
+
+        string mode = Has(args, "--uninstall") ? "uninstall"
+            : Has(args, "--watch") ? "watch"
+            : Has(args, "--update") ? "update"
+            : Has(args, "--install") ? "install"
+            : "gui";
+
+        bool silent = Has(args, "--no-restart") || Has(args, "--silent");
+        string branch = ReadBranch(args);
+
+        SetTarget(ResolveTarget(args));
 
         try
         {
-            string mode = Has(args, "--uninstall") ? "uninstall" : Has(args, "--watch") ? "watch" : Has(args, "--update") ? "update" : "install";
-            bool noRestart = Has(args, "--no-restart") || Has(args, "--silent");
-            string branch = Has(args, "--stable") ? "stable" : Has(args, "--ptb") ? "ptb" : Has(args, "--canary") ? "canary" : "auto";
-
             switch (mode)
             {
                 case "uninstall":
-                    Uninstall();
+                    Uninstall(branch);
                     break;
                 case "watch":
-                    Watch();
+                    Watch(branch);
                     break;
                 case "update":
                     ApplyRemoteUpdate();
                     Patch(true, branch);
-                    EnsureTasks();
+                    EnsureTasks(branch);
+                    break;
+                case "install":
+                    Install(branch, silent);
                     break;
                 default:
-                    Install(branch, noRestart);
-                    break;
+                    return RunGui();
             }
 
             return 0;
@@ -72,8 +110,17 @@ internal static class Program
         catch (Exception ex)
         {
             Log("FATAL " + ex);
+            if (mode == "gui") MessageBox.Show(ex.Message, "xCord", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
         }
+    }
+
+    private static void SetTarget(string target)
+    {
+        Target = target;
+        InstalledExe = Path.Combine(Target, "xCordInstaller.exe");
+        LogPath = Path.Combine(Target, "installer.log");
+        Directory.CreateDirectory(Target);
     }
 
     private static bool Has(string[] args, string flag)
@@ -81,7 +128,66 @@ internal static class Program
         return args.Any(a => string.Equals(a, flag, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static void Install(string branch, bool noRestart)
+    /// <summary>Reads "--name value" or "--name=value".</summary>
+    private static string ReadOption(string[] args, string name)
+    {
+        for (int i = 0; i < args.Length; i++)
+        {
+            if (string.Equals(args[i], name, StringComparison.OrdinalIgnoreCase))
+                return i + 1 < args.Length ? args[i + 1] : null;
+
+            if (args[i].StartsWith(name + "=", StringComparison.OrdinalIgnoreCase))
+                return args[i].Substring(name.Length + 1);
+        }
+
+        return null;
+    }
+
+    private static string ReadBranch(string[] args)
+    {
+        string value = ReadOption(args, "--branch");
+        if (!string.IsNullOrEmpty(value) && Branches.Any(b => b.Id == value.ToLowerInvariant()))
+            return value.ToLowerInvariant();
+
+        return Has(args, "--stable") ? "stable"
+            : Has(args, "--ptb") ? "ptb"
+            : Has(args, "--canary") ? "canary"
+            : "auto";
+    }
+
+    /// <summary>
+    /// Where xCord lives. An explicit --target wins; otherwise a copy already sitting
+    /// next to an install keeps using that folder, so a custom location survives updates.
+    /// </summary>
+    private static string ResolveTarget(string[] args)
+    {
+        string option = ReadOption(args, "--target");
+        if (!string.IsNullOrEmpty(option))
+        {
+            try { return Path.GetFullPath(option.Trim('"')); }
+            catch (Exception ex) { Debug.WriteLine(ex.Message); }
+        }
+
+        try
+        {
+            string here = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+            if (here != null && File.Exists(Path.Combine(here, "dist", "version.txt"))) return here;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex.Message);
+        }
+
+        return DefaultTarget;
+    }
+
+    internal static IEnumerable<Branch> BranchesFor(string branch)
+    {
+        if (branch == "auto") return Branches.Where(b => b.Installed);
+        return Branches.Where(b => b.Id == branch);
+    }
+
+    internal static void Install(string branch, bool noRestart)
     {
         Directory.CreateDirectory(Path.Combine(Target, "dist"));
         Directory.CreateDirectory(Path.Combine(Target, "settings"));
@@ -91,16 +197,16 @@ internal static class Program
         MigrateDataFolders();
         ApplyRemoteUpdate();
         Patch(true, branch);
-        EnsureTasks();
+        EnsureTasks(branch);
 
-        if (!noRestart && Process.GetProcessesByName("Discord").Length == 0)
-            LaunchDiscord();
+        if (!noRestart && !DiscordIds(branch).Any())
+            LaunchDiscord(branch);
     }
 
-    private static void Uninstall()
+    internal static void Uninstall(string branch)
     {
-        KillDiscord();
-        Patch(false, "auto");
+        KillDiscord(branch);
+        Patch(false, branch);
         RunHidden("schtasks", "/Delete /TN " + Quote("xCord Auto Update") + " /F");
         RunHidden("schtasks", "/Delete /TN " + Quote("xCord Update Watcher") + " /F");
         Log("Uninstalled; settings kept in " + Target);
@@ -108,7 +214,7 @@ internal static class Program
 
     // xCord announces updates inside Discord and the user installs them from there, so the
     // watcher never closes a running client. It only applies updates while Discord is closed.
-    private static void Watch()
+    private static void Watch(string branch)
     {
         while (true)
         {
@@ -118,7 +224,7 @@ internal static class Program
             if (!TryGetManifest(out manifest)) continue;
             if (!IsUpdateNeeded(manifest, ReadVersion())) continue;
 
-            if (DiscordIds().Count > 0)
+            if (DiscordIds(branch).Any())
             {
                 Log("Update " + manifest.version + " pending: user installs it from Discord");
                 Thread.Sleep(240000);
@@ -127,7 +233,7 @@ internal static class Program
 
             Log("Applying update while Discord is closed: " + manifest.version);
             ApplyRemoteUpdate();
-            Patch(true, "auto");
+            Patch(true, branch);
             Thread.Sleep(10000);
         }
     }
@@ -317,7 +423,7 @@ internal static class Program
         string cli = Path.Combine(Target, "VencordInstallerCli.exe");
         if (!File.Exists(cli)) return;
 
-        string args = install ? "--install -branch " + branch : "--uninstall";
+        string args = install ? "--install -branch " + branch : "--uninstall -branch " + branch;
         ProcessStartInfo psi = new ProcessStartInfo(cli, args);
         psi.UseShellExecute = false;
         psi.CreateNoWindow = true;
@@ -335,11 +441,12 @@ internal static class Program
         }
     }
 
-    private static void EnsureTasks()
+    private static void EnsureTasks(string branch)
     {
-        string exe = InstalledExe;
-        RunHidden("schtasks", "/Create /TN " + Quote("xCord Auto Update") + " /TR " + Quote(Quote(exe) + " --update --silent") + " /SC ONLOGON /RL LIMITED /F");
-        RunHidden("schtasks", "/Create /TN " + Quote("xCord Update Watcher") + " /TR " + Quote(Quote(exe) + " --watch") + " /SC ONLOGON /RL LIMITED /F");
+        // Both tasks carry the install folder and branch so a custom location keeps working.
+        string common = Quote(InstalledExe) + " --target " + Quote(Target) + " --branch " + branch;
+        RunHidden("schtasks", "/Create /TN " + Quote("xCord Auto Update") + " /TR " + Quote(common + " --update --silent") + " /SC ONLOGON /RL LIMITED /F");
+        RunHidden("schtasks", "/Create /TN " + Quote("xCord Update Watcher") + " /TR " + Quote(common + " --watch") + " /SC ONLOGON /RL LIMITED /F");
 
         string query = Capture("schtasks", "/Query /TN " + Quote("xCord Update Watcher") + " /FO CSV /NH");
         string lower = (query ?? "").ToLowerInvariant();
@@ -347,46 +454,58 @@ internal static class Program
             RunHidden("schtasks", "/Run /TN " + Quote("xCord Update Watcher"));
     }
 
-    private static bool KillDiscord()
+    internal static bool KillDiscord(string branch)
     {
-        foreach (Process process in Process.GetProcessesByName("Discord"))
+        foreach (Branch target in BranchesFor(branch))
         {
-            try { process.Kill(); }
-            catch (Exception ex) { Log("Could not kill Discord process: " + ex.Message); }
+            foreach (Process process in Process.GetProcessesByName(target.Folder))
+            {
+                try { process.Kill(); }
+                catch (Exception ex) { Log("Could not kill " + target.Folder + ": " + ex.Message); }
+            }
         }
 
         Thread.Sleep(1500);
-        if (DiscordIds().Count > 0)
-            RunHidden("taskkill", "/F /T /IM Discord.exe");
+        if (DiscordIds(branch).Any())
+        {
+            foreach (Branch target in BranchesFor(branch))
+                RunHidden("taskkill", "/F /T /IM " + target.Folder + ".exe");
+        }
         Thread.Sleep(1000);
 
-        if (DiscordIds().Count > 0)
+        if (DiscordIds(branch).Any())
         {
-            Log("Discord est toujours ouvert");
+            Log("Discord is still running");
             return false;
         }
 
         return true;
     }
 
-    private static HashSet<int> DiscordIds()
+    private static List<int> DiscordIds(string branch)
     {
-        return new HashSet<int>(Process.GetProcessesByName("Discord").Select(p => p.Id));
+        List<int> ids = new List<int>();
+        foreach (Branch target in BranchesFor(branch))
+            ids.AddRange(Process.GetProcessesByName(target.Folder).Select(p => p.Id));
+
+        return ids;
     }
 
-    private static void LaunchDiscord()
+    internal static void LaunchDiscord(string branch)
     {
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
-        if (!Directory.Exists(root)) return;
-
-        string[] folders = Directory.GetDirectories(root, "app-*").OrderBy(x => x).ToArray();
-        for (int i = folders.Length - 1; i >= 0; i--)
+        foreach (Branch target in BranchesFor(branch))
         {
-            string exe = Path.Combine(folders[i], "Discord.exe");
-            if (File.Exists(exe))
+            if (!Directory.Exists(target.Root)) continue;
+
+            string[] folders = Directory.GetDirectories(target.Root, "app-*").OrderBy(x => x).ToArray();
+            for (int i = folders.Length - 1; i >= 0; i--)
             {
-                Process.Start(exe);
-                return;
+                string exe = Path.Combine(folders[i], target.Folder + ".exe");
+                if (File.Exists(exe))
+                {
+                    Process.Start(exe);
+                    break;
+                }
             }
         }
     }
@@ -429,7 +548,7 @@ internal static class Program
         return "\"" + value.Replace("\"", "\\\"") + "\"";
     }
 
-    private static void Log(string message)
+    internal static void Log(string message)
     {
         try
         {
@@ -439,5 +558,348 @@ internal static class Program
         {
             Debug.WriteLine(ex.Message);
         }
+    }
+
+    private static int RunGui()
+    {
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        using (InstallerForm form = new InstallerForm()) Application.Run(form);
+        return 0;
+    }
+
+    /// <summary>Runs an install or uninstall into the folder the window is showing.</summary>
+    internal static void RunFromGui(string target, string branch, bool uninstall)
+    {
+        SetTarget(target);
+
+        if (uninstall)
+        {
+            Uninstall(branch);
+            return;
+        }
+
+        bool wasRunning = DiscordIds(branch).Any();
+        if (wasRunning) KillDiscord(branch);
+
+        Install(branch, true);
+
+        if (wasRunning) LaunchDiscord(branch);
+    }
+}
+
+/// <summary>Setup window: pick the folder and the Discord build, then install.</summary>
+internal sealed class InstallerForm : Form
+{
+    private static readonly Color Background = Color.FromArgb(30, 31, 34);
+    private static readonly Color Panel = Color.FromArgb(43, 45, 49);
+    private static readonly Color TextPrimary = Color.FromArgb(242, 243, 245);
+    private static readonly Color TextMuted = Color.FromArgb(181, 186, 193);
+    private static readonly Color Accent = Color.FromArgb(88, 101, 242);
+    private static readonly Color Danger = Color.FromArgb(218, 55, 60);
+
+    private readonly TextBox folderBox;
+    private readonly List<RadioButton> branchButtons = new List<RadioButton>();
+    private readonly Button installButton;
+    private readonly Button uninstallButton;
+    private readonly Label statusLabel;
+    private readonly ProgressBar progress;
+
+    public InstallerForm()
+    {
+        Text = "xCord";
+        ClientSize = new Size(560, 430);
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+        BackColor = Background;
+        ForeColor = TextPrimary;
+        Font = new Font("Segoe UI", 9f);
+
+        Controls.Add(MakeHeader());
+
+        Label folderTitle = MakeSectionTitle("Dossier d'installation", 118);
+        Controls.Add(folderTitle);
+
+        folderBox = new TextBox
+        {
+            Left = 24,
+            Top = 142,
+            Width = 410,
+            Text = Program.DefaultTarget,
+            BackColor = Panel,
+            ForeColor = TextPrimary,
+            BorderStyle = BorderStyle.FixedSingle
+        };
+        Controls.Add(folderBox);
+
+        Button browse = MakeButton("Parcourir...", 442, 141, 94, Panel);
+        browse.Click += OnBrowse;
+        Controls.Add(browse);
+
+        Controls.Add(MakeSectionTitle("Version de Discord", 186));
+        Controls.Add(BuildBranchList());
+
+        progress = new ProgressBar
+        {
+            Left = 24,
+            Top = 322,
+            Width = 512,
+            Height = 6,
+            Style = ProgressBarStyle.Marquee,
+            MarqueeAnimationSpeed = 0,
+            Visible = false
+        };
+        Controls.Add(progress);
+
+        statusLabel = new Label
+        {
+            Left = 24,
+            Top = 338,
+            Width = 512,
+            Height = 34,
+            ForeColor = TextMuted,
+            Text = DescribeState()
+        };
+        Controls.Add(statusLabel);
+
+        installButton = MakeButton("Installer xCord", 24, 380, 170, Accent);
+        installButton.ForeColor = Color.White;
+        installButton.Click += (s, e) => Run(false);
+        Controls.Add(installButton);
+
+        uninstallButton = MakeButton("Désinstaller", 202, 380, 130, Panel);
+        uninstallButton.Click += (s, e) => Run(true);
+        Controls.Add(uninstallButton);
+
+        Button close = MakeButton("Fermer", 440, 380, 96, Panel);
+        close.Click += (s, e) => Close();
+        Controls.Add(close);
+    }
+
+    private Control MakeHeader()
+    {
+        Panel header = new Panel { Left = 0, Top = 0, Width = ClientSize.Width, Height = 96, BackColor = Background };
+
+        header.Paint += (s, e) =>
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // the xCord mark: a plate with one squared corner, plus the cross
+            Rectangle plate = new Rectangle(24, 24, 48, 48);
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                int r = 20;
+                path.AddArc(plate.Left, plate.Top, r, r, 180, 90);
+                path.AddArc(plate.Right - r, plate.Top, r, r, 270, 90);
+                path.AddLine(plate.Right, plate.Top + r / 2, plate.Right, plate.Bottom);
+                path.AddLine(plate.Right, plate.Bottom, plate.Left + r / 2, plate.Bottom);
+                path.AddArc(plate.Left, plate.Bottom - r, r, r, 90, 90);
+                path.CloseFigure();
+
+                using (SolidBrush brush = new SolidBrush(Color.Black)) g.FillPath(brush, path);
+            }
+
+            using (Pen pen = new Pen(Color.White, 6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+            {
+                g.DrawLine(pen, plate.Left + 14, plate.Top + 14, plate.Right - 14, plate.Bottom - 14);
+                g.DrawLine(pen, plate.Right - 14, plate.Top + 14, plate.Left + 14, plate.Bottom - 14);
+            }
+        };
+
+        header.Controls.Add(new Label
+        {
+            Left = 88,
+            Top = 30,
+            Width = 300,
+            Height = 26,
+            Text = "xCord",
+            ForeColor = TextPrimary,
+            Font = new Font("Segoe UI", 15f, FontStyle.Bold)
+        });
+
+        header.Controls.Add(new Label
+        {
+            Left = 90,
+            Top = 56,
+            Width = 420,
+            Height = 20,
+            Text = "Choisis où l'installer et sur quelle version de Discord.",
+            ForeColor = TextMuted
+        });
+
+        return header;
+    }
+
+    private Label MakeSectionTitle(string text, int top)
+    {
+        return new Label
+        {
+            Left = 24,
+            Top = top,
+            Width = 400,
+            Height = 18,
+            Text = text.ToUpperInvariant(),
+            ForeColor = TextMuted,
+            Font = new Font("Segoe UI", 8f, FontStyle.Bold)
+        };
+    }
+
+    private Control BuildBranchList()
+    {
+        Panel list = new Panel { Left = 24, Top = 208, Width = 512, Height = 104, BackColor = Panel };
+        bool selected = false;
+        int top = 10;
+
+        foreach (Program.Branch branch in Program.Branches)
+        {
+            bool installed = branch.Installed;
+            RadioButton button = new RadioButton
+            {
+                Left = 12,
+                Top = top,
+                Width = 480,
+                Height = 26,
+                Text = installed ? branch.Label : branch.Label + "   (non détecté)",
+                Tag = branch.Id,
+                Enabled = installed,
+                ForeColor = installed ? TextPrimary : TextMuted,
+                BackColor = Panel
+            };
+
+            if (installed && !selected)
+            {
+                button.Checked = true;
+                selected = true;
+            }
+
+            branchButtons.Add(button);
+            list.Controls.Add(button);
+            top += 30;
+        }
+
+        return list;
+    }
+
+    private Button MakeButton(string text, int left, int top, int width, Color background)
+    {
+        Button button = new Button
+        {
+            Left = left,
+            Top = top,
+            Width = width,
+            Height = 32,
+            Text = text,
+            BackColor = background,
+            ForeColor = TextPrimary,
+            FlatStyle = FlatStyle.Flat,
+            UseVisualStyleBackColor = false
+        };
+        button.FlatAppearance.BorderSize = 0;
+        return button;
+    }
+
+    private string SelectedBranch()
+    {
+        RadioButton checkedButton = branchButtons.FirstOrDefault(b => b.Checked);
+        return checkedButton != null ? (string) checkedButton.Tag : null;
+    }
+
+    private string DescribeState()
+    {
+        if (!Program.Branches.Any(b => b.Installed))
+            return "Aucune installation de Discord trouvée. Installe Discord, puis relance cette fenêtre.";
+
+        return "Prêt. xCord se met ensuite à jour tout seul depuis Discord, sans relancer cet installateur.";
+    }
+
+    private void OnBrowse(object sender, EventArgs e)
+    {
+        using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+        {
+            dialog.Description = "Dossier d'installation de xCord";
+            dialog.ShowNewFolderButton = true;
+
+            if (Directory.Exists(folderBox.Text)) dialog.SelectedPath = folderBox.Text;
+            if (dialog.ShowDialog(this) == DialogResult.OK) folderBox.Text = dialog.SelectedPath;
+        }
+    }
+
+    private void SetBusy(bool busy, string message)
+    {
+        installButton.Enabled = !busy;
+        uninstallButton.Enabled = !busy;
+        progress.Visible = busy;
+        progress.MarqueeAnimationSpeed = busy ? 30 : 0;
+        statusLabel.ForeColor = TextMuted;
+        statusLabel.Text = message;
+    }
+
+    private void Run(bool uninstall)
+    {
+        string branch = SelectedBranch();
+        if (branch == null)
+        {
+            statusLabel.ForeColor = Danger;
+            statusLabel.Text = "Choisis d'abord une version de Discord.";
+            return;
+        }
+
+        string target = folderBox.Text.Trim();
+        if (target.Length == 0)
+        {
+            statusLabel.ForeColor = Danger;
+            statusLabel.Text = "Indique un dossier d'installation.";
+            return;
+        }
+
+        try
+        {
+            target = Path.GetFullPath(target);
+        }
+        catch (Exception ex)
+        {
+            statusLabel.ForeColor = Danger;
+            statusLabel.Text = "Dossier invalide : " + ex.Message;
+            return;
+        }
+
+        string label = Program.Branches.First(b => b.Id == branch).Label;
+        SetBusy(true, (uninstall ? "Désinstallation de xCord sur " : "Installation de xCord sur ") + label + "...");
+
+        Thread worker = new Thread(() =>
+        {
+            string error = null;
+            try
+            {
+                Program.RunFromGui(target, branch, uninstall);
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+                Program.Log("GUI " + (uninstall ? "uninstall" : "install") + " failed: " + ex);
+            }
+
+            BeginInvoke((MethodInvoker) (() =>
+            {
+                SetBusy(false, "");
+                if (error != null)
+                {
+                    statusLabel.ForeColor = Danger;
+                    statusLabel.Text = "Échec : " + error;
+                    return;
+                }
+
+                statusLabel.ForeColor = TextPrimary;
+                statusLabel.Text = uninstall
+                    ? "xCord a été retiré de " + label + ". Tes réglages sont conservés."
+                    : "xCord est installé sur " + label + ". Discord redémarre avec xCord actif.";
+            }));
+        });
+
+        worker.IsBackground = true;
+        worker.SetApartmentState(ApartmentState.STA);
+        worker.Start();
     }
 }
