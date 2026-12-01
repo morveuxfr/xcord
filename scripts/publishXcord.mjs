@@ -94,41 +94,93 @@ function listSourceFiles() {
     return [...new Set(files)].map(path => relative(ROOT, path).split(sep).join("/"));
 }
 
-const TREE_CHUNK = 50;
+const TREE_CHUNK = 40;
+
+function sleep(ms) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+// GitHub answers these endpoints with the odd 500, and a publish that dies halfway
+// leaves the mirror behind, so give every write a few goes.
+function retry(label, action, attempts = 4) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return action();
+        } catch (error) {
+            if (attempt === attempts) throw error;
+            console.log(`[xCord] ${label}: tentative ${attempt}/${attempts} échouée, nouvel essai`);
+            sleep(attempt * 2000);
+        }
+    }
+}
+
+function gitBlobSha(content) {
+    return createHash("sha1")
+        .update(Buffer.concat([Buffer.from(`blob ${content.length}\0`), content]))
+        .digest("hex");
+}
+
+function remoteBlobs(treeSha) {
+    const json = gh([
+        "api", `repos/${REPO}/git/trees/${treeSha}?recursive=1`,
+        "--jq", '[.tree[] | select(.type == "blob") | {path, sha}]'
+    ]);
+
+    return new Map(JSON.parse(json).map(entry => [entry.path, entry.sha]));
+}
 
 function pushSource(version) {
     const paths = listSourceFiles();
     const ref = gh(["api", `repos/${REPO}/branches/main`, "--jq", ".commit.sha"]).trim();
-    let tree = gh(["api", `repos/${REPO}/git/commits/${ref}`, "--jq", ".tree.sha"]).trim();
+    const baseTree = gh(["api", `repos/${REPO}/git/commits/${ref}`, "--jq", ".tree.sha"]).trim();
+    const published = remoteBlobs(baseTree);
 
-    const entries = paths.map((path, index) => {
-        const content = readFileSync(join(ROOT, path)).toString("base64");
-        const sha = gh(["api", "--method", "POST", `repos/${REPO}/git/blobs`, "--input", "-", "--jq", ".sha"], {
-            input: JSON.stringify({ content, encoding: "base64" })
-        }).trim();
+    // Only send what actually differs: a git blob sha is computable locally, so an
+    // unchanged file costs nothing instead of a round trip.
+    const changed = [];
+    for (const path of paths) {
+        const content = readFileSync(join(ROOT, path));
+        if (published.get(path) === gitBlobSha(content)) continue;
+        changed.push({ path, content });
+    }
 
-        if ((index + 1) % 50 === 0) console.log(`[xCord] Blobs ${index + 1}/${paths.length}`);
+    if (!changed.length) {
+        console.log("[xCord] Source déjà à jour");
+        return;
+    }
+
+    console.log(`[xCord] ${changed.length} fichiers modifiés sur ${paths.length}`);
+
+    const entries = changed.map(({ path, content }, index) => {
+        const sha = retry(`blob ${path}`, () => gh(
+            ["api", "--method", "POST", `repos/${REPO}/git/blobs`, "--input", "-", "--jq", ".sha"],
+            { input: JSON.stringify({ content: content.toString("base64"), encoding: "base64" }) }
+        ).trim());
+
+        if ((index + 1) % 25 === 0) console.log(`[xCord] Blobs ${index + 1}/${changed.length}`);
         return { path, mode: "100644", type: "blob", sha };
     });
 
-    // GitHub rejects a tree holding every file at once ("input was too large"), so
-    // layer the entries on in chunks, each one based on the tree the last call returned.
+    let tree = baseTree;
     for (let index = 0; index < entries.length; index += TREE_CHUNK) {
         const chunk = entries.slice(index, index + TREE_CHUNK);
-        tree = gh(["api", "--method", "POST", `repos/${REPO}/git/trees`, "--input", "-", "--jq", ".sha"], {
-            input: JSON.stringify({ base_tree: tree, tree: chunk })
-        }).trim();
-        console.log(`[xCord] Arbre ${Math.min(index + TREE_CHUNK, entries.length)}/${entries.length}`);
+        tree = retry("arbre", () => gh(
+            ["api", "--method", "POST", `repos/${REPO}/git/trees`, "--input", "-", "--jq", ".sha"],
+            { input: JSON.stringify({ base_tree: tree, tree: chunk }) }
+        ).trim());
     }
 
-    const commit = gh(["api", "--method", "POST", `repos/${REPO}/git/commits`, "--input", "-", "--jq", ".sha"], {
-        input: JSON.stringify({ message: `publish xcord source ${version}`, parents: [ref], tree })
-    }).trim();
-    gh(["api", "--method", "PATCH", `repos/${REPO}/git/refs/heads/main`, "--input", "-", "--jq", ".object.sha"], {
-        input: JSON.stringify({ sha: commit, force: false })
-    });
+    const commit = retry("commit", () => gh(
+        ["api", "--method", "POST", `repos/${REPO}/git/commits`, "--input", "-", "--jq", ".sha"],
+        { input: JSON.stringify({ message: `publish xcord source ${version}`, parents: [ref], tree }) }
+    ).trim());
 
-    console.log(`[xCord] Source publiée: ${paths.length} fichiers`);
+    retry("ref", () => gh(
+        ["api", "--method", "PATCH", `repos/${REPO}/git/refs/heads/main`, "--input", "-", "--jq", ".object.sha"],
+        { input: JSON.stringify({ sha: commit, force: false }) }
+    ));
+
+    console.log(`[xCord] Source publiée: ${changed.length} fichiers mis à jour`);
 }
 
 async function replaceReleaseAsset(token, releaseId) {
