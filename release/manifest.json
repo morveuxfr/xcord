@@ -1,10 +1,10 @@
 {
-    "version": "1.15.19-xCord-r39@local",
+    "version": "1.15.19-xCord-r40@local",
     "files": [
         {
             "name": "patcher.js",
             "dest": "dist/patcher.js",
-            "sha256": "ddc53fc565b9779f7f24cce0a92cb4d65c5411c3e9d44fbac2c4377afc5d02b7"
+            "sha256": "cb1b2e33d6218cfb299f72c48d7487d123d2c5c2cefda2ccedcbb2f0274b678e"
         },
         {
             "name": "preload.js",
@@ -14,17 +14,17 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "cda20304c961dce1043576fd0e9a0b956e1ae0bc2357ee3620b70e862972f919"
+            "sha256": "d240c6d70e3c5a78a66dc4ee4a4643f4f0cf3006e1c863b0c332761f9b11397b"
         },
         {
             "name": "renderer.css",
             "dest": "dist/renderer.css",
-            "sha256": "f6b183ef2e0b07bbab59981fca3f908d65810d659224e0325646402e3fc6d372"
+            "sha256": "308e25f93346bc9f1d60da7f123aa380b16c51e45820a9c9c994e7d885684e86"
         },
         {
             "name": "vencordDesktopMain.js",
             "dest": "dist/vencordDesktopMain.js",
-            "sha256": "38dd0eacf0b8e062f4a8784b290805bb2a62e32e0300a4964a6971a40a46c700"
+            "sha256": "af02657d2adaf16dd20f6bda28c3043ba0be078cf2018be61852ddfc6c2003cb"
         },
         {
             "name": "vencordDesktopPreload.js",
@@ -34,17 +34,17 @@
         {
             "name": "vencordDesktopRenderer.js",
             "dest": "dist/vencordDesktopRenderer.js",
-            "sha256": "94f353b6c7934d397d5d0096f5c955464d2d476b9b58adce43d28815622aef48"
+            "sha256": "4c212445fc99e67a90e6bd999f90d8ee693d763842d51c85170687d4037d680d"
         },
         {
             "name": "vencordDesktopRenderer.css",
             "dest": "dist/vencordDesktopRenderer.css",
-            "sha256": "f6b183ef2e0b07bbab59981fca3f908d65810d659224e0325646402e3fc6d372"
+            "sha256": "308e25f93346bc9f1d60da7f123aa380b16c51e45820a9c9c994e7d885684e86"
         },
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "71fe8c458ab0a6913bd7b5717b5571b8b4738f02d0c21435e84ef31591404205"
+            "sha256": "a924fd344596bf51ab0bffd0ea8632ffeae78f6005f01da7c82dd9e6b7522062"
         }
     ]
 }
