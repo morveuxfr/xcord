@@ -55,7 +55,7 @@
     height: 72px;
     margin: -36px 0 0 -36px;
     background: var(--xcord-mark) center / contain no-repeat;
-    animation: xcord-boot 420ms ease-out both;
+    animation: xcord-boot 120ms ease-out both;
     pointer-events: none;
     z-index: 9999;
 }

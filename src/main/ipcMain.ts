@@ -594,7 +594,10 @@ function openXcordWebWindow(initialUrl: string) {
 
 app.whenReady().then(() => {
     installNoTracking(session.defaultSession);
-    initBotManager();
+    // Let Discord finish its first ready callbacks before reading bot state or
+    // starting optional bot processes. This keeps xCord's Bot Manager off the
+    // critical path for opening the Discord window.
+    setImmediate(initBotManager);
     globalShortcut.register("Control+Alt+W", () => openXcordWeb());
 });
 
