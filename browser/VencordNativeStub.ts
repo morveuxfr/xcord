@@ -23,10 +23,11 @@
 // Only import pure modules that don't import other parts of Vencord.
 import * as DataStore from "@api/DataStore";
 import type { Settings } from "@api/Settings";
-import type { BotConfig, BotManagerState } from "@main/botManager";
+import { XCORD_PATCH_NOTES } from "@components/settings/tabs/xcord/changelog";
 import { getThemeInfo } from "@main/themes";
 import { debounce } from "@shared/debounce";
 import { localStorage } from "@utils/localStorage";
+import { isPhoenix } from "@utils/native";
 import { getStylusWebStoreUrl } from "@utils/web";
 import { EXTENSION_BASE_URL, metaReady, RENDERER_CSS_URL } from "@utils/web-metadata";
 import monacoHtmlLocal from "file://monacoWin.html?minify";
@@ -44,23 +45,8 @@ const themeStore = DataStore.createStore("VencordThemes", "VencordThemeData");
 let win: Window;
 
 // probably should make this less cursed at some point
-const emptyBotManagerState: BotManagerState = { bots: [], runtime: {}, logs: {}, history: [] };
 
 window.VencordNative = {
-    botManager: {
-        getState: async () => emptyBotManagerState,
-        pickFolder: async () => null,
-        addBot: async () => ({}) as BotConfig,
-        updateBot: async () => ({}) as BotConfig,
-        removeBot: NOOP_ASYNC,
-        startBot: NOOP_ASYNC,
-        stopBot: NOOP_ASYNC,
-        restartBot: NOOP_ASYNC,
-        sendInput: NOOP_ASYNC,
-        clearLogs: NOOP_ASYNC,
-        onEvent: () => NOOP_CLEANUP
-    },
-
     themes: {
         uploadTheme: (fileName: string, fileData: string) => DataStore.set(fileName, fileData, themeStore),
         deleteTheme: (fileName: string) => DataStore.del(fileName, themeStore),
@@ -100,16 +86,24 @@ window.VencordNative = {
     },
 
     xcordUpdater: {
-        check: async () => ({
-            supported: false,
-            available: false,
-            restartRequired: false,
-            localVersion: "",
-            remoteVersion: "",
-            fileCount: 0,
-            error: "Les mises à jour xCord ne sont pas disponibles sur le web."
+        async check() {
+            const base = { supported: isPhoenix, available: false, restartRequired: false, localVersion: XCORD_PATCH_NOTES.version, remoteVersion: "", fileCount: 1 };
+            if (!isPhoenix) return { ...base, error: "Les mises à jour xCord ne sont pas disponibles sur le web." };
+
+            const res = await fetch(`https://raw.githubusercontent.com/morveuxfr/xcord/main/release/phoenix.txt?cb=${Date.now()}`, { cache: "no-store" });
+            if (res.status === 404) return { ...base, remoteVersion: base.localVersion };
+            if (!res.ok) throw new Error(`GitHub a répondu ${res.status}`);
+
+            const remoteVersion = (await res.text()).trim();
+            const revision = (version: string) => Number(/-r(\d+)$/.exec(version)?.[1] ?? 0);
+            return { ...base, remoteVersion, available: revision(remoteVersion) > revision(base.localVersion) };
+        },
+        // The native side downloads and checks the package, then swaps the files on the next start.
+        apply: () => new Promise(resolve => {
+            if (!isPhoenix) return resolve({ ok: false, error: "Les mises à jour xCord ne sont pas disponibles sur le web." });
+            window.addEventListener("xcord-phoenix-update", event => resolve((event as CustomEvent).detail), { once: true });
+            (window as any).ipc.postMessage("xcord:update");
         }),
-        apply: async () => ({ ok: false, error: "Les mises à jour xCord ne sont pas disponibles sur le web." }),
     },
 
     quickCss: {

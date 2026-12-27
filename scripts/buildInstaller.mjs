@@ -14,6 +14,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 import { gitHash } from "./build/common.mjs";
+import { xcordVersion } from "./utils.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
@@ -24,7 +25,7 @@ const SOURCE_FILE = join(ROOT, "scripts", "xcord-installer.cs");
 const OUTPUT_EXE = join(OUT_DIR, "xCord-Installer.exe");
 const FRAMEWORK_DIR = join(process.env.WINDIR ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319");
 const CSC = join(FRAMEWORK_DIR, "csc.exe");
-const BUILD_VERSION = `1.15.19-xCord-r41@${gitHash}`;
+const BUILD_VERSION = `${xcordVersion()}@${gitHash}`;
 
 /** @type {{ src: string, name: string }[]} */
 const RUNTIME_FILES = [

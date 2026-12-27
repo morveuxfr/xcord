@@ -10,6 +10,7 @@ import { showNotification } from "@api/Notifications";
 import { Settings } from "@api/Settings";
 import type { XcordUpdateStatus } from "@main/xcordUpdater";
 import { Logger } from "@utils/Logger";
+import { isPhoenix } from "@utils/native";
 import { promptToRestart } from "@utils/promptToRestart";
 import { React } from "@webpack/common";
 
@@ -54,7 +55,7 @@ function shortVersion(version: string) {
 function promptRestart(version: string) {
     promptToRestart("relaunch", {
         title: "xCord est à jour",
-        subtitle: `La version ${shortVersion(version)} est installée. Redémarre Discord pour l'appliquer.`,
+        subtitle: `La version ${shortVersion(version)} est installée. Redémarre pour l'appliquer.`,
         confirmText: "Redémarrer maintenant",
         cancelText: "Plus tard"
     });
@@ -146,7 +147,7 @@ function announce(status: XcordUpdateStatus) {
 }
 
 export async function checkXcordUpdate(notify = false): Promise<XcordUpdateStatus | null> {
-    if (IS_WEB || IS_REPORTER || state.checking) return state.status;
+    if (IS_WEB && !isPhoenix || IS_REPORTER || state.checking) return state.status;
 
     state.checking = true;
     emit();
@@ -175,7 +176,7 @@ export async function checkXcordUpdate(notify = false): Promise<XcordUpdateStatu
 }
 
 export function startXcordUpdateWatcher() {
-    if (watcherStarted || IS_WEB || IS_REPORTER) return;
+    if (watcherStarted || IS_WEB && !isPhoenix || IS_REPORTER) return;
     watcherStarted = true;
 
     const run = () => {

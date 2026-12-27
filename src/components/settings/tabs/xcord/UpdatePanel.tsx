@@ -7,19 +7,16 @@
 import { showNotice } from "@api/Notices";
 import { checkXcordUpdate, getXcordUpdateState, installXcordUpdate, XCORD_UPDATE_EVENT, type XcordUpdateState } from "@api/XcordUpdater";
 import { Button } from "@components/Button";
-import { Card } from "@components/Card";
-import { Heading } from "@components/Heading";
-import { FolderIcon, PencilIcon, PlusIcon, RestartIcon, SafetyIcon } from "@components/Icons";
-import { Paragraph } from "@components/Paragraph";
+import { PencilIcon, PlusIcon, RestartIcon, SafetyIcon } from "@components/Icons";
+import { Row, Rows, Section } from "@components/xcord/ui";
 import { XCordMark } from "@components/XCordLogo";
+import { isPhoenix } from "@utils/native";
 import { React, useEffect, useState } from "@webpack/common";
-
-import gitHash from "~git-hash";
 
 import { type PatchNoteKind, XCORD_PATCH_NOTES } from "./changelog";
 
 function PatchNoteIcon({ kind }: { kind: PatchNoteKind }) {
-    const props = { width: 16, height: 16, className: "xcord-patch-svg" };
+    const props = { width: 18, height: 18 };
 
     switch (kind) {
         case "added":
@@ -33,11 +30,11 @@ function PatchNoteIcon({ kind }: { kind: PatchNoteKind }) {
     }
 }
 
-function shortVersion(version: string) {
+export function shortVersion(version: string) {
     return version.replace(/^1\.15\.19-xCord-/, "").replace(/@.*$/, "") || version;
 }
 
-function useXcordUpdateState(): XcordUpdateState {
+export function useXcordUpdateState(): XcordUpdateState {
     const [state, setState] = useState(getXcordUpdateState);
 
     useEffect(() => {
@@ -50,29 +47,29 @@ function useXcordUpdateState(): XcordUpdateState {
     return state;
 }
 
-function updateLabel(state: XcordUpdateState) {
-    if (state.installing) return "Installation...";
-    if (state.restartPending) return "Redémarrer Discord";
-    if (state.checking && !state.status) return "Vérification...";
+export function updateLabel(state: XcordUpdateState) {
+    if (state.installing) return "Installation…";
+    if (state.restartPending) return "Redémarrer";
+    if (state.checking && !state.status) return "Vérification…";
     if (state.status?.available) return `Installer ${shortVersion(state.status.remoteVersion)}`;
     return "Aucune mise à jour";
 }
 
-function statusLabel(state: XcordUpdateState) {
-    if (state.restartPending) return "Mise à jour installée, en attente de redémarrage.";
-    if (state.installing) return "Téléchargement des fichiers xCord...";
-    if (state.checking) return "Vérification des mises à jour...";
-    if (state.error) return state.error;
-    if (!state.status) return "Statut inconnu.";
+export function statusLabel(state: XcordUpdateState) {
+    if (IS_WEB && !isPhoenix) return "xCord Web";
+    if (state.restartPending) return "Mise à jour installée. Redémarre pour l'appliquer.";
+    if (state.installing) return "Téléchargement…";
+    if (state.checking) return "Vérification…";
+    if (state.error) return "Vérification impossible";
+    if (!state.status) return "Pas encore vérifié.";
     if (!state.status.supported) return "Cette installation ne gère pas les mises à jour automatiques.";
-    if (state.status.available) return `Version ${shortVersion(state.status.remoteVersion)} disponible.`;
-    return "xCord est à jour.";
+    if (state.status.available) return `Version ${shortVersion(state.status.remoteVersion)} disponible`;
+    return "xCord est à jour";
 }
 
 export function UpdatePanel() {
     const state = useXcordUpdateState();
 
-    const totalNotes = XCORD_PATCH_NOTES.groups.reduce((total, group) => total + group.notes.length, 0);
     const canUpdate = Boolean(state.status?.available) || state.restartPending;
 
     async function handleRepair() {
@@ -87,95 +84,52 @@ export function UpdatePanel() {
     }
 
     return (
-        <div className="xcord-release">
-            <Card className="xcord-release-hero" defaultPadding={false}>
-                <div className="xcord-release-glow" aria-hidden="true" />
-                <div className="xcord-release-hero-main">
-                    <XCordMark width={56} height={56} />
-                    <div className="xcord-release-hero-copy">
-                        <div className="xcord-release-kicker">Release {XCORD_PATCH_NOTES.version}</div>
-                        <Heading>Centre de mise à jour xCord</Heading>
-                        <Paragraph>{XCORD_PATCH_NOTES.summary}</Paragraph>
-                    </div>
+        <>
+            <header className="xc-hero">
+                <XCordMark width={56} height={56} />
+                <div>
+                    <h2>{statusLabel(state)}</h2>
+                    <p>Version {shortVersion(XCORD_PATCH_NOTES.version)}{state.error && ` · ${state.error}`}</p>
                 </div>
-                <div className="xcord-release-hero-actions">
-                    <Button
-                        variant="primary"
-                        onClick={() => void installXcordUpdate()}
-                        disabled={state.installing || !canUpdate}
-                    >
-                        {updateLabel(state)}
-                    </Button>
-                    <Button
-                        variant="secondary"
-                        onClick={() => void checkXcordUpdate()}
-                        disabled={state.checking || state.installing}
-                    >
-                        <RestartIcon width={16} height={16} />
-                        Vérifier
-                    </Button>
-                    <Button variant="secondary" onClick={() => VencordNative.settings.openFolder()}>
-                        <FolderIcon width={16} height={16} />
-                        Ouvrir les données
-                    </Button>
+                <div className="xc-actions">
+                    {(canUpdate || state.installing) && (
+                        <Button size="small" onClick={() => void installXcordUpdate()} disabled={state.installing}>{updateLabel(state)}</Button>
+                    )}
+                    {(!IS_WEB || isPhoenix) && (
+                        <Button size="small" variant="secondary" onClick={() => void checkXcordUpdate()} disabled={state.checking || state.installing}>Vérifier</Button>
+                    )}
                 </div>
-                <Paragraph className="xcord-release-status">{statusLabel(state)}</Paragraph>
-            </Card>
+            </header>
 
-            <div className="xcord-release-stats">
-                <div className="xcord-release-stat">
-                    <strong>{XCORD_PATCH_NOTES.groups.length}</strong>
-                    <span>catégories</span>
-                </div>
-                <div className="xcord-release-stat">
-                    <strong>{totalNotes}</strong>
-                    <span>notes</span>
-                </div>
-                <div className="xcord-release-stat">
-                    <strong>{gitHash}</strong>
-                    <span>build actuel</span>
-                </div>
-            </div>
-
-            <Heading className="xcord-release-heading">Patch notes</Heading>
-            <Card className="xcord-patch-card" defaultPadding={false}>
-                <div className="xcord-patch-head">
-                    <div className="xcord-patch-version">{XCORD_PATCH_NOTES.version}</div>
-                    <div className="xcord-patch-head-copy">
-                        <Heading>{XCORD_PATCH_NOTES.title}</Heading>
-                        <Paragraph>Build installée sur ce client.</Paragraph>
-                    </div>
-                    <span className="xcord-patch-latest">Latest</span>
-                </div>
-
-                <div className="xcord-patch-groups">
-                    {XCORD_PATCH_NOTES.groups.map(group => (
-                        <section className="xcord-patch-group" key={group.kind}>
-                            <div className={`xcord-patch-group-title xcord-patch-group-${group.kind}`}>
-                                <span className="xcord-patch-icon">
-                                    <PatchNoteIcon kind={group.kind} />
-                                </span>
-                                <strong>{group.label}</strong>
-                                <span className="xcord-patch-count">{group.notes.length}</span>
-                            </div>
-                            <ul className="xcord-patch-list">
-                                {group.notes.map(note => (
-                                    <li className="xcord-patch-note" key={note.title}>
-                                        <strong>{note.title}</strong>
-                                        <span>{note.detail}</span>
-                                    </li>
-                                ))}
+            <Section title="Nouveautés">
+                <div className="xc-notes">
+                    {XCORD_PATCH_NOTES.groups.map((group, i) => (
+                        <details key={group.kind} open={i === 0}>
+                            <summary className={`xcord-patch-group-${group.kind}`}>
+                                <PatchNoteIcon kind={group.kind} />
+                                {group.label}
+                                <span>{group.notes.length}</span>
+                            </summary>
+                            <ul>
+                                {group.notes.map(note => <li key={note.title}><strong>{note.title}</strong>{note.detail}</li>)}
                             </ul>
-                        </section>
+                        </details>
                     ))}
                 </div>
-            </Card>
+            </Section>
 
-            <div className="xcord-release-footer">
-                <RestartIcon width={14} height={14} />
-                Les mises à jour remplacent seulement les fichiers xCord : pas de réinstallation.
-                <Button variant="secondary" size="xs" onClick={() => void handleRepair()}>Réparer l'installation</Button>
-            </div>
-        </div>
+            {!IS_WEB && (
+                <Section title="Installation">
+                    <Rows>
+                        <Row title="Dossier de données" description="Tes réglages, tes thèmes et ta feuille de style">
+                            <Button size="small" variant="secondary" onClick={() => VencordNative.settings.openFolder()}>Ouvrir</Button>
+                        </Row>
+                        <Row title="Réparer l'installation" description="En cas de problème après une mise à jour. Discord redémarre.">
+                            <Button size="small" variant="secondary" onClick={() => void handleRepair()}>Réparer</Button>
+                        </Row>
+                    </Rows>
+                </Section>
+            )}
+        </>
     );
 }

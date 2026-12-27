@@ -1,0 +1,26 @@
+.xcord-pindms-header {
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.xcord-pindms-header svg { transform: rotate(90deg); }
+.xcord-pindms-collapsed svg { transform: none; }
+
+.xcord-pindms-form {
+    display: grid;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+.xcord-pindms-form label {
+    display: grid;
+    gap: 8px;
+    color: var(--text-default);
+}

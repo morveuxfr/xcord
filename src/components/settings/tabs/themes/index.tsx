@@ -18,83 +18,97 @@
 
 import "./styles.css";
 
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
+import { useSettings } from "@api/Settings";
+import { Button } from "@components/Button";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
 import { SettingsTab, wrapTab } from "@components/settings/tabs/BaseTab";
+import { PluginFields } from "@components/settings/tabs/plugins/PluginSettings";
+import { Row, Rows, Section, Segmented, SwitchRow } from "@components/xcord/ui";
+import { isPluginEnabled, plugins, setPluginEnabled } from "@plugins/index";
 import { getStylusWebStoreUrl } from "@utils/web";
-import { React, TabBar, useState } from "@webpack/common";
+import { React, useState } from "@webpack/common";
 
 import { CspErrorCard } from "./CspErrorCard";
 import { LocalThemesTab } from "./LocalThemesTab";
 import { OnlineThemesTab } from "./OnlineThemesTab";
 
-const enum ThemeTab {
-    LOCAL,
-    ONLINE
-}
+const STYLE_PLUGINS = ["AccentColor", "Wallpaper"];
 
-function ThemesTab() {
-    const [currentTab, setCurrentTab] = useState(ThemeTab.LOCAL);
+function StyleSection() {
+    const settings = useSettings(["useQuickCss", "plugins.*"]);
 
     return (
+        <Section title="Style">
+            <Rows>
+                {STYLE_PLUGINS.map(name => {
+                    const enabled = isPluginEnabled(name);
+                    return (
+                        <SwitchRow
+                            key={name}
+                            title={plugins[name].title}
+                            description={plugins[name].description}
+                            value={enabled}
+                            onChange={value => setPluginEnabled(name, value)}
+                            below={enabled && <PluginFields name={name} />}
+                        />
+                    );
+                })}
+                <SwitchRow
+                    title="Feuille de style personnalisée"
+                    description="Applique tes propres styles CSS"
+                    value={settings.useQuickCss}
+                    onChange={value => { settings.useQuickCss = value; }}
+                    below={settings.useQuickCss && (
+                        <Button size="small" variant="secondary" onClick={() => void VencordNative.quickCss.openEditor()}>Modifier le CSS</Button>
+                    )}
+                />
+            </Rows>
+        </Section>
+    );
+}
+
+function ThemesSection() {
+    const [view, setView] = useState<"local" | "online">("local");
+
+    return (
+        <Section
+            title="Thèmes"
+            description="Si Discord devient lent, désactive tes thèmes et ta feuille de style pour vérifier : ils en sont souvent la cause."
+            actions={(
+                <Segmented
+                    label="Source des thèmes"
+                    options={[{ id: "local", label: "Mes thèmes" }, { id: "online", label: "Par lien" }]}
+                    value={view}
+                    onChange={setView}
+                />
+            )}
+        >
+            <CspErrorCard />
+            {view === "local" ? <LocalThemesTab /> : <OnlineThemesTab />}
+        </Section>
+    );
+}
+
+function AppearanceTab() {
+    return (
         <SettingsTab>
-            <TabBar
-                type="top"
-                look="brand"
-                className="vc-settings-tab-bar"
-                selectedItem={currentTab}
-                onItemSelect={setCurrentTab}
-            >
-                <TabBar.Item
-                    className="vc-settings-tab-bar-item"
-                    id={ThemeTab.LOCAL}
-                >
-                    Local Themes
-                </TabBar.Item>
-                <TabBar.Item
-                    className="vc-settings-tab-bar-item"
-                    id={ThemeTab.ONLINE}
-                >
-                    Online Themes
-                </TabBar.Item>
-            </TabBar>
-
-            <Flex flexDirection="column" gap="1em">
-                <CspErrorCard />
-
-                <Card variant="warning">
-                    <Heading className={Margins.bottom8}>Theme Performance</Heading>
-                    <Paragraph>
-                        Themes and custom CSS have the potential to cause major lag! If you experience performance issues, try
-                        disabling your themes and CSS to see if they're the cause. The most common cause of lag is the <code>:has()</code> operator.
-                    </Paragraph>
-                </Card>
-
-                {currentTab === ThemeTab.LOCAL && <LocalThemesTab />}
-                {currentTab === ThemeTab.ONLINE && <OnlineThemesTab />}
-            </Flex>
+            <div className="xc-page">
+                <StyleSection />
+                {IS_USERSCRIPT
+                    ? (
+                        <Section title="Thèmes">
+                            <Rows>
+                                <Row
+                                    title="Indisponibles dans le userscript"
+                                    description={<>Installe tes thèmes avec <Link href={getStylusWebStoreUrl()}>l'extension Stylus</Link>.</>}
+                                />
+                            </Rows>
+                        </Section>
+                    )
+                    : <ThemesSection />}
+            </div>
         </SettingsTab>
     );
 }
 
-function UserscriptThemesTab() {
-    return (
-        <SettingsTab>
-            <Card variant="danger">
-                <Heading className={Margins.bottom8}>Themes are not supported on the Userscript!</Heading>
-
-                <Paragraph>
-                    You can instead install themes with the <Link href={getStylusWebStoreUrl()}>Stylus extension</Link>!
-                </Paragraph>
-            </Card>
-        </SettingsTab>
-    );
-}
-
-export default IS_USERSCRIPT
-    ? wrapTab(UserscriptThemesTab, "Themes")
-    : wrapTab(ThemesTab, "Themes");
+export default wrapTab(AppearanceTab, "Apparence");

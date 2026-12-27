@@ -61,6 +61,7 @@ function onMessage(event: IncomingMessage) {
 
 export default definePlugin({
     name: NAME,
+    title: "Alertes de mots-clés",
     description: "Surveille des mots sur tous tes serveurs, pas seulement tes mentions, et te prévient quand ils apparaissent.",
     category: "messages",
 

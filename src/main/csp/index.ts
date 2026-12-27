@@ -59,6 +59,8 @@ export const CspPolicies: PolicyMap = {
     "coverartarchive.org": ConnectSrc,
     "archive.org": ConnectSrc,
     "*.archive.org": ConnectSrc,
+    "lrclib.net": ConnectSrc, // SpotifyPlayer lyrics
+    "api.mymemory.translated.net": ConnectSrc, // Translate plugin
     "translate-pa.googleapis.com": ConnectSrc, // Google Translate API
     "*.vencord.dev": ImageSrc, // VenCloud (api.vencord.dev) and Badges (badges.vencord.dev)
     "manti.vendicated.dev": ImageSrc, // ReviewDB API

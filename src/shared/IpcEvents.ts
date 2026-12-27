@@ -39,18 +39,6 @@ export const enum IpcEvents {
     XCORD_UPDATE_CHECK = "xCordUpdateCheck",
     XCORD_UPDATE_APPLY = "xCordUpdateApply",
 
-    BOT_MANAGER_GET_STATE = "VencordBotManagerGetState",
-    BOT_MANAGER_PICK_FOLDER = "VencordBotManagerPickFolder",
-    BOT_MANAGER_ADD_BOT = "VencordBotManagerAddBot",
-    BOT_MANAGER_UPDATE_BOT = "VencordBotManagerUpdateBot",
-    BOT_MANAGER_REMOVE_BOT = "VencordBotManagerRemoveBot",
-    BOT_MANAGER_START = "VencordBotManagerStart",
-    BOT_MANAGER_STOP = "VencordBotManagerStop",
-    BOT_MANAGER_RESTART = "VencordBotManagerRestart",
-    BOT_MANAGER_SEND_INPUT = "VencordBotManagerSendInput",
-    BOT_MANAGER_CLEAR_LOGS = "VencordBotManagerClearLogs",
-    BOT_MANAGER_EVENT = "VencordBotManagerEvent",
-
     OPEN_THEMES_FOLDER = "VencordOpenThemesFolder",
     OPEN_SETTINGS_FOLDER = "VencordOpenSettingsFolder",
 

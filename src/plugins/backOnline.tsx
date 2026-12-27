@@ -73,6 +73,7 @@ const patch: NavContextMenuPatchCallback = (children, props: { user?: User; }) =
 
 export default definePlugin({
     name: "BackOnline",
+    title: "Retour en ligne",
     description: "Te prévient quand une personne que tu as choisie repasse en ligne. Clic droit sur son nom pour la surveiller.",
     category: "members",
 

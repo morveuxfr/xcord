@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { readFileSync } from "fs";
+
 /**
  * @param {string} filePath
  * @returns {string | null}
@@ -27,4 +29,12 @@ export function getPluginTarget(filePath) {
     const identifier = pathParts.at(-1).replace(/\.tsx?$/, "");
     const identiferBits = identifier.split(".");
     return identiferBits.length === 1 ? null : identiferBits.at(-1);
+}
+
+/** The one version number: the one shown in the app, in the patch notes. */
+export function xcordVersion() {
+    const notes = readFileSync(new URL("../src/components/settings/tabs/xcord/changelog.ts", import.meta.url), "utf8");
+    const version = /version: "([\d.]+-xCord-r\d+)"/.exec(notes)?.[1];
+    if (!version) throw new Error("No version in changelog.ts");
+    return version;
 }

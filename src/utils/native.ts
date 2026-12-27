@@ -16,7 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+/** xCord Phoenix, our WebView2 shell: the web build, plus a channel to the native side. */
+export const isPhoenix = IS_WEB && typeof (window as any).ipc?.postMessage === "function";
+
 export function relaunch() {
+    if (isPhoenix)
+        return (window as any).ipc.postMessage("xcord:restart");
+
     if (IS_DISCORD_DESKTOP)
         window.DiscordNative.app.relaunch();
     else if (IS_VESKTOP)

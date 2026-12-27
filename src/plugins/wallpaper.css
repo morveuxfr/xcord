@@ -1,0 +1,53 @@
+.xcord-wallpaper #app-mount {
+    isolation: isolate;
+    background: none;
+}
+
+.xcord-wallpaper #app-mount::before {
+    content: "";
+    position: fixed;
+    inset: calc(var(--xcord-wallpaper-blur) * -2);
+    z-index: -1;
+    background:
+        linear-gradient(rgb(0 0 0 / var(--xcord-wallpaper-dim)), rgb(0 0 0 / var(--xcord-wallpaper-dim))),
+        var(--xcord-wallpaper-image) center / cover no-repeat;
+    filter: blur(var(--xcord-wallpaper-blur));
+}
+
+/* Only the large page surfaces: menus, cards and popouts keep their own background. */
+.xcord-wallpaper,
+.xcord-wallpaper [class*="theme-"] {
+    --background-base-lowest: transparent;
+    --background-base-lower: transparent;
+    --background-base-low: transparent;
+    --background-primary: transparent;
+    --background-secondary-alt: transparent;
+    --background-tertiary: transparent;
+}
+
+/* The gradients of Discord's own colour themes, set by Discord with a higher priority. */
+.xcord-wallpaper,
+.xcord-wallpaper [class*="theme-"],
+.xcord-wallpaper .custom-theme-background {
+    --background-gradient-app-frame: transparent !important;
+    --background-gradient-chat: transparent !important;
+    --background-gradient-chat-preview: transparent !important;
+    --background-gradient-high: transparent !important;
+    --background-gradient-higher: transparent !important;
+    --background-gradient-highest: transparent !important;
+    --background-gradient-low: transparent !important;
+    --background-gradient-lower: transparent !important;
+    --background-gradient-lowest: transparent !important;
+}
+
+/* Windows opened on top of the page, and the account panel that overlaps two columns, stay solid. */
+.xcord-wallpaper :is([role="dialog"], section[class*="panels_"]),
+.xcord-wallpaper [role="dialog"] [class*="theme-"] {
+    --background-base-lowest: var(--background-surface-high);
+    --background-base-lower: var(--background-surface-high);
+    --background-base-low: var(--background-surface-higher);
+}
+
+.xcord-wallpaper section[class*="panels_"] {
+    background: var(--background-surface-high);
+}

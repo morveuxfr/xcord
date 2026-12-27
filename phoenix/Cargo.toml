@@ -1,0 +1,22 @@
+[package]
+name = "xcord-phoenix"
+version = "0.1.0"
+edition = "2024"
+description = "xCord Phoenix: a light native Discord shell (WebView2) that runs xCord"
+license = "GPL-3.0-or-later"
+
+[dependencies]
+png = "0.17"
+tao = "0.38"
+tray-icon = "0.28"
+# The two below are the ones wry already uses.
+webview2-com = "0.39"
+windows-core = "0.62"
+wry = "0.58"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

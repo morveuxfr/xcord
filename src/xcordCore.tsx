@@ -4,26 +4,30 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { AccountPanel } from "@api/AccountPanel";
 import { BadgePosition } from "@api/Badges";
 import { addChatBarButton, ChatBarButton } from "@api/ChatButtons";
 import { recordConnection } from "@api/LastConnection";
-import { flushMemberLastSeen, formatMemberLastSeen, loadMemberLastSeen, observeGuildPresences, observePresencesReplace,observePresenceUpdates, startMemberLastSeenDetector } from "@api/MemberLastSeen";
 import { showNotification } from "@api/Notifications";
-import { SettingsStore, useSettings } from "@api/Settings";
+import { insertQuickReply } from "@api/QuickReplies";
+import { Settings, SettingsStore, useSettings } from "@api/Settings";
 import { getXcordDirectoryBadge, getXcordDirectoryBadges, getXcordIdentityBadges, isXcordBadgeHidden, isXcordBadgeId, loadXcordRpc, loadXcordUserRegistry, registerXcordIdentityBadges, setXcordHiddenBadgeIds, syncXcordStatus } from "@api/XcordRpc";
 import ErrorBoundary from "@components/ErrorBoundary";
-import { PaintbrushIcon, UpdaterIcon } from "@components/Icons";
-import { PluginsTab, ThemesTab, UpdateTab, XCordTab } from "@components/settings/tabs";
-import BotManagerDashboard from "@components/xcord/BotManager";
+import { BackupRestoreIcon, NotesIcon, PaintbrushIcon, UpdaterIcon } from "@components/Icons";
+import { BackupAndRestoreTab, MaintenanceTab, PluginsTab, ThemesTab, ToolsTab, XCordTab } from "@components/settings/tabs";
 import InboxDashboard from "@components/xcord/Inbox";
+import { useOpenInbox } from "@components/xcord/Screen";
+import { openXcordPage } from "@components/xcord/ui";
 import { XCordLogo } from "@components/XCordLogo";
+import { openPalette } from "@plugins/commandPalette";
 import { isPluginEnabled, setPluginEnabled } from "@plugins/index";
+import { WidgetsButton } from "@plugins/widgets/quickDock";
 import { isDangerousFileName, isSuspiciousUrl, isTrackerUrl, redactSensitive, sanitizePastedText } from "@shared/opsec";
 import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
 import type { WebpackRequire } from "@vencord/discord-types/webpack";
-import { findComponentByCodeLazy, findModuleId, waitFor, wreq } from "@webpack";
+import { findComponentByCodeLazy, findModuleId, onceReady, waitFor, wreq } from "@webpack";
 import { Flux, PresenceStore, React, ReactDOM, RestAPI, useEffect, useRef, UserStore, useState } from "@webpack/common";
 
 import gitHash from "~git-hash";
@@ -45,9 +49,6 @@ let badgeCustomizationStore: any;
 waitFor(["dispatch", "subscribe"], dispatcher => {
     xcordFluxDispatcher = dispatcher;
     dispatcher.subscribe("TRACK", (event: any) => event?.resolve?.());
-    dispatcher.subscribe("PRESENCE_UPDATES", (event: any) => observePresenceUpdates(event));
-    dispatcher.subscribe("PRESENCES_REPLACE", (event: any) => observePresencesReplace(event));
-    dispatcher.subscribe("GUILD_CREATE", (event: any) => observeGuildPresences(event));
     dispatcher.subscribe("USER_PROFILE_SETTINGS_SET_PENDING_CHANGES", (event: any) => {
         const pending = event?.pendingBadgeHiddenBadges;
         if (!Array.isArray(pending)) return;
@@ -56,10 +57,12 @@ waitFor(["dispatch", "subscribe"], dispatcher => {
     });
 });
 
-void recordConnection();
-void loadMemberLastSeen().then(startMemberLastSeenDetector);
-void loadXcordUserRegistry();
 registerXcordIdentityBadges();
+
+// Les tâches non critiques sont différées après le démarrage de Discord :
+// l'interface s'affiche vite, puis xCord fait son travail d'arrière-plan.
+setTimeout(() => void recordConnection(), 2500);
+setTimeout(() => void loadXcordUserRegistry(), 4500);
 
 let userProfileSettingsStore: any;
 
@@ -102,12 +105,14 @@ async function syncStatusWithRetry() {
     }
 }
 
-void loadXcordRpc().then(() => void syncStatusWithRetry());
+// Only once connected, and only if the user asked for it: xCord never touches the status on its own.
+void onceReady.then(() => setTimeout(() => void loadXcordRpc().then(() => {
+    if (Settings.xcordRpcEnabled || Settings.xcordStatusBadge) void syncStatusWithRetry();
+}), 5500));
 
-for (const key of ["xcordRpcEnabled", "xcordRpcText", "xcordUserBadge"] as const) {
+for (const key of ["xcordRpcEnabled", "xcordRpcText", "xcordStatusBadge"] as const) {
     SettingsStore.addChangeListener(key, () => void syncXcordStatus());
 }
-window.addEventListener("beforeunload", () => void flushMemberLastSeen());
 
 function xcordAnalyticsTrackingStoreMaker() {
     class AnalyticsTrackingStoreStub extends Flux.Store {
@@ -148,10 +153,14 @@ function disableXcordSentry() {
             const assetPath = stack.match(/http.+?(?=:\d+?:\d+?$)/m)?.[0];
             if (!assetPath) return;
 
-            const srcRequest = new XMLHttpRequest();
-            srcRequest.open("GET", assetPath, false);
-            srcRequest.send();
-            if (!srcRequest.responseText.includes(".DiscordSentry=")) return;
+            // The name is enough for the known files. Reading an unknown one again blocks the startup.
+            if (assetPath.includes("/fast-connect.")) return;
+            if (!assetPath.includes("/sentry.")) {
+                const srcRequest = new XMLHttpRequest();
+                srcRequest.open("GET", assetPath, false);
+                srcRequest.send();
+                if (!srcRequest.responseText.includes(".DiscordSentry=")) return;
+            }
 
             noTrackLogger.info("Sentry désactivé");
             Reflect.deleteProperty(Function.prototype, "d");
@@ -228,7 +237,7 @@ function WebButton() {
         <HeaderBarIcon
             className="xcord-web-btn"
             onClick={() => void VencordNative.native.openDiscordWeb()}
-            tooltip="xCord Web Browser"
+            tooltip="Ouvrir dans le navigateur"
             icon={() => <WebIcon />}
         />
     );
@@ -238,18 +247,18 @@ function InboxIcon() {
     return (
         <svg width={18} height={18} viewBox="0 0 24 24" fill="none" className="xcord-inbox-icon" aria-hidden="true">
             <path
-                d="M3.5 5.8h17v12.4h-17zM3.5 14.2h4.2l1.5 2.4h5.6l1.5-2.4h4.2"
+                d="M3 13.5 5.4 6A2 2 0 0 1 7.3 4.6h9.4A2 2 0 0 1 18.6 6l2.4 7.5v3.9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3.9Zm0 0h4.7L9.2 16h5.6l1.5-2.5H21"
                 stroke="currentColor"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
             />
-            <path d="M8.2 5.8 12 11l3.8-5.2" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
     );
 }
 
 function InboxButton() {
     const [open, setOpen] = useState(false);
+    useOpenInbox(() => setOpen(true));
     return (
         <>
             <HeaderBarIcon
@@ -261,36 +270,6 @@ function InboxButton() {
             {open && (
                 <ErrorBoundary noop>
                     <InboxDashboard onClose={() => setOpen(false)} />
-                </ErrorBoundary>
-            )}
-        </>
-    );
-}
-
-function BotManagerIcon() {
-    return (
-        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" className="xcord-bot-icon" aria-hidden="true">
-            <rect x="3.6" y="8" width="16.8" height="11.4" rx="3.2" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M12 4.8V8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="12" cy="3.5" r="1.3" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M9 12.4v1.8M15 12.4v1.8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-    );
-}
-
-function BotManagerButton() {
-    const [open, setOpen] = useState(false);
-    return (
-        <>
-            <HeaderBarIcon
-                className="xcord-bot-btn"
-                onClick={() => setOpen(true)}
-                tooltip="Bot Manager"
-                icon={() => <BotManagerIcon />}
-            />
-            {open && (
-                <ErrorBoundary noop>
-                    <BotManagerDashboard onClose={() => setOpen(false)} />
                 </ErrorBoundary>
             )}
         </>
@@ -550,7 +529,7 @@ function XCordPluginButton(props: any) {
     const [menuPos, setMenuPos] = useState({ left: 0, top: 0 });
     const wrapRef = useRef<HTMLDivElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
-    useSettings(["plugins.*"]);
+    const { xcordQuickReplies: replies } = useSettings(["plugins.*", "xcordQuickReplies"]);
 
     useEffect(() => {
         setOpen(false);
@@ -570,7 +549,7 @@ function XCordPluginButton(props: any) {
         return () => document.removeEventListener("mousedown", onMouseDown);
     }, [open]);
 
-    if (!props.isMainChat || !isDm || !channelId) return null;
+    if (!props.isMainChat || !channelId) return null;
 
     const clearLocal = () => {
         setXcordClearedChannel(channelId);
@@ -657,7 +636,29 @@ function XCordPluginButton(props: any) {
             </div>
             {open && ReactDOM.createPortal(
                 <div className="xcord-plugin-menu" ref={menuRef} style={{ left: menuPos.left, top: menuPos.top }}>
-                    <div className="xcord-plugin-menu-title">Outils xCord</div>
+                    <div className="xcord-plugin-menu-title">Réponses prêtes</div>
+                    <div className="xcord-plugin-menu-replies">
+                        {replies.map(reply => (
+                            <button key={reply.id} type="button" title={reply.text} onClick={() => { setOpen(false); insertQuickReply(reply); }}>
+                                {reply.title}
+                            </button>
+                        ))}
+                    </div>
+                    <button type="button" className="xcord-plugin-menu-muted" onClick={() => { setOpen(false); openXcordPage("tools"); }}>
+                        {replies.length ? "Gérer les réponses" : "Ajouter une réponse"}
+                    </button>
+
+                    {isDm && <>
+                        <div className="xcord-plugin-menu-title">Cette conversation</div>
+                        <button type="button" onClick={cleared ? restoreLocal : clearLocal}>
+                            {cleared ? "Restaurer la conversation" : "Vider la conversation (juste pour toi)"}
+                        </button>
+                        <button type="button" className="xcord-plugin-menu-danger" onClick={() => void deleteOwn()}>
+                            Supprimer mes messages
+                        </button>
+                    </>}
+
+                    <div className="xcord-plugin-menu-title">xCord</div>
                     {XCORD_QUICK_PLUGINS.map(({ name, label }) => {
                         const enabled = isPluginEnabled(name);
                         return (
@@ -678,12 +679,12 @@ function XCordPluginButton(props: any) {
                             </button>
                         );
                     })}
-                    <button type="button" onClick={cleared ? restoreLocal : clearLocal}>
-                        {cleared ? "Restaurer la conversation" : "Clear la conversation (local)"}
-                    </button>
-                    <button type="button" onClick={() => void deleteOwn()}>
-                        Supprimer mes messages
-                    </button>
+                    {isPluginEnabled("CommandPalette") && (
+                        <button type="button" className="xcord-plugin-menu-toggle" onClick={() => { setOpen(false); openPalette(); }}>
+                            <span>Toutes les commandes</span>
+                            <span className="xcord-plugin-menu-key">Ctrl+Maj+P</span>
+                        </button>
+                    )}
                     {status && <div className="xcord-plugin-menu-status">{status}</div>}
                 </div>,
                 document.body
@@ -693,8 +694,7 @@ function XCordPluginButton(props: any) {
 }
 
 const XCORD_QUICK_PLUGINS = [
-    { name: "PlatformIndicator", label: "Indicateur de plateforme" },
-    { name: "LastSeen", label: "Durée d'inactivité" }
+    { name: "PlatformIndicator", label: "Appareil utilisé" }
 ];
 
 addChatBarButton("xCordPluginTools", XCordPluginButton, PluginIcon);
@@ -706,11 +706,11 @@ function TrailingWrapper({ children }: React.PropsWithChildren) {
             <ErrorBoundary key="xcord-web" noop>
                 <WebButton />
             </ErrorBoundary>
+            <ErrorBoundary key="xcord-widgets" noop>
+                <WidgetsButton Button={HeaderBarIcon} />
+            </ErrorBoundary>
             <ErrorBoundary key="xcord-inbox" noop>
                 <InboxButton />
-            </ErrorBoundary>
-            <ErrorBoundary key="xcord-bot-manager" noop>
-                <BotManagerButton />
             </ErrorBoundary>
         </>
     );
@@ -780,16 +780,18 @@ function buildLayout(originalLayoutBuilder: SettingsLayoutBuilder) {
     if (layout.some(section => section?.key === "vencord_section")) return layout;
 
     const entries = [
-        buildEntry({ key: "vencord_main", title: "xCord", Component: XCordTab, Icon: XCordLogo }),
+        buildEntry({ key: "vencord_main", title: "Accueil", Component: XCordTab, Icon: XCordLogo }),
         buildEntry({ key: "vencord_plugins", title: "Plugins", Component: PluginsTab, Icon: PluginIcon }),
-        buildEntry({ key: "vencord_update", title: "Update", Component: UpdateTab, Icon: UpdaterIcon }),
-        buildEntry({ key: "vencord_themes", title: "Appearance", Component: ThemesTab, Icon: PaintbrushIcon })
+        buildEntry({ key: "vencord_themes", title: "Apparence", Component: ThemesTab, Icon: PaintbrushIcon }),
+        buildEntry({ key: "vencord_tools", title: "Outils", Component: ToolsTab, Icon: NotesIcon }),
+        buildEntry({ key: "vencord_backup", title: "Sauvegarde", Component: BackupAndRestoreTab, Icon: BackupRestoreIcon }),
+        buildEntry({ key: "vencord_update", title: "Maintenance", Component: MaintenanceTab, Icon: UpdaterIcon })
     ].filter(isTruthy);
 
     const section: SettingsLayoutNode = {
         key: "vencord_section",
         type: LayoutTypes.SECTION,
-        useTitle: () => "xCord Settings",
+        useTitle: () => "xCord",
         buildLayout: () => entries
     };
 
@@ -816,30 +818,6 @@ function makeInfoElements(Component: React.ComponentType<React.PropsWithChildren
     return getInfoRows().map((text, i) => <Component key={i} className={className}>{text}</Component>);
 }
 
-const LAST_SEEN_ICON = "data:image/svg+xml;utf8," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'>"
-    + "<path d='M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z' fill='#4E5058'/>"
-    + "<circle cx='12' cy='12' r='5' fill='none' stroke='#fff' stroke-width='1.8'/>"
-    + "<path d='M12 8.8V12l2.2 1.4' fill='none' stroke='#fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>"
-    + "</svg>"
-);
-
-function getMemberLastSeenBadges(profile: { userId?: string; }) {
-    const userId = profile?.userId;
-    if (!userId || !isPluginEnabled("LastSeen")) return [];
-
-    const status = PresenceStore.getStatus(userId);
-    const label = formatMemberLastSeen(userId, status);
-    if (!label) return [];
-
-    return [{
-        id: "xcord-member-last-seen",
-        description: label,
-        iconSrc: LAST_SEEN_ICON,
-        position: BadgePosition.START
-    }];
-}
-
 function getPendingXcordHiddenBadges() {
     const pending = userProfileSettingsStore?.getPendingChanges?.()?.pendingBadgeHiddenBadges;
     if (Array.isArray(pending)) return pending.filter(isXcordBadgeId);
@@ -861,8 +839,7 @@ function getProfileBadges(profile: { userId?: string; }) {
         }));
 
     return [
-        ...identityBadges,
-        ...getMemberLastSeenBadges(profile)
+        ...identityBadges
     ];
 }
 
@@ -880,11 +857,11 @@ function getDirectoryBadge(badgeId: unknown, userId?: string) {
 }
 
 const xCordCore = {
+    AccountPanel,
     buildLayout,
     getInfoString,
     getDirectoryBadge,
     getDirectoryBadges,
-    getMemberLastSeenBadges,
     getProfileBadges,
     makeInfoElements,
     TrailingWrapper,
@@ -905,6 +882,14 @@ addCorePatch({
             replace: "$& + $self.getInfoString()"
         }
     ]
+});
+
+addCorePatch({
+    find: "#{intl::USER_PROFILE_ACCOUNT_POPOUT_BUTTON_A11Y_LABEL}",
+    replacement: {
+        match: /(?<=\i\.jsxs?\)\()(\i),{(?=[^}]*?userTag:\i,occluded:)/,
+        replace: "$self.AccountPanel,{xcordOriginal:$1,"
+    }
 });
 
 addCorePatch({
@@ -936,6 +921,23 @@ addCorePatch({
     replacement: {
         match: /#{intl::GUILD_COMMUNICATION_DISABLED_BOTTOM_SHEET_TITLE}.+?renderPopout:.+?(?=\])/,
         replace: "$&,Vencord.Api.MessageDecorations.__addDecorationsToMessage(arguments[0])"
+    }
+});
+
+addCorePatch({
+    find: "#{intl::REMOVE_ATTACHMENT_BODY}",
+    replacement: {
+        match: /children:(\[[^\]]{0,100}?this.renderSuppressConfirmModal[^\]]{0,100}?\])/,
+        replace: "children:Vencord.Api.MessageAccessories._modifyAccessories($1,this?.props)"
+    }
+});
+
+addCorePatch({
+    find: "#{intl::MESSAGE_UTILITIES_A11Y_LABEL}),children",
+    replacement: {
+        match: /(?<=\]\}\)),(.{0,40}togglePopout:.+?\}\))\]\}\):null,(?<=\((\i\.\i),\{label:.+?:null,(\i)\?\(0,\i\.jsxs?\)\(\i\.Fragment.+?message:(\i).+?)/,
+        replace: (_: string, reactButton: string, component: string, showReactButton: string, message: string) =>
+            `]}):null,Vencord.Api.MessagePopover._buildPopoverElements(${component},${message}),${showReactButton}?${reactButton}:null,`
     }
 });
 

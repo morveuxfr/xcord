@@ -5,7 +5,6 @@
  */
 
 import type { Settings } from "@api/Settings";
-import type { BotConfig, BotManagerEvent, BotManagerState } from "@main/botManager";
 import type { CspRequestResult } from "@main/csp/manager";
 import type { PluginIpcMappings } from "@main/ipcPlugins";
 import type { UserThemeHeader } from "@main/themes";
@@ -65,26 +64,6 @@ export default {
         set: (settings: Settings, pathToNotify?: string) => invoke<void>(IpcEvents.SET_SETTINGS, settings, pathToNotify),
 
         openFolder: () => invoke<void>(IpcEvents.OPEN_SETTINGS_FOLDER),
-    },
-
-    botManager: {
-        getState: () => invoke<BotManagerState>(IpcEvents.BOT_MANAGER_GET_STATE),
-        pickFolder: () => invoke<string | null>(IpcEvents.BOT_MANAGER_PICK_FOLDER),
-        addBot: (config: BotConfig) => invoke<BotConfig>(IpcEvents.BOT_MANAGER_ADD_BOT, config),
-        updateBot: (id: string, patch: Partial<BotConfig>) => invoke<BotConfig>(IpcEvents.BOT_MANAGER_UPDATE_BOT, id, patch),
-        removeBot: (id: string) => invoke<void>(IpcEvents.BOT_MANAGER_REMOVE_BOT, id),
-        startBot: (id: string) => invoke<void>(IpcEvents.BOT_MANAGER_START, id),
-        stopBot: (id: string) => invoke<void>(IpcEvents.BOT_MANAGER_STOP, id),
-        restartBot: (id: string) => invoke<void>(IpcEvents.BOT_MANAGER_RESTART, id),
-        sendInput: (id: string, input: string) => invoke<void>(IpcEvents.BOT_MANAGER_SEND_INPUT, id, input),
-        clearLogs: (id: string) => invoke<void>(IpcEvents.BOT_MANAGER_CLEAR_LOGS, id),
-        onEvent: (cb: (event: BotManagerEvent) => void): (() => void) => {
-            const listener = (_event: Electron.IpcRendererEvent, data: BotManagerEvent) => cb(data);
-            ipcRenderer.on(IpcEvents.BOT_MANAGER_EVENT, listener);
-            return () => {
-                ipcRenderer.off(IpcEvents.BOT_MANAGER_EVENT, listener);
-            };
-        }
     },
 
     quickCss: {

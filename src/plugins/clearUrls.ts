@@ -24,6 +24,7 @@ const listener: MessageSendListener = (_channelId, message) => {
 
 export default definePlugin({
     name: "ClearURLs",
+    title: "Liens propres",
     description: "Retire les paramètres de suivi des liens que tu envoies (utm_, fbclid, si_, et compagnie).",
     category: "privacy",
     enabledByDefault: true,

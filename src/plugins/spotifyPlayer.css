@@ -1,0 +1,215 @@
+/* Sits inside Discord's account panel, above the profile: same surface, a thin line between them. */
+.xcord-sp {
+    position: relative;
+    padding: 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-default);
+}
+
+.xcord-sp-big { padding: 12px 12px 8px; }
+
+/* Small mode still shows how far the song is, on the dividing line. */
+.xcord-sp:not(.xcord-sp-big)::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: var(--xcord-sp-progress);
+    height: 2px;
+    background: #1ed760;
+}
+
+.xcord-sp-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.xcord-sp-top img,
+.xcord-sp-nocover {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: var(--background-mod-normal);
+    color: #1ed760;
+    object-fit: cover;
+}
+
+.xcord-sp-big img,
+.xcord-sp-big .xcord-sp-nocover {
+    width: 52px;
+    height: 52px;
+    margin-right: 4px;
+    border-radius: 6px;
+}
+
+.xcord-sp-meta { flex: 1; min-width: 0; }
+
+.xcord-sp-title,
+.xcord-sp-artist {
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.xcord-sp-title { color: var(--text-strong); font-size: 14px; font-weight: 600; }
+.xcord-sp-big .xcord-sp-title { font-size: 15px; }
+.xcord-sp-artist { color: var(--text-muted); font-size: 12px; }
+
+.xcord-sp-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--interactive-icon-default);
+    cursor: pointer;
+}
+
+.xcord-sp-btn:hover {
+    background: var(--interactive-background-hover);
+    color: var(--interactive-icon-hover);
+}
+
+.xcord-sp-btn:focus-visible,
+.xcord-sp-slider:focus-visible,
+.xcord-sp-lyrics button:focus-visible {
+    outline: 2px solid var(--border-focus);
+}
+
+.xcord-sp-btn[aria-pressed="true"],
+.xcord-sp-logo,
+.xcord-sp-logo:hover { color: #1ed760; }
+
+.xcord-sp-play,
+.xcord-sp-play:hover {
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+}
+
+.xcord-sp-play:hover { opacity: 0.85; }
+
+.xcord-sp-slider {
+    display: block;
+    width: 100%;
+    height: 16px;
+    margin: 6px 0 0;
+    border-radius: 4px;
+    appearance: none;
+    background: linear-gradient(to right, var(--text-strong) var(--xcord-sp-progress), var(--background-mod-normal) 0) center / 100% 4px no-repeat;
+    cursor: pointer;
+}
+
+.xcord-sp-slider:hover {
+    background-image: linear-gradient(to right, #1ed760 var(--xcord-sp-progress), var(--background-mod-normal) 0);
+}
+
+.xcord-sp-slider::-webkit-slider-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    appearance: none;
+    background: var(--text-strong);
+    opacity: 0;
+}
+
+.xcord-sp-slider:hover::-webkit-slider-thumb,
+.xcord-sp-slider:focus-visible::-webkit-slider-thumb { opacity: 1; }
+
+/* The lyrics button mirrors an empty cell, so play stays in the middle. */
+.xcord-sp-controls {
+    display: grid;
+    grid-template-columns: 1fr 32px 32px 32px 1fr;
+    align-items: center;
+    column-gap: 8px;
+}
+
+.xcord-sp-controls span {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.xcord-sp-controls .xcord-sp-lyrics-btn { grid-area: 1 / 5; justify-self: start; }
+.xcord-sp-controls span:last-child { grid-area: 1 / 5; justify-self: end; }
+
+.xcord-sp-lyrics {
+    position: relative;
+    height: 132px;
+    margin-top: 10px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent);
+}
+
+.xcord-sp-lyrics button {
+    display: block;
+    width: 100%;
+    padding: 4px 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+}
+
+.xcord-sp-lyrics button:hover { color: var(--text-default); }
+.xcord-sp-lyrics button[aria-current] { color: var(--text-strong); font-size: 16px; }
+
+.xcord-sp-lyrics-none {
+    display: grid;
+    place-items: center;
+    height: 56px;
+    color: var(--text-muted);
+    font-size: 13px;
+    mask-image: none;
+}
+
+/* The cover, blurred, gives the card its color. */
+.xcord-sp { overflow: hidden; isolation: isolate; }
+
+.xcord-sp > .xcord-sp-tint {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.28;
+    filter: blur(28px) saturate(1.4);
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.xcord-sp-window {
+    position: fixed;
+    z-index: 100;
+    width: 280px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    background: var(--background-surface-high);
+    box-shadow: var(--shadow-high);
+    cursor: grab;
+    touch-action: none;
+}
+
+.xcord-sp-window:active { cursor: grabbing; }
+.xcord-sp-floating { padding: 14px; border-bottom: 0; }
+.xcord-sp-floating .xcord-sp-top { flex-wrap: wrap; gap: 4px; }
+
+.xcord-sp-floating .xcord-sp-top > img,
+.xcord-sp-floating .xcord-sp-nocover { width: 100%; height: auto; margin: 0 0 10px; aspect-ratio: 1; border-radius: 10px; }
+
+.xcord-sp-volume { display: flex; align-items: center; gap: 8px; margin-top: 4px; color: var(--interactive-icon-default); }
+.xcord-sp-volume .xcord-sp-slider { margin: 0; }

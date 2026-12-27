@@ -4,8 +4,10 @@
     display: flex;
     flex-direction: column;
     color: var(--text-default);
-    background-color: var(--background-base-low);
-    border-radius: 6px;
+    box-sizing: border-box;
+    background-color: var(--background-surface-high);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
     overflow: hidden;
     cursor: pointer;
     width: 100%;
@@ -16,14 +18,14 @@
     z-index: 2147483647;
     right: 1rem;
     width: min(25vw, 400px);
-    min-height: 10vh;
+    box-shadow: var(--shadow-high);
 }
 
 .vc-notification {
     display: flex;
     flex-direction: row;
-    padding: 1.25rem;
-    gap: 1.25rem;
+    padding: 16px;
+    gap: 12px;
 }
 
 .vc-notification-content {
@@ -41,7 +43,6 @@
     font-size: 1rem;
     font-weight: 600;
     line-height: 1.25rem;
-    text-transform: uppercase;
 }
 
 .vc-notification-close-btn {
@@ -60,9 +61,9 @@
 }
 
 .vc-notification-icon {
-    height: 4rem;
-    width: 4rem;
-    border-radius: 6px;
+    height: 48px;
+    width: 48px;
+    border-radius: 12px;
 }
 
 .vc-notification-progressbar {
@@ -72,7 +73,7 @@
 }
 
 .vc-notification-p {
-    margin: 0.5rem 0 0;
+    margin: 4px 0 0;
     line-height: 140%;
 }
 

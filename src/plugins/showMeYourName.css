@@ -1,0 +1,8 @@
+.xcord-smyn-suffix {
+    color: var(--text-muted);
+    -webkit-text-fill-color: initial;
+    isolation: isolate;
+}
+
+.xcord-smyn-suffix::before { content: "("; }
+.xcord-smyn-suffix::after { content: ")"; }

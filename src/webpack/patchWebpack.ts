@@ -10,6 +10,7 @@ import { makeLazy } from "@utils/lazy";
 import { Logger } from "@utils/Logger";
 import { interpolateIfDefined } from "@utils/misc";
 import { wrapFactorySource } from "@utils/patches";
+import { escapeRegExp } from "@utils/text";
 import { Patch, PatchReplacement } from "@utils/types";
 import { WebpackRequire } from "@vencord/discord-types/webpack";
 
@@ -428,44 +429,30 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
         }
     }
 
-    for (const [filter, callback] of waitForSubscriptions) {
-        try {
-            if (filter(exports)) {
-                waitForSubscriptions.delete(filter);
-                callback(exports, moduleId);
-                continue;
-            }
-        } catch (err) {
-            logger.error(
-                "Error while filtering or firing callback for Webpack waitFor subscription:\n", err,
-                "\n\nModule exports:", exports,
-                "\n\nFilter:", filter,
-                "\n\nCallback:", callback
-            );
-        }
-
-        if (typeof exports !== "object") {
-            continue;
-        }
-
+    // Read every export once, instead of once per subscription.
+    const candidates = [exports];
+    if (typeof exports === "object") {
         for (const exportKey in exports) {
+            // Some exports might have not been initialized yet due to circular imports, so try catch it.
             try {
-                // Some exports might have not been initialized yet due to circular imports, so try catch it.
-                try {
-                    var exportValue = exports[exportKey];
-                } catch {
-                    continue;
-                }
+                const exportValue = exports[exportKey];
+                if (typeof exportValue === "function" || (typeof exportValue === "object" && exportValue !== null)) candidates.push(exportValue);
+            } catch { }
+        }
+    }
 
-                if (exportValue != null && filter(exportValue)) {
+    // Candidates first: code filters then get the source of a function once for all of them (see filters.byCode).
+    for (const candidate of candidates) {
+        for (const [filter, callback] of waitForSubscriptions) {
+            try {
+                if (filter(candidate)) {
                     waitForSubscriptions.delete(filter);
-                    callback(exportValue, moduleId);
-                    break;
+                    callback(candidate, moduleId);
                 }
             } catch (err) {
                 logger.error(
                     "Error while filtering or firing callback for Webpack waitFor subscription:\n", err,
-                    "\n\nExport value:", exports,
+                    "\n\nModule exports:", exports,
                     "\n\nFilter:", filter,
                     "\n\nCallback:", callback
                 );
@@ -474,6 +461,22 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
     }
 
     return factoryReturn;
+}
+
+let anyFind: RegExp | undefined;
+let anyFindLength = -1;
+
+/** Whether at least one patch targets this code. A single search for all of them, as nearly every module matches none. */
+function isPatchTarget(code: string) {
+    if (anyFindLength !== patches.length) {
+        anyFindLength = patches.length;
+        // A regex find is not merged with the others: every module is then checked patch by patch, as before.
+        anyFind = patches.every(patch => typeof patch.find === "string")
+            ? new RegExp(patches.map(patch => escapeRegExp(patch.find as string)).join("|"))
+            : undefined;
+    }
+
+    return patches.length > 0 && (anyFind?.test(code) ?? true);
 }
 
 /**
@@ -485,6 +488,11 @@ function runFactoryWithWrap(patchedFactory: PatchedModuleFactory, moduleId: Prop
  */
 function patchFactory(moduleId: PropertyKey, originalFactory: AnyModuleFactory): PatchedModuleFactory {
     const originalFactoryCode = String(originalFactory);
+    if (!isPatchTarget(originalFactoryCode)) {
+        originalFactory[SYM_ORIGINAL_FACTORY] = originalFactory;
+        return originalFactory as PatchedModuleFactory;
+    }
+
     let patchedCode = wrapFactorySource(originalFactoryCode);
     let patchedSource = patchedCode;
     let patchedFactory = originalFactory;

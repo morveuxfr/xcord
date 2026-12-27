@@ -273,9 +273,6 @@ catalogs:
       specifier: ^0.3.5
       version: 0.3.5
 
-patchedDependencies:
-  eslint-plugin-path-alias@2.1.0: 87545cb13985b338c8fa2ea7b0a3c75c57ad7fbc81c56b38d6c9438329957727
-
 importers:
 
   .:
@@ -328,7 +325,7 @@ importers:
         version: 0.28.2
       eslint-plugin-path-alias:
         specifier: 'catalog:'
-        version: 2.1.0(patch_hash=87545cb13985b338c8fa2ea7b0a3c75c57ad7fbc81c56b38d6c9438329957727)(supports-color@7.2.0)
+        version: 2.1.0(supports-color@7.2.0)
       eslint-plugin-simple-header:
         specifier: 'catalog:'
         version: 1.2.2
@@ -2322,7 +2319,7 @@ snapshots:
 
   escalade@3.2.0: {}
 
-  eslint-plugin-path-alias@2.1.0(patch_hash=87545cb13985b338c8fa2ea7b0a3c75c57ad7fbc81c56b38d6c9438329957727)(supports-color@7.2.0):
+  eslint-plugin-path-alias@2.1.0(supports-color@7.2.0):
     dependencies:
       find-pkg: 2.0.0
       get-tsconfig: 4.14.3

@@ -5,14 +5,10 @@
  */
 
 import { Settings, useSettings } from "@api/Settings";
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
-import { FolderIcon, PaintbrushIcon, PlusIcon, RestartIcon } from "@components/Icons";
+import { FolderIcon, PlusIcon, RestartIcon } from "@components/Icons";
 import { Link } from "@components/Link";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
 import { QuickAction, QuickActionCard } from "@components/settings/QuickAction";
+import { Empty } from "@components/xcord/Screen";
 import { UserThemeHeader } from "@main/themes";
 import { classNameFactory } from "@utils/css";
 import { findLazy } from "@webpack";
@@ -122,82 +118,64 @@ export function LocalThemesTab() {
     }
 
     return (
-        <Flex flexDirection="column" gap="1em">
-            <Card>
-                <Heading className={Margins.bottom8}>Find Themes:</Heading>
-                <Flex gap="0.4em" flexDirection="column" justifyContent="flex-start" className={Margins.bottom8}>
-                    <span>&ndash; <Link href="https://betterdiscord.app/themes">BetterDiscord theme list</Link></span>
-                    <span>&ndash; <Link href="https://github.com/search?q=discord+theme">GitHub</Link></span>
-                </Flex>
-                <Paragraph>If using the BD site, click on "Download" and place the downloaded .theme.css file into your themes folder.</Paragraph>
-            </Card>
+        <>
+            <QuickActionCard>
+                <>
+                    {IS_WEB ?
+                        (
+                            <QuickAction
+                                text={
+                                    <span>
+                                        Ajouter un thème
+                                        <FileInput
+                                            ref={fileInputRef}
+                                            onChange={async e => {
+                                                await onFileUpload(e);
+                                                refreshLocalThemes();
+                                            }}
+                                            multiple={true}
+                                            filters={[{ extensions: ["css"] }]}
+                                        />
+                                    </span>
+                                }
+                                Icon={PlusIcon}
+                                style={{ position: "relative" }}
+                            />
+                        ) : (
+                            <QuickAction
+                                text="Ouvrir le dossier"
+                                action={() => VencordNative.themes.openFolder()}
+                                Icon={FolderIcon}
+                            />
+                        )}
+                    <QuickAction
+                        text="Actualiser la liste"
+                        action={refreshLocalThemes}
+                        Icon={RestartIcon}
+                    />
+                </>
+            </QuickActionCard>
 
-            <Card>
-                <Heading className={Margins.bottom8}>External Resources</Heading>
-                <Paragraph>For security reasons, loading resources (styles, fonts, images, ...) from most sites is blocked.</Paragraph>
-                <Paragraph>Make sure all your assets are hosted on GitHub, GitLab, Codeberg, Imgur, Discord or Google Fonts.</Paragraph>
-            </Card>
-
-            <section>
-                <Heading className={Margins.bottom8}>Local Themes</Heading>
-                <QuickActionCard>
-                    <>
-                        {IS_WEB ?
-                            (
-                                <QuickAction
-                                    text={
-                                        <span>
-                                            Upload Theme
-                                            <FileInput
-                                                ref={fileInputRef}
-                                                onChange={async e => {
-                                                    await onFileUpload(e);
-                                                    refreshLocalThemes();
-                                                }}
-                                                multiple={true}
-                                                filters={[{ extensions: ["css"] }]}
-                                            />
-                                        </span>
-                                    }
-                                    Icon={PlusIcon}
-                                    style={{ position: "relative" }}
-                                />
-                            ) : (
-                                <QuickAction
-                                    text="Open Themes Folder"
-                                    action={() => VencordNative.themes.openFolder()}
-                                    Icon={FolderIcon}
-                                />
-                            )}
-                        <QuickAction
-                            text="Load missing Themes"
-                            action={refreshLocalThemes}
-                            Icon={RestartIcon}
-                        />
-                        <QuickAction
-                            text="Edit QuickCSS"
-                            action={() => VencordNative.quickCss.openEditor()}
-                            Icon={PaintbrushIcon}
-                        />
-                    </>
-                </QuickActionCard>
-
-                <div className={cl("grid")}>
-                    {userThemes?.map(theme => (
-                        <ThemeCard
-                            key={theme.fileName}
-                            enabled={settings.enabledThemes.includes(theme.fileName)}
-                            onChange={enabled => onLocalThemeChange(theme.fileName, enabled)}
-                            onDelete={async () => {
-                                onLocalThemeChange(theme.fileName, false);
-                                await VencordNative.themes.deleteTheme(theme.fileName);
-                                refreshLocalThemes();
-                            }}
-                            theme={theme}
-                        />
-                    ))}
-                </div>
-            </section>
-        </Flex>
+            {userThemes && !userThemes.length && <Empty title="Aucun thème">Ajoute un fichier .theme.css pour changer l'allure de Discord.</Empty>}
+            <div className={cl("grid")}>
+                {userThemes?.map(theme => (
+                    <ThemeCard
+                        key={theme.fileName}
+                        enabled={settings.enabledThemes.includes(theme.fileName)}
+                        onChange={enabled => onLocalThemeChange(theme.fileName, enabled)}
+                        onDelete={async () => {
+                            onLocalThemeChange(theme.fileName, false);
+                            await VencordNative.themes.deleteTheme(theme.fileName);
+                            refreshLocalThemes();
+                        }}
+                        theme={theme}
+                    />
+                ))}
+            </div>
+            <p className="xc-hint">
+                Où en trouver : <Link href="https://betterdiscord.app/themes">BetterDiscord</Link> ou <Link href="https://github.com/search?q=discord+theme">GitHub</Link>.
+                Par sécurité, les images et polices ne se chargent que depuis GitHub, GitLab, Codeberg, Imgur, Discord et Google Fonts.
+            </p>
+        </>
     );
 }

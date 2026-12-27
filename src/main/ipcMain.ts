@@ -19,7 +19,6 @@ import { open, readdir, readFile } from "fs/promises";
 import { release } from "os";
 import { join } from "path";
 
-import { initBotManager, registerBotManagerIpc } from "./botManager";
 import { registerCspIpcHandlers } from "./csp/manager";
 import { getThemeInfo, stripBOM, UserThemeHeader } from "./themes";
 import { ALLOWED_PROTOCOLS, DATA_DIR, QUICK_CSS_PATH, SETTINGS_DIR, THEMES_DIR } from "./utils/constants";
@@ -31,7 +30,6 @@ const RENDERER_CSS_PATH = join(__dirname, IS_VESKTOP ? "vencordDesktopRenderer.c
 mkdirSync(THEMES_DIR, { recursive: true });
 
 registerCspIpcHandlers();
-registerBotManagerIpc();
 
 function readCss() {
     return readFile(QUICK_CSS_PATH, "utf-8").catch(() => "");
@@ -594,10 +592,6 @@ function openXcordWebWindow(initialUrl: string) {
 
 app.whenReady().then(() => {
     installNoTracking(session.defaultSession);
-    // Let Discord finish its first ready callbacks before reading bot state or
-    // starting optional bot processes. This keeps xCord's Bot Manager off the
-    // critical path for opening the Discord window.
-    setImmediate(initBotManager);
     globalShortcut.register("Control+Alt+W", () => openXcordWeb());
 });
 

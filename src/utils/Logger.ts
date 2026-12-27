@@ -16,6 +16,29 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+export interface LoggedError {
+    at: number;
+    level: "error" | "warn";
+    source: string;
+    message: string;
+}
+
+const MAX_LOGGED = 50;
+
+/** The latest xCord errors and warnings of this session, for the diagnostic page. */
+export const loggedErrors: LoggedError[] = [];
+
+function describe(arg: any) {
+    const text = arg instanceof Error ? `${arg.name}: ${arg.message}` : typeof arg === "string" ? arg : "";
+    // Reports get pasted in public places: drop anything shaped like a token.
+    return text.replace(/[\w-]{20,}\.[\w-]{5,}\.[\w-]{20,}/g, "[masqué]").replace(/[\w-]{60,}/g, "[masqué]");
+}
+
+function remember(level: LoggedError["level"], source: string, args: any[]) {
+    loggedErrors.push({ at: Date.now(), level, source, message: args.map(describe).filter(Boolean).join(" ").slice(0, 300) });
+    if (loggedErrors.length > MAX_LOGGED) loggedErrors.shift();
+}
+
 export class Logger {
     /**
      * Returns the console format args for a title with the specified background colour and black text
@@ -32,6 +55,8 @@ export class Logger {
     constructor(public name: string, public color: string = "white") { }
 
     private _log(level: "log" | "error" | "warn" | "info" | "debug", levelColor: string, args: any[], customFmt = "") {
+        if (level === "error" || level === "warn") remember(level, this.name, args);
+
         if (IS_REPORTER && IS_WEB && !IS_VESKTOP) {
             console[level]("[xCord]", this.name + ":", ...args);
             return;

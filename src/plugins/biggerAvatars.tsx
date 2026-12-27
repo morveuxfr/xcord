@@ -73,6 +73,7 @@ const patch: NavContextMenuPatchCallback = (children, props: { user?: User; }) =
 
 export default definePlugin({
     name: "BiggerAvatars",
+    title: "Avatars en grand",
     description: "Ouvre l'avatar et la bannière d'un membre en grand, depuis son menu contextuel.",
     category: "members",
     enabledByDefault: true,

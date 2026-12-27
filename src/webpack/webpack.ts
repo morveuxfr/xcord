@@ -58,6 +58,19 @@ export function makeClassNameRegex(className: string) {
     return new RegExp(`(?<=^|\\s)${escapeRegExp(className)}(?:_\\S*)?(?=$|\\s)`);
 }
 
+// Many code filters look at the same function in a row: keep the last source read.
+let lastFunction: Function | undefined;
+let lastSource = "";
+
+function sourceOf(fn: Function) {
+    if (fn !== lastFunction) {
+        lastSource = Function.prototype.toString.call(fn);
+        lastFunction = fn;
+    }
+
+    return lastSource;
+}
+
 export const filters = {
     byProps: (...props: PropsFilter): FilterFn =>
         props.length === 1
@@ -68,7 +81,7 @@ export const filters = {
         const parsedCode = code.map(canonicalizeMatch);
         const filter = m => {
             if (typeof m !== "function") return false;
-            return stringMatches(Function.prototype.toString.call(m), parsedCode);
+            return stringMatches(sourceOf(m), parsedCode);
         };
 
         filter.$$vencordProps = [...code];

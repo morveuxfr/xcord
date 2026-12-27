@@ -143,7 +143,7 @@ function wantsRpc() {
 }
 
 function wantsMarker() {
-    return Settings.xcordUserBadge !== false;
+    return Settings.xcordStatusBadge === true;
 }
 
 function rpcText() {
@@ -285,7 +285,7 @@ export function isXcordOwner(userId?: string) {
  */
 export function userHasXcord(userId?: string) {
     if (!userId) return false;
-    if (userId === AuthenticationStore.getId()) return Settings.xcordUserBadge !== false;
+    if (userId === AuthenticationStore.getId()) return Settings.xcordStatusBadge === true;
     if (knownXcordUsers.has(userId)) return true;
 
     const activities = PresenceStore.getActivities(userId) ?? [];

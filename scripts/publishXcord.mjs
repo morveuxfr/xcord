@@ -64,7 +64,7 @@ function updateAnnouncements(version) {
     data.messages.unshift({
         id: `xcord-update-${version}`,
         title: "xCord update",
-        body: `Nouvelle mise à jour ${version} disponible. Ouvre Paramètres > Update xCord et clique sur Installer : aucune réinstallation n'est nécessaire.`,
+        body: `Nouvelle mise à jour ${version} disponible. Ouvre Paramètres > Mises à jour et clique sur Installer : aucune réinstallation n'est nécessaire.`,
         buttonText: "OK"
     });
 
@@ -72,7 +72,7 @@ function updateAnnouncements(version) {
 }
 
 function listSourceFiles() {
-    const roots = ["src", "scripts", "browser", "packages", "assets", ".github"];
+    const roots = ["src", "scripts", "browser", "packages", "assets", "phoenix", "native", ".github"];
     const rootFiles = [
         ".editorconfig", ".gitattributes", ".gitignore", ".oxlintrc.json",
         "README.md", "LICENSE", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json",
@@ -83,7 +83,7 @@ function listSourceFiles() {
     const walk = dir => {
         if (!existsSync(dir)) return;
         for (const entry of readdirSync(dir, { withFileTypes: true })) {
-            if (entry.name === "node_modules" || entry.name === "dist") continue;
+            if (entry.name === "node_modules" || entry.name === "dist" || entry.name === "target") continue;
             const path = join(dir, entry.name);
             if (entry.isDirectory()) walk(path);
             else if (entry.isFile()) files.push(path);
@@ -236,6 +236,11 @@ if (SOURCE_ONLY) {
 console.log("[xCord] Building installer...");
 execFileSync("cmd.exe", ["/c", "npx.cmd --yes pnpm@12.15.0 buildInstaller"], { cwd: ROOT, stdio: "inherit" });
 
+// After the installer, which empties the release folder.
+console.log("[xCord] Building Phoenix...");
+execFileSync("cmd.exe", ["/c", "npx.cmd --yes pnpm@12.15.0 buildWeb"], { cwd: ROOT, stdio: "inherit" });
+execFileSync(process.execPath, [join(ROOT, "scripts", "buildPhoenix.mjs"), "--pack-only"], { cwd: ROOT, stdio: "inherit" });
+
 const manifest = JSON.parse(readFileSync(join(RELEASE_DIR, "manifest.json"), "utf8"));
 
 console.log("[xCord] Publishing update files...");
@@ -249,7 +254,8 @@ const badgeNames = tryListNames("assets/badges");
 for (const name of ["owner.svg", "developer.svg", "user.svg"])
     uploadContent(join(ROOT, "assets", "badges", name), `assets/badges/${name}`, badgeNames);
 
-for (const name of readdirSync(RELEASE_DIR))
+// phoenix.txt announces the package, so it goes last.
+for (const name of readdirSync(RELEASE_DIR).sort((a, b) => Number(a === "phoenix.txt") - Number(b === "phoenix.txt")))
     uploadContent(join(RELEASE_DIR, name), `release/${name}`, releaseNames);
 
 console.log("[xCord] Publishing release asset...");

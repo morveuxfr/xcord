@@ -4,34 +4,93 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { isSafeMode } from "@api/SafeMode";
 import { Settings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
 import { canonicalizeFind, canonicalizeReplacement } from "@utils/patches";
 import { patches } from "@webpack/patcher";
 
+import accentColor from "./accentColor";
+import appPresence from "./appPresence";
+import autoBlur from "./autoBlur";
 import backOnline from "./backOnline";
 import biggerAvatars from "./biggerAvatars";
 import clearUrls from "./clearUrls";
+import commandPalette from "./commandPalette";
+import contextMenuApi from "./contextMenuApi";
+import focusMode from "./focusMode";
+import imageZoom from "./imageZoom";
 import keywordRadar from "./keywordRadar";
-import lastSeen from "./lastSeen";
+import messageLogger from "./messageLogger";
+import pinDms from "./pinDms";
 import platformIndicator from "./platformIndicator";
+import reminders from "./reminders";
+import showMeYourName from "./showMeYourName";
+import spotifyPlayer from "./spotifyPlayer";
+import translate from "./translate";
 import type { PluginDefinition } from "./types";
+import typingIndicator from "./typingIndicator";
 import userNotes from "./userNotes";
 import viewRaw from "./viewRaw";
+import volumeBooster from "./volumeBooster";
+import wallpaper from "./wallpaper";
+import dmSidePanel from "./widgets/dmSidePanel";
+import eventCard from "./widgets/eventCard";
+import friendsCard from "./widgets/friendsCard";
+import gameCard from "./widgets/gameCard";
+import hoverCard from "./widgets/hoverCard";
+import lastDmCard from "./widgets/lastDmCard";
+import notesCard from "./widgets/notesCard";
+import quickDock from "./widgets/quickDock";
+import readingBar from "./widgets/readingBar";
+import reminderCard from "./widgets/reminderCard";
+import spotifyLinks from "./widgets/spotifyLinks";
+import streamCard from "./widgets/streamCard";
+import timerCard from "./widgets/timerCard";
+import voiceCard from "./widgets/voiceCard";
 
 export * from "./types";
 
 const logger = new Logger("xCord:Plugins", "#5865f2");
 
 const definitions: PluginDefinition[] = [
+    contextMenuApi,
     platformIndicator,
-    lastSeen,
     viewRaw,
     biggerAvatars,
     userNotes,
+    messageLogger,
     clearUrls,
     keywordRadar,
-    backOnline
+    reminders,
+    backOnline,
+    spotifyPlayer,
+    translate,
+    volumeBooster,
+    showMeYourName,
+    imageZoom,
+    typingIndicator,
+    pinDms,
+    autoBlur,
+    wallpaper,
+    accentColor,
+    focusMode,
+    dmSidePanel,
+    voiceCard,
+    streamCard,
+    lastDmCard,
+    friendsCard,
+    reminderCard,
+    eventCard,
+    timerCard,
+    notesCard,
+    gameCard,
+    quickDock,
+    hoverCard,
+    spotifyLinks,
+    readingBar,
+    commandPalette,
+    appPresence
 ];
 
 export const plugins: Record<string, PluginDefinition> = Object.fromEntries(
@@ -39,6 +98,8 @@ export const plugins: Record<string, PluginDefinition> = Object.fromEntries(
 );
 
 const started = new Set<string>();
+/** Plugins whose start() threw in this session. */
+export const failedPlugins = new Set<string>();
 
 // Patches have to be in place before Discord's modules load, so a plugin that carries
 // them can only change state across a restart.
@@ -71,7 +132,9 @@ function startPlugin(definition: PluginDefinition) {
     try {
         definition.start?.();
         started.add(definition.name);
+        failedPlugins.delete(definition.name);
     } catch (error) {
+        failedPlugins.add(definition.name);
         logger.error(`${definition.name} n'a pas démarré`, error);
     }
 }
@@ -97,6 +160,7 @@ export function setPluginEnabled(name: string, enabled: boolean) {
 
     if (definition.restartNeeded || definition.patches?.length) return;
 
+    if (isSafeMode) return;
     if (enabled) startPlugin(definition);
     else stopPlugin(definition);
 }
@@ -106,7 +170,9 @@ export function isPluginRunning(name: string) {
 }
 
 for (const definition of definitions) {
-    if (!definition.patches?.length || !isPluginEnabled(definition.name)) continue;
+    if (isSafeMode || !definition.patches?.length || !isPluginEnabled(definition.name)) continue;
+
+    definition.beforeDiscord?.();
 
     for (const patch of definition.patches) {
         const replacement = Array.isArray(patch.replacement) ? patch.replacement : [patch.replacement];
@@ -119,6 +185,8 @@ for (const definition of definitions) {
 }
 
 export function startAllPlugins() {
+    if (isSafeMode) return;
+
     for (const definition of definitions) {
         if (isPluginEnabled(definition.name)) startPlugin(definition);
     }

@@ -16,6 +16,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import type { PluginProfile } from "@api/PluginProfiles";
+import type { QuickReply } from "@api/QuickReplies";
 import { SettingsStore as SettingsStoreClass } from "@shared/SettingsStore";
 import { Logger } from "@utils/Logger";
 import { mergeDefaults } from "@utils/mergeDefaults";
@@ -50,13 +52,21 @@ export interface Settings {
     xcordRpcEnabled: boolean;
     xcordRpcText: string;
     /** Let other xCord clients see the "Utilisateur xCord" badge on this account */
-    xcordUserBadge: boolean;
+    /** Replaces xcordUserBadge, which was saved as on for everyone: it writes to the Discord status, so it has to be chosen. */
+    xcordStatusBadge: boolean;
     announcementsEnabled: boolean;
     announcementsUrl: string;
     /** Check GitHub for published xCord builds and offer to install them in place */
     xcordUpdateCheck: boolean;
     /** Install a published xCord build as soon as it is found, without asking first */
     xcordAutoUpdate: boolean;
+    /** Keep a daily copy of the settings on this PC */
+    xcordAutoBackup: boolean;
+    xcordQuickReplies: QuickReply[];
+    xcordProfiles: PluginProfile[];
+    /** Cards opened by hand above the profile, last one first. */
+    xcordCards: string[];
+    xcordFavoriteFriends: string[];
     macosVibrancyStyle:
     | "content"
     | "fullscreen-ui"
@@ -107,7 +117,7 @@ const DefaultSettings: Settings = {
     autoUpdateNotification: true,
     useQuickCss: true,
     themeLinks: [],
-    disableBackgroundOptimization: true,
+    disableBackgroundOptimization: false,
     eagerPatches: false, // Eagerly patching no longer works due to module factories with the same id being able to have different sources now.
     enabledThemes: [],
     enableReactDevtools: false,
@@ -116,11 +126,16 @@ const DefaultSettings: Settings = {
     winCtrlQ: false,
     xcordRpcEnabled: false,
     xcordRpcText: "Using xCord",
-    xcordUserBadge: true,
+    xcordStatusBadge: false,
     announcementsEnabled: true,
     announcementsUrl: "https://raw.githubusercontent.com/morveuxfr/xcord/main/announcements.json",
     xcordUpdateCheck: true,
     xcordAutoUpdate: false,
+    xcordAutoBackup: true,
+    xcordQuickReplies: [],
+    xcordProfiles: [],
+    xcordCards: [],
+    xcordFavoriteFriends: [],
     macosVibrancyStyle: undefined,
     windowsMaterial: "none",
     disableMinSize: false,

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+import { isSafeMode } from "@api/SafeMode";
 import { generateMarginCss } from "@components/margins";
 import { generateTextCss } from "@components/Text";
 import { classNameFactory as _classNameFactory, classNameToSelector, createAndAppendStyle } from "@utils/css";
@@ -48,7 +49,9 @@ export const managedStyleRootNode = document.createElement("vencord-managed-styl
 export const userStyleRootNode = document.createElement("vencord-user-styles");
 
 vencordRootNode.style.display = "none";
-vencordRootNode.append(coreStyleRootNode, managedStyleRootNode, userStyleRootNode);
+vencordRootNode.append(coreStyleRootNode, managedStyleRootNode);
+// Left out of the page, user styles have no effect.
+if (!isSafeMode) vencordRootNode.append(userStyleRootNode);
 
 export function initStyles() {
     const osValuesNode = createAndAppendStyle("vencord-os-theme-values", coreStyleRootNode);

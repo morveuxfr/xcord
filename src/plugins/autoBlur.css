@@ -1,0 +1,5 @@
+.xcord-blurred [class*="messagesWrapper"],
+.xcord-blurred [class*="chatContent_"],
+.xcord-blurred [class*="privateChannels"] {
+    filter: blur(12px);
+}

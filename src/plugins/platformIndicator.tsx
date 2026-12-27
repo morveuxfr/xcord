@@ -59,7 +59,7 @@ const PlatformIcons = {
     vr: PlatformIcon("M4.5 6h15A2.5 2.5 0 0 1 22 8.5v5a2.5 2.5 0 0 1-2.5 2.5h-3.1a2 2 0 0 1-1.6-.8l-1-1.3a2.2 2.2 0 0 0-3.6 0l-1 1.3a2 2 0 0 1-1.6.8H4.5A2.5 2.5 0 0 1 2 13.5v-5A2.5 2.5 0 0 1 4.5 6Zm2.2 3.4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm10.6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z")
 } satisfies Record<DiscordPlatform, any>;
 
-const PlatformNames: Partial<Record<DiscordPlatform, string>> = {
+export const PlatformNames: Partial<Record<DiscordPlatform, string>> = {
     desktop: "Ordinateur",
     web: "Navigateur",
     mobile: "Mobile",
@@ -151,6 +151,7 @@ const profileBadge: ProfileBadge = {
 
 export default definePlugin({
     name: "PlatformIndicator",
+    title: "Appareil utilisé",
     description: "Montre sur quel appareil un membre est connecté : ordinateur, navigateur, mobile, console ou VR.",
     category: "members",
     enabledByDefault: true,

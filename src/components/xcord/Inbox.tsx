@@ -5,6 +5,8 @@
  */
 
 import * as DataStore from "@api/DataStore";
+import { HOUR, jumpToMessage, removeReminders, rescheduleReminder, useReminders } from "@api/Reminders";
+import { Button } from "@components/Button";
 import { Logger } from "@utils/Logger";
 import { RelationshipType } from "@vencord/discord-types/enums";
 import { findByPropsLazy, findStoreLazy, waitFor } from "@webpack";
@@ -17,7 +19,6 @@ import {
     MessageStore,
     NavigationRouter,
     React,
-    ReactDOM,
     ReadStateStore,
     RelationshipStore,
     useEffect,
@@ -27,7 +28,9 @@ import {
     useStateFromStores
 } from "@webpack/common";
 
-type Category = "all" | "mentions" | "messages" | "requests" | "invites" | "server" | "favorites" | "history";
+import { Empty, Screen } from "./Screen";
+
+type Category = "all" | "reminders" | "mentions" | "messages" | "requests" | "invites" | "server" | "favorites" | "history";
 
 interface InboxItem {
     id: string;
@@ -53,6 +56,13 @@ interface HistoryEntry {
     subtitle: string;
     preview: string;
     timestamp: number;
+    /** Where it leads. Missing from entries saved by older versions. */
+    channelId?: string;
+    messageId?: string;
+    guildId?: string;
+    userId?: string;
+    inviteCode?: string;
+    iconUrl?: string;
 }
 
 const FAVORITES_KEY = "xcord-inbox-favorites";
@@ -63,11 +73,12 @@ const logger = new Logger("xCord:Inbox", "#5865f2");
 
 const CATEGORIES: Array<{ id: Category; label: string; }> = [
     { id: "all", label: "Tout" },
+    { id: "reminders", label: "Rappels" },
     { id: "mentions", label: "Mentions" },
     { id: "messages", label: "Messages privés" },
     { id: "requests", label: "Demandes d'amis" },
     { id: "invites", label: "Invitations" },
-    { id: "server", label: "Notifications des serveurs" },
+    { id: "server", label: "Serveurs" },
     { id: "favorites", label: "Favoris" },
     { id: "history", label: "Historique" }
 ];
@@ -204,7 +215,7 @@ function collectInboxItems(): InboxItem[] {
             category: isDM ? "messages" : mentions > 0 ? "mentions" : "server",
             title,
             subtitle,
-            preview: String(message?.content ?? (mentions > 0 ? `${mentions} mention(s)` : "Conversation non lue")),
+            preview: String(message?.content ?? (mentions > 0 ? `${mentions} mention${mentions > 1 ? "s" : ""}` : "Conversation non lue")),
             timestamp,
             unread: true,
             channelId,
@@ -317,6 +328,14 @@ function formatDate(timestamp: number) {
     return new Date(timestamp).toLocaleString();
 }
 
+/** Older history entries only kept an id such as "channel:123", which still says where most of them lead. */
+function legacyTarget(id: string): Pick<HistoryEntry, "channelId" | "userId"> {
+    const [kind, value] = id.split(":");
+    if (kind === "channel") return { channelId: value };
+    if (kind === "request") return { userId: value };
+    return {};
+}
+
 function usePersistentSet(key: string) {
     const [value, setValue] = useState(() => new Set<string>());
 
@@ -340,11 +359,11 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
     const [category, setCategory] = useState<Category>("all");
     const [query, setQuery] = useState("");
     const [grouped, setGrouped] = useState(false);
-    const [focusMode, setFocusMode] = useState(false);
     const [toast, setToast] = useState("");
     const [favorites, setFavorites] = usePersistentSet(FAVORITES_KEY);
     const [readIds, setReadIds] = usePersistentSet(READ_KEY);
     const [history, setHistory] = useState<HistoryEntry[]>([]);
+    const reminders = useReminders();
 
     useEffect(() => {
         void DataStore.get<HistoryEntry[]>(HISTORY_KEY).then(entries => {
@@ -373,26 +392,22 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
         })
     );
 
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
-        };
-        document.addEventListener("keydown", onKeyDown);
-        return () => document.removeEventListener("keydown", onKeyDown);
-    }, [onClose]);
-
     const loading = safe(() => Boolean(InboxStore?.isLoading), false);
 
     const refresh = () => {
         if (!inboxActions) {
-            setToast("La boîte native Discord n'est pas disponible pour ce compte.");
+            setToast("Discord ne permet pas d'actualiser sur ce compte.");
             return;
         }
         const started = safe(() => inboxActions!.loadMoreInbox({ preload: false }), false);
-        setToast(started ? "Actualisation Discord lancée." : "Aucune actualisation supplémentaire disponible.");
+        setToast(started ? "Actualisation lancée." : "Tout est déjà chargé.");
     };
 
     const markRead = (item: InboxItem) => {
+        if (item.category === "reminders") {
+            void removeReminders([item.id]);
+            return;
+        }
         const { channelId } = item;
         if (channelId) {
             const messageId = item.messageId ?? safe(() => ReadStateStore?.lastMessageId?.(channelId) as string | undefined, undefined);
@@ -406,7 +421,8 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
 
     const markAllRead = () => {
         const visibleIds = filtered.map(item => item.id);
-        const channels = [...new Set(filtered.map(item => item.channelId).filter(Boolean))];
+        void removeReminders(visibleIds);
+        const channels = [...new Set(filtered.filter(item => item.category !== "reminders").map(item => item.channelId).filter(Boolean))];
         for (const channelId of channels) {
             const messageId = safe(() => ReadStateStore?.lastMessageId?.(channelId!) as string | undefined, undefined);
             safe(() => {
@@ -419,7 +435,7 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
             for (const id of visibleIds) next.add(id);
             return next;
         });
-        setToast(`${visibleIds.length} élément(s) marqué(s) comme lu.`);
+        setToast(visibleIds.length > 1 ? `${visibleIds.length} éléments marqués comme lus.` : "Marqué comme lu.");
     };
 
     const toggleFavorite = (id: string) => {
@@ -434,7 +450,19 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
     const addHistory = (item: InboxItem) => {
         setHistory(current => {
             const next = [
-                { id: item.id, title: item.title, subtitle: item.subtitle, preview: item.preview, timestamp: Date.now() },
+                {
+                    id: item.id,
+                    title: item.title,
+                    subtitle: item.subtitle,
+                    preview: item.preview,
+                    timestamp: Date.now(),
+                    channelId: item.channelId,
+                    messageId: item.messageId,
+                    guildId: item.guildId,
+                    userId: item.userId,
+                    inviteCode: item.inviteCode,
+                    iconUrl: item.iconUrl
+                },
                 ...current.filter(entry => entry.id !== item.id)
             ].slice(0, 50);
             void DataStore.set(HISTORY_KEY, next).catch(error => logger.error("Failed to save history", error));
@@ -443,9 +471,23 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
     };
 
     const openItem = (item: InboxItem) => {
+        const reachable = item.channelId
+            ? safe(() => Boolean(ChannelStore.getChannel(item.channelId!)), false)
+            : Boolean(item.userId || item.guildId);
+        if (!reachable) {
+            setToast("Cette conversation n'est plus accessible.");
+            return;
+        }
+
         addHistory(item);
-        markRead(item);
+        if (category !== "history") markRead(item);
         onClose();
+
+        // These point at a precise message, which may be far up in the channel.
+        if (item.channelId && (category === "history" || item.category === "reminders")) {
+            jumpToMessage({ guildId: item.guildId, channelId: item.channelId, messageId: item.messageId });
+            return;
+        }
 
         if (item.channelId) {
             safe(() => {
@@ -480,15 +522,26 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
         }
     };
 
-    const allItems = rawItems.filter(item => !readIds.has(item.id) || favorites.has(item.id));
+    const reminderItems = reminders.filter(reminder => reminder.fired).map((reminder): InboxItem => ({
+        id: reminder.id,
+        groupKey: "reminders",
+        category: "reminders",
+        title: reminder.author,
+        subtitle: "Rappel",
+        preview: reminder.preview,
+        timestamp: reminder.at,
+        unread: true,
+        channelId: reminder.channelId,
+        messageId: reminder.messageId,
+        guildId: reminder.guildId,
+        searchText: `${reminder.author} ${reminder.preview}`.toLowerCase()
+    }));
+    const allItems = [...reminderItems, ...rawItems.filter(item => !readIds.has(item.id) || favorites.has(item.id))];
     const historyItems: InboxItem[] = history.map(entry => ({
-        id: entry.id,
+        ...legacyTarget(entry.id),
+        ...entry,
         groupKey: "history",
         category: "server",
-        title: entry.title,
-        subtitle: "Historique",
-        preview: entry.preview,
-        timestamp: entry.timestamp,
         unread: false,
         searchText: `${entry.title} ${entry.subtitle} ${entry.preview}`.toLowerCase()
     }));
@@ -517,130 +570,90 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
     };
 
     const renderCard = (item: InboxItem) => (
-        <article className={`xi-card ${item.unread ? "unread" : ""}`} key={item.id}>
-            <div className="xi-avatar">
-                {item.iconUrl ? <img src={item.iconUrl} alt="" /> : <span>{item.title.slice(0, 1).toUpperCase()}</span>}
-            </div>
-            <div className="xi-card-body">
-                <div className="xi-card-head">
-                    <strong>{item.title}</strong>
-                    <time dateTime={new Date(item.timestamp).toISOString()}>{formatDate(item.timestamp)}</time>
-                </div>
-                <div className="xi-card-subtitle">{item.subtitle}</div>
-                <p className="xi-card-preview">{item.preview || "Aucun aperçu disponible."}</p>
-                <div className="xi-card-actions">
-                    <button type="button" onClick={() => openItem(item)}>Ouvrir</button>
-                    <button type="button" onClick={() => markRead(item)}>Marquer lu</button>
-                    <button
-                        type="button"
-                        className={favorites.has(item.id) ? "active" : ""}
-                        onClick={() => toggleFavorite(item.id)}
-                    >
+        <article className={`xc-card xi-card${item.unread ? " xi-unread" : ""}`} key={item.id}>
+            <button type="button" className="xi-open" onClick={() => openItem(item)}>
+                <span className="xi-avatar" aria-hidden="true">
+                    {item.iconUrl ? <img src={item.iconUrl} alt="" /> : item.title.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="xi-text">
+                    <span className="xi-title">
+                        {item.title}
+                        <time dateTime={new Date(item.timestamp).toISOString()}>{formatDate(item.timestamp)}</time>
+                    </span>
+                    <span>{[item.subtitle, item.preview].filter(Boolean).join(" · ")}</span>
+                </span>
+            </button>
+            {category !== "history" && <div className="xi-actions">
+                {item.category === "requests" && item.userId && <>
+                    <Button size="small" onClick={() => {
+                        safe(() => RelationshipActions.acceptFriendRequest(item.userId!), false);
+                        markRead(item);
+                        setToast("Demande acceptée.");
+                    }}>Accepter</Button>
+                    <Button size="small" variant="secondary" onClick={() => {
+                        safe(() => RelationshipActions.cancelFriendRequest(item.userId!), false);
+                        markRead(item);
+                        setToast("Demande refusée.");
+                    }}>Refuser</Button>
+                </>}
+                {item.category === "reminders" ? <>
+                    <Button size="small" onClick={() => markRead(item)}>Terminé</Button>
+                    <Button size="small" variant="secondary" onClick={() => {
+                        void rescheduleReminder(item.id, Date.now() + HOUR);
+                        setToast("Rappel repoussé d'une heure.");
+                    }}>Dans 1 heure</Button>
+                </> : <>
+                    <Button size="small" variant="secondary" onClick={() => markRead(item)}>Marquer comme lu</Button>
+                    <Button size="small" variant="secondary" aria-pressed={favorites.has(item.id)} onClick={() => toggleFavorite(item.id)}>
                         {favorites.has(item.id) ? "Retirer des favoris" : "Favori"}
-                    </button>
-                    {item.category === "requests" && item.userId && <>
-                        <button type="button" onClick={() => {
-                            safe(() => RelationshipActions.acceptFriendRequest(item.userId!), false);
-                            markRead(item);
-                            setToast("Demande acceptée.");
-                        }}>Accepter</button>
-                        <button type="button" onClick={() => {
-                            safe(() => RelationshipActions.cancelFriendRequest(item.userId!), false);
-                            markRead(item);
-                            setToast("Demande refusée.");
-                        }}>Refuser</button>
-                    </>}
-                    {item.category === "invites" && item.guildId && (
-                        <button type="button" onClick={() => {
-                            const { guildId } = item;
-                            if (!guildId) return;
-                            safe(() => {
-                                NavigationRouter.transitionToGuild(guildId);
-                                return true;
-                            }, false);
-                            markRead(item);
-                            onClose();
-                        }}>Ouvrir le serveur</button>
-                    )}
-                </div>
-            </div>
+                    </Button>
+                </>}
+            </div>}
         </article>
     );
 
-    return ReactDOM.createPortal(
-        <div className="xi-overlay" role="dialog" aria-modal="true" aria-label="xCord Inbox">
-            <div className={`xi-shell ${focusMode ? "focus" : ""}`}>
-                <aside className="xi-sidebar">
-                    <div className="xi-brand">
-                        <div className="xi-mark" aria-hidden="true" />
-                        <div>
-                            <strong>Inbox</strong>
-                            <span>xCord</span>
-                        </div>
-                    </div>
-                    <nav className="xi-nav">
-                        {CATEGORIES.map(entry => (
-                            <button
-                                type="button"
-                                key={entry.id}
-                                className={`xi-nav-item ${category === entry.id ? "active" : ""}`}
-                                onClick={() => setCategory(entry.id)}
-                            >
-                                <span>{entry.label}</span>
-                                <span className="xi-count">{countFor(entry.id)}</span>
-                            </button>
-                        ))}
-                    </nav>
-                    <div className="xi-sidebar-foot">
-                        {loading ? "Lecture Discord..." : `${allItems.length} élément(s) accessible(s)`}
-                    </div>
-                </aside>
+    const groupLabel = (key: string) => {
+        const first = groups.find(group => group.key === key)?.items[0];
+        if (category === "history") return "Historique";
+        const label = CATEGORIES.find(entry => entry.id === first?.category)?.label ?? "";
+        return first?.subtitle ? `${label} · ${first.subtitle}` : label;
+    };
 
-                <main className="xi-main">
-                    <header className="xi-header">
-                        <div>
-                            <h2>{CATEGORIES.find(entry => entry.id === category)?.label}</h2>
-                            <span>Notifications réelles issues des stores Discord</span>
-                        </div>
-                        <div className="xi-header-actions">
-                            <button type="button" onClick={refresh}>Actualiser</button>
-                            <button type="button" onClick={markAllRead}>Tout marquer lu</button>
-                            <button type="button" className={grouped ? "active" : ""} onClick={() => setGrouped(value => !value)}>Regrouper</button>
-                            <button type="button" className={focusMode ? "active" : ""} onClick={() => setFocusMode(value => !value)}>Concentration</button>
-                            <button type="button" className="xi-icon" aria-label="Fermer" onClick={onClose}>×</button>
-                        </div>
-                    </header>
-
-                    <div className="xi-search">
-                        <input
-                            value={query}
-                            placeholder="Rechercher un utilisateur, un serveur ou un contenu..."
-                            onChange={event => setQuery(event.target.value)}
-                        />
-                    </div>
-
-                    {toast && <div className="xi-toast" onClick={() => setToast("")}>{toast}</div>}
-
-                    <div className="xi-content">
-                        {groups.map(group => (
-                            <section className="xi-group" key={group.key || "all"}>
-                                {group.key && <h3>{group.key}</h3>}
-                                <div className="xi-cards">
-                                    {group.items.map(renderCard)}
-                                </div>
-                            </section>
-                        ))}
-                        {!filtered.length && (
-                            <div className="xi-empty">
-                                <strong>Aucune notification accessible ici.</strong>
-                                <span>Les données affichées proviennent uniquement des stores Discord disponibles.</span>
-                            </div>
-                        )}
-                    </div>
-                </main>
-            </div>
-        </div>,
-        document.body
+    return (
+        <Screen
+            name="Inbox"
+            subtitle="Tout ce que tu as raté"
+            tabs={CATEGORIES.map(entry => ({ ...entry, count: entry.id === "history" ? 0 : countFor(entry.id) }))}
+            tab={category}
+            onTab={setCategory}
+            onClose={onClose}
+            toast={toast}
+            onDismissToast={() => setToast("")}
+            foot={loading && "Chargement…"}
+            actions={<>
+                <Button size="small" variant="secondary" onClick={() => setGrouped(value => !value)}>{grouped ? "Ne plus regrouper" : "Regrouper"}</Button>
+                <Button size="small" variant="secondary" onClick={refresh}>Actualiser</Button>
+                <Button size="small" disabled={!filtered.length || category === "history"} onClick={markAllRead}>Tout marquer comme lu</Button>
+            </>}
+        >
+            <input
+                type="search"
+                className="xc-input xi-search"
+                aria-label="Rechercher dans l'Inbox"
+                value={query}
+                placeholder="Rechercher une personne, un serveur ou un message"
+                onChange={event => setQuery(event.target.value)}
+            />
+            {groups.map(group => (
+                <section className="xi-group" key={group.key || "all"}>
+                    {group.key && <h3>{groupLabel(group.key)}</h3>}
+                    <div className="xi-cards">{group.items.map(renderCard)}</div>
+                </section>
+            ))}
+            {!filtered.length && (query.trim()
+                ? <Empty title="Aucun résultat">Essaie un autre mot.</Empty>
+                : <Empty title="Tu es à jour">Rien à lire ici pour le moment.</Empty>)}
+        </Screen>
     );
 }
 

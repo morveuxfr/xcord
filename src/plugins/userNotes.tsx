@@ -22,6 +22,8 @@ const MAX_LENGTH = 500;
 
 let notes: Record<string, string> = {};
 
+export const getUserNote = (userId: string): string | undefined => notes[userId];
+
 function notify() {
     window.dispatchEvent(new Event(NOTES_EVENT));
 }
@@ -119,6 +121,7 @@ const patch: NavContextMenuPatchCallback = (children, props: { user?: User; }) =
 
 export default definePlugin({
     name: "UserNotes",
+    title: "Notes sur les membres",
     description: "Une note libre par personne, visible seulement par toi, avec un repère dans la liste des membres.",
     category: "members",
 

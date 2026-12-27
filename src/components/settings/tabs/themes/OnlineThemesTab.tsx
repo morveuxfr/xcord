@@ -5,12 +5,7 @@
  */
 
 import { useSettings } from "@api/Settings";
-import { Card } from "@components/Card";
-import { Flex } from "@components/Flex";
-import { Heading } from "@components/Heading";
-import { Margins } from "@components/margins";
-import { Paragraph } from "@components/Paragraph";
-import { TextArea, useState } from "@webpack/common";
+import { React, useState } from "@webpack/common";
 
 export function OnlineThemesTab() {
     const settings = useSettings(["themeLinks"]);
@@ -29,32 +24,20 @@ export function OnlineThemesTab() {
     }
 
     return (
-        <Flex flexDirection="column" gap="1em">
-            <Card variant="warning" defaultPadding>
-                <Paragraph>
-                    This section is for advanced users. If you are having difficulties using it, use the
-                    Local Themes tab instead.
-                </Paragraph>
-            </Card>
-            <Card>
-                <Heading className={Margins.bottom8}>Paste links to css files here</Heading>
-                <Paragraph>One link per line</Paragraph>
-                <Paragraph>You can prefix lines with @light or @dark to toggle them based on your Discord theme</Paragraph>
-                <Paragraph>Make sure to use direct links to files (raw or github.io)!</Paragraph>
-            </Card>
-
-            <section>
-                <Heading className={Margins.bottom8}>Online Themes</Heading>
-                <TextArea
-                    value={themeText}
-                    onChange={setThemeText}
-                    className={"vc-settings-theme-links"}
-                    placeholder="Enter Theme Links..."
-                    spellCheck={false}
-                    onBlur={onBlur}
-                    rows={10}
-                />
-            </section>
-        </Flex>
+        <>
+            <p className="xc-hint">
+                Un lien par ligne, qui mène directement au fichier .css. Écris @light ou @dark devant un lien pour ne l'utiliser qu'en thème clair ou sombre.
+            </p>
+            <textarea
+                className="xc-input"
+                aria-label="Liens des thèmes"
+                value={themeText}
+                onChange={event => setThemeText(event.currentTarget.value)}
+                placeholder="https://…"
+                spellCheck={false}
+                onBlur={onBlur}
+                rows={8}
+            />
+        </>
     );
 }

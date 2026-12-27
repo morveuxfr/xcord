@@ -62,6 +62,7 @@ function RawModal({ message, onClose }: { message: Message; onClose(): void; }) 
 
 export default definePlugin({
     name: "ViewRaw",
+    title: "Message brut",
     description: "Affiche le markdown brut ou le JSON d'un message, avec un bouton pour le copier.",
     category: "messages",
     enabledByDefault: true,
