@@ -1,10 +1,8 @@
 <div align="center">
 
-<img src="assets/readme/banniere.png" alt="xCord : le Discord que tu connais, avec ce qui lui manquait">
+<p><img src="assets/readme/banniere.png" alt="xCord : le Discord que tu connais, avec ce qui lui manquait"></p>
 
-<br>
-
-<a href="https://github.com/morveuxfr/xcord/releases/latest/download/Installer-xCord.exe"><img src="assets/readme/telecharger.png" height="52" alt="Télécharger pour Windows"></a>
+<p><a href="https://github.com/morveuxfr/xcord/releases/latest/download/Installer-xCord.exe"><img src="assets/readme/telecharger.png" height="52" alt="Télécharger pour Windows"></a></p>
 
 Windows 10 et 11 (64 bits) · gratuit · 2 Mo · sans droits d'administrateur
 
