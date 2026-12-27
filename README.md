@@ -19,17 +19,17 @@
 
 ## Installation
 
-1. Télécharge **[xCord-Installer.exe](https://github.com/morveuxfr/xcord/releases/latest/download/xCord-Installer.exe)**.
-2. Lance-le. Une fenêtre s'ouvre et te laisse choisir :
-   - le **dossier d'installation** (par défaut `%LOCALAPPDATA%\xCord`) ;
-   - la **version de Discord** à modifier — Discord, Discord PTB ou Discord Canary. Les versions absentes de ta
-     machine sont grisées.
-3. Clique sur **Installer xCord**. Discord est fermé, modifié, puis relancé.
+1. Télécharge **[Installer-xCord.exe](https://github.com/morveuxfr/xcord/releases/latest/download/Installer-xCord.exe)**.
+2. Lance-le et clique sur **Installer**. Pas besoin d'être administrateur, ni d'avoir déjà Discord.
+3. Clique sur **Ouvrir xCord** et connecte-toi.
 
-C'est la seule fois où tu as besoin de l'installateur : tout le reste se passe dans Discord.
+Il faut Windows 10 ou 11 en 64 bits. Relancer l'installateur met xCord à jour, sans perdre ta connexion ni tes réglages.
 
 > [!NOTE]
-> xCord ne touche qu'à la copie locale de Discord. Tes réglages sont conservés même si tu désinstalles.
+> L'installateur n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ».
+
+Pour modifier le Discord officiel à la place, il y a l'ancien
+[xCord-Installer.exe](https://github.com/morveuxfr/xcord/releases/download/v1.15.19-xCord/xCord-Installer.exe).
 
 ## Fonctionnalités
 
@@ -39,11 +39,10 @@ C'est la seule fois où tu as besoin de l'installateur : tout le reste se passe 
 | **Badges d'identité** | Owner, Développeur et Utilisateur, dans le style des badges Discord. Le badge Utilisateur s'active depuis les réglages et devient visible pour les autres clients xCord. |
 | **xCord Web** | Un navigateur intégré (`Ctrl+Alt+W`) avec barre d'adresse, historique, session persistante et raccourcis `Ctrl+L` / `Ctrl+R` / `Alt+←`. |
 | **Indicateur de plateforme** | Montre sur quel appareil un membre est connecté, avec des glyphes xCord. |
-| **Durée d'inactivité** | Depuis combien de temps un membre est hors ligne, dans la liste des membres et sur son profil. |
 | **Inbox xCord** | Mentions, messages privés, demandes d'amis, invitations et favoris au même endroit. |
-| **Bot Manager** | Lance et surveille tes bots locaux sans quitter Discord. |
 | **NoTrack** | Bloque la télémétrie de Discord et nettoie les liens de suivi. |
 | **Outils de MP** | Masque une conversation localement ou supprime tes propres messages. |
+| **Messages supprimés** | Garde temporairement les messages déjà chargés et les affiche en rouge à leur emplacement. |
 | **Thèmes et CSS** | Thèmes locaux, feuille de style personnalisée et éditeur intégré. |
 
 ## Mises à jour
@@ -60,13 +59,13 @@ Tout est dans **Paramètres → xCord** :
 
 - **Client** — CSS personnalisé, fenêtre toujours active, messages globaux, mises à jour.
 - **Identité** — badge Utilisateur et Rich Presence, qui partagent un seul statut personnalisé.
-- **Membres** — indicateur de plateforme et durée d'inactivité.
+- **Membres** — indicateur de plateforme.
 - **Flux de messages** — l'URL du flux d'annonces partagé par toutes les installations.
 
 ## Désinstaller
 
-Relance `xCord-Installer.exe` et clique sur **Désinstaller**. Discord revient à son état d'origine ; tes réglages
-xCord restent dans le dossier d'installation au cas où tu réinstalles.
+**Paramètres de Windows → Applications → xCord → Désinstaller**. Ta connexion et tes réglages sont gardés, sauf si tu
+coches la case pour les supprimer.
 
 ## Développement
 
@@ -78,6 +77,7 @@ pnpm build            # client Discord
 pnpm buildWeb         # extension navigateur et userscript
 pnpm test             # typecheck, builds, lint et format
 pnpm buildInstaller   # produit dist/xcord-installer/xCord-Installer.exe
+node scripts/buildPhoenixInstaller.mjs   # après buildWeb : produit dist/github, prêt à publier (il faut Rust)
 ```
 
 `pnpm publishXcord` construit l'installateur, publie les fichiers de mise à jour, remplace l'asset de la release,
@@ -85,6 +85,15 @@ pousse la source et crée l'annonce de mise à jour.
 
 L'installateur est compilé par `csc.exe` du .NET Framework 4 fourni avec Windows, donc aucun SDK supplémentaire
 n'est nécessaire.
+
+Le runtime natif (`xcord-native.exe`) est écrit en Rust : mise à jour et veilleur de mise à jour.
+Pour le reconstruire :
+
+```bash
+cd native
+cargo build --release
+# copier native/target/release/xcord-native.exe dans %LOCALAPPDATA%\xCord
+```
 
 ## xCord Web dans le navigateur
 
