@@ -4,11 +4,29 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-import { markNewsRead, NEWS_PAGE, refreshNews, useNews } from "@api/News";
+import { markNewsRead, NEWS_PAGE, NewsImage, refreshNews, splitImages, useNews } from "@api/News";
 import { Button } from "@components/Button";
 import { Parser, useEffect, useState } from "@webpack/common";
 
 import { Empty, Screen } from "./Screen";
+
+function Picture({ url, alt, width }: NewsImage) {
+    const [large, setLarge] = useState(false);
+    const [failed, setFailed] = useState(false);
+    if (failed) return null;
+
+    return (
+        <button
+            type="button"
+            className="xn-image"
+            aria-label={`${large ? "Réduire" : "Agrandir"} : ${alt || "image"}`}
+            aria-expanded={large}
+            onClick={() => setLarge(!large)}
+        >
+            <img src={url} alt={alt} width={large ? undefined : width} onError={() => setFailed(true)} />
+        </button>
+    );
+}
 
 export default function NewsScreen({ onClose }: { onClose(): void; }) {
     const { items, read, status } = useNews();
@@ -38,7 +56,9 @@ export default function NewsScreen({ onClose }: { onClose(): void; }) {
                             {item.title}
                             {item.date && <time>{item.date}</time>}
                         </h3>
-                        <div className="xn-body">{Parser.parse(item.body, false, { allowLinks: true, allowHeading: true, allowList: true })}</div>
+                        {splitImages(item.body).map((part, i) => typeof part === "string"
+                            ? <div className="xn-body" key={i}>{Parser.parse(part, false, { allowLinks: true, allowHeading: true, allowList: true })}</div>
+                            : <Picture {...part} key={i} />)}
                     </article>
                 ))}
             </div>

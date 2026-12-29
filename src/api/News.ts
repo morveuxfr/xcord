@@ -15,7 +15,8 @@ const MAX_READ = 200;
 const REFRESH_DELAY = 30 * 60 * 1000;
 
 /** Edited by hand on GitHub: one "## Title 29/12/2026" per announcement, its text below, the newest first. */
-const NEWS_URL = "https://raw.githubusercontent.com/morveuxfr/xcord/main/ANNONCES.md";
+const REPO_FILES = "https://raw.githubusercontent.com/morveuxfr/xcord/main/";
+const NEWS_URL = `${REPO_FILES}ANNONCES.md`;
 export const NEWS_PAGE = "https://github.com/morveuxfr/xcord/blob/main/ANNONCES.md";
 
 export interface NewsItem {
@@ -23,6 +24,12 @@ export interface NewsItem {
     title: string;
     date?: string;
     body: string;
+}
+
+export interface NewsImage {
+    url: string;
+    alt: string;
+    width?: number;
 }
 
 interface NewsState {
@@ -48,6 +55,31 @@ export function parseNews(markdown: string): NewsItem[] {
         const [, title, date] = /^(.*?)(?:[\s(–—-]*(\d{1,2}\/\d{1,2}\/\d{4})\)?)?\s*$/.exec(heading)!;
         return { id: heading.trim(), title: title.trim() || "Annonce", date, body: lines.join("\n").trim() };
     }).filter(item => item.id);
+}
+
+/** ![description](address), or the <img> tag GitHub writes when a picture is dropped in its editor */
+const IMAGE = /!\[([^\]\n]*)\]\(([^\s)]+)\)|<img\b[^>]*>/g;
+
+function toImage([source, alt, address]: RegExpMatchArray): NewsImage | null {
+    const attribute = (name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(source)?.[1];
+    // An address without a host is a file of the repository, as on GitHub.
+    const url = URL.parse(address ?? attribute("src") ?? "", REPO_FILES);
+    return url?.protocol === "https:" ? { url: url.href, alt: alt ?? attribute("alt") ?? "", width: Number(attribute("width")) || undefined } : null;
+}
+
+/** Discord's parser knows no pictures: cut the text around them. */
+export function splitImages(body: string): Array<string | NewsImage> {
+    const parts: Array<string | NewsImage> = [];
+    let end = 0;
+
+    for (const match of body.matchAll(IMAGE)) {
+        const image = toImage(match);
+        if (!image) continue;
+        parts.push(body.slice(end, match.index).trim(), image);
+        end = match.index + match[0].length;
+    }
+
+    return [...parts, body.slice(end).trim()].filter(part => part !== "");
 }
 
 export async function refreshNews() {

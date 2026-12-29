@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-Vyx-r52",
+    version: "1.15.19-Vyx-r53",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -43,7 +43,7 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                 },
                 {
                     title: "Page Annonces",
-                    detail: "Un bouton en haut à droite ouvre les annonces de Vyx, avec un point rouge quand il y en a une nouvelle. Il remplace celui de Vyx Web, qui s'ouvre toujours avec Ctrl + Alt + W."
+                    detail: "Un bouton en haut à droite ouvre les annonces de Vyx, avec leurs images et un point rouge quand il y en a une nouvelle. Il remplace celui de Vyx Web, qui s'ouvre toujours avec Ctrl + Alt + W."
                 },
                 {
                     title: "Barre du haut",
