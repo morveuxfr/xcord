@@ -1,17 +1,20 @@
 <!--
 Pour ajouter une annonce : écris-la tout en haut, juste sous ce texte.
 Commence par ## suivi du titre et de la date, puis ton message en dessous.
+Pour une image, glisse-la dans l'éditeur de GitHub ou colle-la avec Ctrl + V.
 Vyx l'affiche tout seul, sans mise à jour à faire. Compte jusqu'à 30 minutes.
 -->
 
-## Vyx r52 : toutes les nouveautés 29/12/2026
+## Vyx r53 : toutes les nouveautés 29/12/2026
 
 ### Interface
 
 - **Raccourcis sur une ligne** : Amis, Nitro, Boutique et Quêtes au-dessus de tes MP, avec de nouvelles icônes.
-- **Page Annonces** : tu es dessus. Un point rouge prévient quand il y a du nouveau.
+- **Page Annonces** : tu es dessus, maintenant avec des images. Un point rouge prévient quand il y a du nouveau.
 - **Effet verre** : panneaux et menus translucides, à régler dans Apparence.
 - **Icônes près de l'horloge** : une nouvelle série pour les messages non lus, le vocal, le micro et le casque coupés.
+
+<img width="300" alt="Raccourcis Amis, Nitro, Boutique et Quêtes au-dessus des MP" src="assets/annonces/raccourcis.png">
 
 ### Messages
 
@@ -20,10 +23,14 @@ Vyx l'affiche tout seul, sans mise à jour à faire. Compte jusqu'à 30 minutes.
 - **Messages modifiés** : l'ancien texte reste affiché dessous.
 - **Rappels** : clic droit sur un message, « Me le rappeler », et il revient dans l'Inbox.
 
+<img width="230" alt="Message privé dans une petite fenêtre" src="assets/page/mp.png">
+
 ### Vocal et musique
 
 - **Carte vocal** : qui parle, et le volume de chacun.
 - **Lecteur Spotify** au-dessus de ton profil, avec les paroles.
+
+<img width="340" alt="Lecteur Spotify au-dessus du profil" src="assets/page/spotify.png">
 
 ### Pratique
 
@@ -31,6 +38,10 @@ Vyx l'affiche tout seul, sans mise à jour à faire. Compte jusqu'à 30 minutes.
 - **Mode concentration** : `Ctrl + Maj + X` ne garde que la conversation.
 - **Profils de plugins** : change d'ambiance en un clic.
 - **Nouvel installateur** : pour Discord, PTB, Canary et Development.
+
+<img width="360" alt="Palette de commandes" src="assets/page/palette.png">
+
+<img width="480" alt="Nouvel installateur" src="assets/page/installateur.png">
 
 Une idée ou un bug ? [Écris-le ici](https://github.com/morveuxfr/xcord/issues).
 

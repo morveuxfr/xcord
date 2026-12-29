@@ -1,10 +1,10 @@
 {
-    "version": "1.15.19-Vyx-r52@local",
+    "version": "1.15.19-Vyx-r53@local",
     "files": [
         {
             "name": "patcher.js",
             "dest": "dist/patcher.js",
-            "sha256": "20afafc2e26728688ac4789ffc0c901cf3dc67f9e31dc1a18ac8054eb877d569"
+            "sha256": "9051b7aab51e771a34cb19c4f3e5f8e54bc76910833d8040eb6373bb65311674"
         },
         {
             "name": "preload.js",
@@ -14,17 +14,17 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "c5db38596dd0aa8e1a3fdf5ced7bf74cd18da82bbb566de8dee848bb61ea15c3"
+            "sha256": "35ab7c2c0f4db88fd1d1c8703d3f047cdfc072aff9ee9fd2c4ca4d99adee5fd2"
         },
         {
             "name": "renderer.css",
             "dest": "dist/renderer.css",
-            "sha256": "ae822fa12631bd4c502585efa76a372f9d6e327dc600e0beeff241fbfe882cec"
+            "sha256": "94d10871a49b0212459031b10466f6b8dfe8dc03b3828cd61d290307f4516f0d"
         },
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "4883c8e9f882c5fe9dda9caefbce8bf3903cc55b13c0f70a547a2452ec316f82"
+            "sha256": "b81a0dc0fe0bd2b740a1ea14eef6f7ebe056ce694637c157c4abf0eb5ef82732"
         }
     ]
 }
