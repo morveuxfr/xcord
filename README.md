@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/readme/banniere.png" alt="Vyx : le Discord que tu connais, avec ce qui lui manquait">
+<img src="assets/page/banniere.png" alt="Vyx : le Discord que tu connais, avec ce qui lui manquait">
 
 <br><br>
 
-<a href="https://github.com/morveuxfr/xcord/releases/latest/download/Installer-Vyx.exe"><img src="assets/readme/telecharger.png" height="54" alt="Télécharger pour Windows"></a>
+<a href="https://github.com/morveuxfr/xcord/releases/latest/download/Installer-Vyx.exe"><img src="assets/page/telecharger.png" height="54" alt="Télécharger pour Windows"></a>
 
 Windows 10 et 11 · Gratuit · En français
 
@@ -19,7 +19,7 @@ Windows 10 et 11 · Gratuit · En français
 Vyx s'ajoute au Discord déjà installé sur ton PC. Il apporte 38 plugins et une interface plus claire ; ton compte, tes
 serveurs et tes messages ne changent pas.
 
-<img src="assets/readme/apercu.png" alt="Vyx ouvert sur un serveur : lecteur Spotify à gauche, message privé en petite fenêtre à droite">
+<img src="assets/page/apercu.png" alt="Vyx ouvert sur un serveur : lecteur Spotify à gauche, message privé en petite fenêtre à droite">
 
 ### Tes messages privés te suivent
 
@@ -32,11 +32,11 @@ Passe sur un serveur : la conversation reste ouverte dans une petite fenêtre, q
 Ta musique Spotify reste au-dessus de ton profil, avec les paroles qui suivent la chanson. En vocal, tu vois qui parle
 et tu règles le volume de chacun.
 
-<img src="assets/readme/spotify.png" width="360" alt="Lecteur Spotify au-dessus du profil">
+<img src="assets/page/spotify.png" width="360" alt="Lecteur Spotify au-dessus du profil">
 
 </td>
 <td width="40%" align="center">
-<img src="assets/readme/mp.png" width="248" alt="Conversation privée dans une petite fenêtre">
+<img src="assets/page/mp.png" width="248" alt="Conversation privée dans une petite fenêtre">
 </td>
 </tr>
 </table>
@@ -45,18 +45,18 @@ et tu règles le volume de chacun.
 
 Mentions, messages privés, demandes d'amis, invitations et rappels sont réunis dans l'Inbox.
 
-<img src="assets/readme/inbox.png" alt="Inbox de Vyx">
+<img src="assets/page/inbox.png" alt="Inbox de Vyx">
 
 ### À ta façon
 
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="assets/readme/plugins.png" alt="Page des plugins">
+<img src="assets/page/plugins.png" alt="Page des plugins">
 <p><b>Un interrupteur par plugin.</b> Garde ce qui te sert, coupe le reste, et change d'ambiance avec les profils.</p>
 </td>
 <td width="50%" valign="top">
-<img src="assets/readme/palette.png" alt="Palette de commandes">
+<img src="assets/page/palette.png" alt="Palette de commandes">
 <p><b>Tout au clavier.</b> <kbd>Ctrl</kbd> <kbd>Maj</kbd> <kbd>P</kbd> ouvre la palette : tape ce que tu veux faire, puis Entrée.</p>
 </td>
 </tr>
@@ -132,7 +132,7 @@ Mentions, messages privés, demandes d'amis, invitations et rappels sont réunis
 2. Clique sur **Installer**. Discord se ferme pendant l'installation.
 3. Clique sur **Ouvrir Discord**. Vyx est en haut des paramètres.
 
-<img src="assets/readme/installateur.png" width="570" alt="Fenêtre de l'installateur de Vyx">
+<img src="assets/page/installateur.png" width="570" alt="Fenêtre de l'installateur de Vyx">
 
 > [!NOTE]
 > L'installateur n'est pas signé : Windows peut afficher « Windows a protégé votre ordinateur ». Clique sur
