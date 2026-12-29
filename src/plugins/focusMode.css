@@ -1,5 +1,0 @@
-.xcord-focus-servers nav[class*="guilds_"],
-.xcord-focus-channels :is([class*="sidebarList_"], section[class*="panels_"]),
-.xcord-focus-members :is([class*="membersWrap_"], [class*="nowPlayingColumn_"]) {
-    display: none;
-}
