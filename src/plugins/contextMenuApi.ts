@@ -25,8 +25,8 @@ const menuItems: Record<string, string> = {
 const plugin = {
     ...definePlugin({
         name: "ContextMenuAPI",
-        title: "Menus xCord",
-        description: "Relie les menus contextuels xCord aux menus de Discord.",
+        title: "Menus Vyx",
+        description: "Relie les menus contextuels Vyx aux menus de Discord.",
         category: "xcord",
         enabledByDefault: true,
         restartNeeded: true,

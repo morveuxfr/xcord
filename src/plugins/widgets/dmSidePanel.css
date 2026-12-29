@@ -26,7 +26,7 @@
 .xcord-side-edge[data-edge="nw"] { top: 0; left: 0; cursor: nwse-resize; }
 .xcord-side-edge[data-edge="se"] { right: 0; bottom: 0; cursor: nwse-resize; }
 .xcord-side-edge[data-edge="sw"] { bottom: 0; left: 0; cursor: nesw-resize; }
-.xcord-side:has(> .xcord-side-edge:hover) { border-color: var(--border-focus); }
+.xcord-side[data-edge-hover] { border-color: var(--border-focus); }
 
 .xcord-side-head {
     display: flex;
@@ -154,6 +154,9 @@ button.xcord-side-image { cursor: zoom-in; }
     line-height: 1.4;
     resize: none;
     scrollbar-width: none;
+    /* Grows with the text, without measuring it in JS. */
+    field-sizing: content;
+    max-height: 140px;
 }
 
 .xcord-side-input:focus { border-color: var(--border-focus); outline: none; }
@@ -162,4 +165,4 @@ button.xcord-side-image { cursor: zoom-in; }
 /* Too narrow: it would hide the server. */
 @media (max-width: 700px) { .xcord-side { display: none; } }
 
-.xcord-blurred .xcord-side-list { filter: blur(12px); }
+[data-xcord-blurred] .xcord-side-list { filter: blur(12px); }

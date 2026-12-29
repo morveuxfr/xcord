@@ -24,7 +24,7 @@ export const AudioActions = findByPropsLazy("setLocalVolume", "toggleSelfMute") 
 export const SpeakingStore = findStoreLazy("SpeakingStore") as { isSpeaking(userId: string): boolean; } & Record<string, any>;
 const AckActions = findByPropsLazy("I_", "Uq") as { I_(channelId: string, location: string, immediate: boolean, force: boolean, messageId?: string): void; };
 
-export const markRead = (channelId: string, messageId?: string) => AckActions.I_(channelId, "xCord Widget", false, false, messageId);
+export const markRead = (channelId: string, messageId?: string) => AckActions.I_(channelId, "Vyx Widget", false, false, messageId);
 
 export const isPrivate = (channel?: Channel | null) => channel?.type === DM || channel?.type === GROUP_DM;
 

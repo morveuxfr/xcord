@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-xCord-r46",
+    version: "1.15.19-Vyx-r52",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -34,12 +34,48 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             label: "Ajouts",
             notes: [
                 {
-                    title: "Vrai installateur",
-                    detail: "Une fenêtre pour installer, mettre à jour ou désinstaller. xCord apparaît aussi dans les applications de Windows."
+                    title: "xCord devient Vyx",
+                    detail: "Nouveau nom et nouveau logo, partout. Tes réglages, tes thèmes et ta connexion ne changent pas."
                 },
                 {
-                    title: "Affiché comme application",
-                    detail: "Un plugin, coupé par défaut, pour apparaître sur ordinateur et plus sur navigateur."
+                    title: "Raccourcis en une rangée",
+                    detail: "Amis, Nitro, Boutique et Quêtes tiennent sur une ligne au-dessus de tes MP. Le nom s'affiche au survol. Nouvelles icônes, aussi pour ajouter un serveur, découvrir et télécharger."
+                },
+                {
+                    title: "Page Annonces",
+                    detail: "Un bouton en haut à droite ouvre les annonces de Vyx, avec un point rouge quand il y en a une nouvelle. Il remplace celui de Vyx Web, qui s'ouvre toujours avec Ctrl + Alt + W."
+                },
+                {
+                    title: "Barre du haut",
+                    detail: "Nouvelle icône pour le bouton des widgets. Le solde d'Orbs à 0 ne passe plus sous son icône."
+                },
+                {
+                    title: "Icônes près de l'horloge",
+                    detail: "Une nouvelle série assortie : normal, message non lu, en vocal, en train de parler, micro coupé et casque coupé."
+                },
+                {
+                    title: "Messages modifiés",
+                    detail: "L'ancien texte reste affiché sous le message, comme pour les messages supprimés. Clic droit pour l'effacer."
+                },
+                {
+                    title: "Effet verre",
+                    detail: "Les panneaux, les menus et les fenêtres flottantes deviennent translucides, devant ton fond d'écran Vyx ou un dégradé à ta couleur. La transparence se règle dans Apparence."
+                },
+                {
+                    title: "Double-clic sur un message",
+                    detail: "Pour y répondre, ou pour le modifier si c'est le tien."
+                },
+                {
+                    title: "Discord plus fluide",
+                    detail: "L'affichage demande moins de travail à chaque message, et les requêtes normales n'attendent plus le filtre anti-traqueurs."
+                },
+                {
+                    title: "Retour dans Discord",
+                    detail: "Vyx s'ajoute de nouveau au Discord officiel, avec tous les widgets et les réglages. L'application à part est arrêtée."
+                },
+                {
+                    title: "Nouvel installateur",
+                    detail: "Une fenêtre pour installer, mettre à jour ou désinstaller. Vyx apparaît aussi dans les applications de Windows."
                 },
                 {
                     title: "Widgets au-dessus du profil",
@@ -71,7 +107,7 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                 },
                 {
                     title: "Réponses prêtes",
-                    detail: "Tes textes fréquents, à insérer depuis le menu Outils xCord, maintenant présent aussi dans les serveurs."
+                    detail: "Tes textes fréquents, à insérer depuis le menu Outils Vyx, maintenant présent aussi dans les serveurs."
                 },
                 {
                     title: "Profils de plugins",
@@ -90,20 +126,12 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "Ctrl+Maj+P pour ouvrir une page, couper le micro ou activer un plugin sans la souris."
                 },
                 {
-                    title: "Fenêtre Phoenix",
-                    detail: "Mini-fenêtre, premier plan, lancement avec Windows. La position et le dernier salon sont retenus."
-                },
-                {
                     title: "Mode concentration et couleur d'accent",
                     detail: "Ctrl+Maj+X ne garde que la conversation, et le bleu de Discord peut devenir ta couleur."
                 },
                 {
                     title: "Page Diagnostic",
-                    detail: "L'état de xCord, ses erreurs et un mode dépannage qui relance tout sans plugins."
-                },
-                {
-                    title: "Mises à jour de Phoenix",
-                    detail: "xCord Phoenix se met à jour tout seul depuis cette page, sans rien retélécharger à la main."
+                    detail: "L'état de Vyx, ses erreurs et un mode dépannage qui relance tout sans plugins."
                 },
                 {
                     title: "Nouveau design",
@@ -118,20 +146,16 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "ViewRaw, BiggerAvatars, UserNotes, ClearURLs, KeywordRadar et BackOnline s'ajoutent à PlatformIndicator."
                 },
                 {
-                    title: "Installateur avec interface",
-                    detail: "Choisis le dossier d'installation et la version de Discord (Discord, PTB ou Canary) ; les versions absentes sont grisées."
-                },
-                {
                     title: "Mises à jour depuis le client",
                     detail: "Une notification annonce chaque nouvelle version et le bouton Installer l'applique sur place : plus besoin de relancer l'installateur."
                 },
                 {
-                    title: "Inbox xCord",
+                    title: "Inbox Vyx",
                     detail: "Mentions, messages privés, demandes d'amis, invitations, notifications de serveur, favoris, historique et recherche."
                 },
                 {
-                    title: "xCord Web Browser",
-                    detail: "Navigateur intégré avec barre d'outils, navigation, retour/avant, reload et titre xCord Web."
+                    title: "Vyx Web Browser",
+                    detail: "Navigateur intégré avec barre d'outils, navigation, retour/avant, reload et titre Vyx Web."
                 },
                 {
                     title: "Messages globaux",
@@ -147,19 +171,19 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                 },
                 {
                     title: "Installateur et auto-update",
-                    detail: "Bouton Update xCord, installateur auto-extractible et tâche planifiée xCord Auto Update."
+                    detail: "Bouton Update Vyx, installateur auto-extractible et tâche planifiée xCord Auto Update."
                 },
                 {
-                    title: "Rich Presence xCord",
-                    detail: "Statut personnalisé opt-in qui annonce xCord. Le statut d'origine est sauvegardé puis restauré à la désactivation."
+                    title: "Rich Presence Vyx",
+                    detail: "Statut personnalisé opt-in qui annonce Vyx. Le statut d'origine est sauvegardé puis restauré à la désactivation."
                 },
                 {
-                    title: "Badges identité xCord",
-                    detail: "Owner xCord et Devlopper xCord réservés au propriétaire, badge Utilisateur xCord pour les profils qui annoncent xCord dans leur présence."
+                    title: "Badges identité Vyx",
+                    detail: "Owner Vyx et Devlopper Vyx réservés au propriétaire, badge Utilisateur Vyx pour les profils qui annoncent Vyx dans leur présence."
                 },
                 {
                     title: "Badges au style Discord",
-                    detail: "Les badges xCord utilisent désormais des icônes officielles Discord et le catalogue de badges intégré."
+                    detail: "Les badges Vyx utilisent désormais des icônes officielles Discord et le catalogue de badges intégré."
                 }
             ]
         },
@@ -169,15 +193,15 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             notes: [
                 {
                     title: "Renommage visible",
-                    detail: "Menus, fenêtres, réglages et titres passent en xCord sans toucher aux identifiants techniques d'injection."
+                    detail: "Menus, fenêtres, réglages et titres passent en Vyx sans toucher aux identifiants techniques d'injection."
                 },
                 {
                     title: "Dossier de données",
-                    detail: "Migration vers AppData\\Local\\xCord avec conservation des paramètres."
+                    detail: "Migration vers AppData\\Local\\Vyx avec conservation des paramètres."
                 },
                 {
                     title: "Paramètres regroupés",
-                    detail: "Une section xCord Settings distincte avec accès direct aux outils et à la page Update."
+                    detail: "Une section Vyx Settings distincte avec accès direct aux outils et à la page Update."
                 }
             ]
         },
@@ -186,8 +210,12 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             label: "Corrections",
             notes: [
                 {
-                    title: "Vocal et caméra",
-                    detail: "Le micro et la caméra marchent tout de suite dans l'application xCord, même si tu les avais refusés un jour."
+                    title: "Flou automatique, fond d'écran et mode concentration",
+                    detail: "Ils ne sautent plus quand tu changes de fenêtre ou que tu appuies sur une touche."
+                },
+                {
+                    title: "Fenêtre Vyx Web",
+                    detail: "Ctrl+Alt+W ouvre bien Discord : la page restait vide, bloquée par la protection contre le pistage."
                 },
                 {
                     title: "MP sans délai",
@@ -195,11 +223,11 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                 },
                 {
                     title: "Démarrage plus rapide",
-                    detail: "xCord cherche ses modifications en une fois et ne relit plus les fichiers de Discord pendant le chargement."
+                    detail: "Vyx cherche ses modifications en une fois et ne relit plus les fichiers de Discord pendant le chargement."
                 },
                 {
                     title: "Statut Discord laissé tranquille",
-                    detail: "xCord ne lit et ne modifie plus ton statut tout seul. Le badge xCord s'active dans les réglages."
+                    detail: "Vyx ne lit et ne modifie plus ton statut tout seul. Le badge Vyx s'active dans les réglages."
                 },
                 {
                     title: "Historique de l'Inbox",
@@ -210,16 +238,16 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "L'import de la page se résolvait sur sa feuille de style, donc l'onglet Plugins n'était pas livré dans le bundle."
                 },
                 {
-                    title: "xCord Web inerte",
+                    title: "Vyx Web inerte",
                     detail: "La barre d'outils dépendait d'un pont exposé depuis le preload ; toute la logique est maintenant dans le preload, la fenêtre a sa propre session et les erreurs sont journalisées."
                 },
                 {
                     title: "Hover du bouton Web",
-                    detail: "La couleur au survol utilise maintenant la marque xCord au lieu du gris Discord."
+                    detail: "La couleur au survol utilise maintenant la marque Vyx au lieu du gris Discord."
                 },
                 {
                     title: "Chemin de patch de l'installateur",
-                    detail: "Le runtime est copié dans %LOCALAPPDATA%\\xCord\\dist\\patcher.js avant patch."
+                    detail: "Le runtime est copié dans %LOCALAPPDATA%\\Vyx\\dist\\patcher.js avant patch."
                 },
                 {
                     title: "install-xcord.cmd",
@@ -230,12 +258,12 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "scripts/announce.mjs corrige le décalage des arguments pour add et clear."
                 },
                 {
-                    title: "Masquage des badges xCord",
+                    title: "Masquage des badges Vyx",
                     detail: "Les badges masqués depuis « Personnalise tes badges » sont enregistrés immédiatement et restent cachés après rechargement."
                 },
                 {
                     title: "Auto-update",
-                    detail: "Les anciens fichiers laissés à la racine de %LOCALAPPDATA%\\xCord ne peuvent plus écraser la build installée dans dist."
+                    detail: "Les anciens fichiers laissés à la racine de %LOCALAPPDATA%\\Vyx ne peuvent plus écraser la build installée dans dist."
                 },
                 {
                     title: "Mise à jour au redémarrage",
@@ -250,16 +278,16 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "Vérification de la chaîne complète : publication GitHub, détection au lancement de Discord et application sans réinstaller."
                 },
                 {
-                    title: "Badge Utilisateur xCord",
-                    detail: "Le badge s'applique aussi aux comptes enregistrés dans le registre public xCord, sans modifier leur statut Discord."
+                    title: "Badge Utilisateur Vyx",
+                    detail: "Le badge s'applique aussi aux comptes enregistrés dans le registre public Vyx, sans modifier leur statut Discord."
                 },
                 {
                     title: "Update sans limite API",
                     detail: "Le manifest et les fichiers sont lus depuis raw.githubusercontent.com : plus de 403 GitHub sur les machines qui ne sont pas authentifiées."
                 },
                 {
-                    title: "Auto-détection xCord",
-                    detail: "Un marqueur invisible est ajouté au statut pour permettre aux autres utilisateurs xCord de reconnaître le mod, sans changer le texte affiché."
+                    title: "Auto-détection Vyx",
+                    detail: "Un marqueur invisible est ajouté au statut pour permettre aux autres utilisateurs Vyx de reconnaître le mod, sans changer le texte affiché."
                 },
                 {
                     title: "Cache raw contourné",
@@ -274,12 +302,12 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
                     detail: "Le marqueur invisible réessaie au démarrage si l'API Discord n'est pas encore prête."
                 },
                 {
-                    title: "Icônes xCord",
+                    title: "Icônes Vyx",
                     detail: "Badges Owner, Dev et User repassés en pastilles plates avec glyphe blanc. URL versionnée pour éviter le cache GitHub."
                 },
                 {
                     title: "Update visible",
-                    detail: "Chaque publication envoie une notification xCord : redémarre Discord pour appliquer la mise à jour."
+                    detail: "Chaque publication envoie une notification Vyx : redémarre Discord pour appliquer la mise à jour."
                 }
             ]
         },

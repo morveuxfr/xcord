@@ -32,7 +32,7 @@ import { CspErrorCard } from "./CspErrorCard";
 import { LocalThemesTab } from "./LocalThemesTab";
 import { OnlineThemesTab } from "./OnlineThemesTab";
 
-const STYLE_PLUGINS = ["AccentColor", "Wallpaper"];
+const STYLE_PLUGINS = ["Glass", "AccentColor", "Wallpaper"];
 
 function StyleSection() {
     const settings = useSettings(["useQuickCss", "plugins.*"]);

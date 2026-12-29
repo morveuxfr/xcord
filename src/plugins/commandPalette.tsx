@@ -55,7 +55,7 @@ function getCommands(): Command[] {
             { label: "Toujours au premier plan", kind: "Fenêtre", run: () => askPhoenix("top") }
         ] : [],
         { label: "Modifier la feuille de style", kind: "Action", run: () => void VencordNative.quickCss.openEditor() },
-        { label: "Relancer xCord", kind: "Action", run: relaunch },
+        { label: "Relancer Vyx", kind: "Action", run: relaunch },
         ...Object.values(plugins).map(plugin => {
             const enabled = isPluginEnabled(plugin.name);
             const label = plugin.title ?? plugin.name;
@@ -161,7 +161,7 @@ function onKeyDown(event: KeyboardEvent) {
 export default definePlugin({
     name: "CommandPalette",
     title: "Palette de commandes",
-    description: "Ctrl+Maj+P ouvre une barre de recherche pour lancer n'importe quelle action de xCord au clavier.",
+    description: "Ctrl+Maj+P ouvre une barre de recherche pour lancer n'importe quelle action de Vyx au clavier.",
     category: "interface",
     enabledByDefault: true,
 

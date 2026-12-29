@@ -232,14 +232,6 @@ function Messages({ channelId }: { channelId: string; }) {
 
 function Composer({ channel, name }: { channel: Channel; name: string; }) {
     const [text, setText] = useState(drafts.get(channel.id) ?? "");
-    const input = useRef<HTMLTextAreaElement>(null);
-
-    useLayoutEffect(() => {
-        const el = input.current;
-        if (!el) return;
-        el.style.height = "auto";
-        el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
-    }, [text]);
 
     const change = (value: string) => {
         setText(value);
@@ -249,7 +241,6 @@ function Composer({ channel, name }: { channel: Channel; name: string; }) {
 
     return (
         <textarea
-            ref={input}
             className="xcord-side-input"
             rows={1}
             maxLength={2000}
@@ -398,7 +389,14 @@ function Panel() {
     return (
         <aside className="xcord-side" style={{ width: shown.width, height: shown.height, right: shown.x, bottom: shown.y }} aria-label={`Conversation avec ${name}`}>
             {EDGES.map(edge => (
-                <div key={edge} className="xcord-side-edge" data-edge={edge} onPointerDown={event => drag(event, (dx, dy) => resizeBox(shown, edge, dx, dy, viewSize()))} />
+                <div
+                    key={edge}
+                    className="xcord-side-edge"
+                    data-edge={edge}
+                    onPointerEnter={event => event.currentTarget.parentElement!.setAttribute("data-edge-hover", "")}
+                    onPointerLeave={event => event.currentTarget.parentElement!.removeAttribute("data-edge-hover")}
+                    onPointerDown={event => drag(event, (dx, dy) => resizeBox(shown, edge, dx, dy, viewSize()))}
+                />
             ))}
             <Header channel={channel} name={name} onDrag={(event, onClick) => drag(event, (dx, dy) => fitBox({ ...shown, x: shown.x - dx, y: shown.y - dy }, viewSize()), onClick)} />
             <Messages key={channel.id} channelId={channel.id} />

@@ -14,7 +14,7 @@ import { isPhoenix } from "@utils/native";
 import { promptToRestart } from "@utils/promptToRestart";
 import { React } from "@webpack/common";
 
-const logger = new Logger("xCord:Updater", "#5865f2");
+const logger = new Logger("Vyx:Updater", "#5865f2");
 const NOTIFIED_KEY = "xcord-update-notified";
 const FIRST_CHECK_DELAY = 10_000;
 const CHECK_INTERVAL = 30 * 60 * 1000;
@@ -49,12 +49,12 @@ function emit() {
 }
 
 function shortVersion(version: string) {
-    return version.replace(/^1\.15\.19-xCord-/, "").replace(/@.*$/, "") || version;
+    return version.replace(/^1\.15\.19-\w+-/, "").replace(/@.*$/, "") || version;
 }
 
 function promptRestart(version: string) {
     promptToRestart("relaunch", {
-        title: "xCord est à jour",
+        title: "Vyx est à jour",
         subtitle: `La version ${shortVersion(version)} est installée. Redémarre pour l'appliquer.`,
         confirmText: "Redémarrer maintenant",
         cancelText: "Plus tard"
@@ -63,7 +63,7 @@ function promptRestart(version: string) {
 
 /**
  * Downloads the published build over the installed one and asks for a restart.
- * Nothing is reinstalled: only the xCord runtime files are replaced.
+ * Nothing is reinstalled: only the Vyx runtime files are replaced.
  */
 export async function installXcordUpdate(): Promise<boolean> {
     if (state.installing) return false;
@@ -78,7 +78,7 @@ export async function installXcordUpdate(): Promise<boolean> {
     emit();
 
     void showNotification({
-        title: "Mise à jour xCord",
+        title: "Mise à jour Vyx",
         body: "Installation en cours...",
         color: "#5865F2",
         noPersist: true
@@ -90,7 +90,7 @@ export async function installXcordUpdate(): Promise<boolean> {
         if (!result.ok) {
             state.error = result.error ?? "Mise à jour impossible.";
             void showNotification({
-                title: "Mise à jour xCord échouée",
+                title: "Mise à jour Vyx échouée",
                 body: state.error,
                 color: "#ed4245",
                 permanent: true
@@ -106,7 +106,7 @@ export async function installXcordUpdate(): Promise<boolean> {
         state.error = error instanceof Error ? error.message : String(error);
         logger.error("Failed to install update", error);
         void showNotification({
-            title: "Mise à jour xCord échouée",
+            title: "Mise à jour Vyx échouée",
             body: state.error,
             color: "#ed4245",
             permanent: true
@@ -127,8 +127,8 @@ function announce(status: XcordUpdateStatus) {
     const version = shortVersion(status.remoteVersion);
 
     void showNotification({
-        title: "Mise à jour xCord disponible",
-        body: `Version ${version} prête. Clique pour l'installer, sans réinstaller xCord.`,
+        title: "Mise à jour Vyx disponible",
+        body: `Version ${version} prête. Clique pour l'installer, sans réinstaller Vyx.`,
         color: "#5865F2",
         permanent: true,
         onClick: () => void installXcordUpdate()
@@ -137,7 +137,7 @@ function announce(status: XcordUpdateStatus) {
     showNotice({
         message: (
             <div className="xcord-announcement">
-                <strong>Mise à jour xCord {version}</strong>
+                <strong>Mise à jour Vyx {version}</strong>
                 <div>Elle s'installe depuis le client, aucune réinstallation n'est nécessaire.</div>
             </div>
         ),

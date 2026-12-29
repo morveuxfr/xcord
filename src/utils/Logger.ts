@@ -25,7 +25,7 @@ export interface LoggedError {
 
 const MAX_LOGGED = 50;
 
-/** The latest xCord errors and warnings of this session, for the diagnostic page. */
+/** The latest Vyx errors and warnings of this session, for the diagnostic page. */
 export const loggedErrors: LoggedError[] = [];
 
 function describe(arg: any) {
@@ -58,12 +58,12 @@ export class Logger {
         if (level === "error" || level === "warn") remember(level, this.name, args);
 
         if (IS_REPORTER && IS_WEB && !IS_VESKTOP) {
-            console[level]("[xCord]", this.name + ":", ...args);
+            console[level]("[Vyx]", this.name + ":", ...args);
             return;
         }
 
         console[level](
-            `%c xCord %c %c ${this.name} ${customFmt}`,
+            `%c Vyx %c %c ${this.name} ${customFmt}`,
             `background: ${levelColor}; color: white; font-weight: bold; border-radius: 5px;`,
             "",
             `background: ${this.color}; color: white; font-weight: bold; border-radius: 5px;`

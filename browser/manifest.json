@@ -1,8 +1,8 @@
 {
     "manifest_version": 3,
     "minimum_chrome_version": "111",
-    "name": "xCord Web",
-    "description": "xCord — a Discord client mod, in your browser",
+    "name": "Vyx Web",
+    "description": "Vyx — a Discord client mod, in your browser",
     "author": "morveuxfr",
     "homepage_url": "https://github.com/morveuxfr/xcord",
     "icons": {

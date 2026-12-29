@@ -1,0 +1,36 @@
+/* The page behind the glass: blurred once and never redrawn, unlike a live blur. */
+[data-xcord-glass]:not([data-xcord-wallpaper]) #app-mount::before {
+    inset: 0;
+    background:
+        radial-gradient(55% 70% at 8% 100%, hsl(var(--brand-500-hsl) / 0.42), transparent),
+        radial-gradient(50% 65% at 100% 0%, hsl(var(--brand-500-hsl) / 0.28), transparent),
+        radial-gradient(45% 55% at 55% 75%, rgb(255 255 255 / 0.05), transparent),
+        var(--background-surface-high);
+    filter: none;
+}
+
+[data-xcord-glass][data-xcord-wallpaper] #app-mount::before {
+    inset: -64px;
+    filter: blur(max(var(--xcord-wallpaper-blur), 24px)) saturate(1.3);
+}
+
+[data-xcord-glass],
+[data-xcord-glass] [class*="theme-"] {
+    --xcord-glass-panel: color-mix(in srgb, var(--background-surface-high) var(--xcord-glass-solid), transparent);
+    --xcord-glass-edge: rgb(255 255 255 / 0.09);
+}
+
+/* Columns lie on the page: a tint is enough, the background is already blurred. */
+[data-xcord-glass] :is([class*="sidebarList_"], [class*="membersWrap_"], [class*="nowPlayingColumn_"]) {
+    background: rgb(255 255 255 / 0.03);
+}
+
+/* What floats above moving content is the only part blurred live. */
+[data-xcord-glass] :is(section[class*="panels_"], .xcord-side, .xcord-pop, .xcord-hover, .xcord-sp-window, [role="menu"]) {
+    background: var(--xcord-glass-panel);
+    backdrop-filter: blur(20px) saturate(1.5);
+}
+
+[data-xcord-glass] section[class*="panels_"] {
+    box-shadow: inset 0 1px 0 var(--xcord-glass-edge);
+}

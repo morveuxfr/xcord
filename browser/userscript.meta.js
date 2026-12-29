@@ -1,6 +1,6 @@
 // ==UserScript==
-// @name            xCord
-// @description     xCord — a Discord client mod, web version
+// @name            Vyx
+// @description     Vyx — a Discord client mod, web version
 // @version         %version%
 // @author          morveuxfr
 // @namespace       https://github.com/morveuxfr/xcord
@@ -23,4 +23,4 @@
 // to overwrite stuff on the window on sites that use CSP. Use Tampermonkey or use a chromium based browser
 // https://github.com/violentmonkey/violentmonkey/issues/997
 
-// this is a compiled and minified version of xCord. For the source code, visit the GitHub repo
+// this is a compiled and minified version of Vyx. For the source code, visit the GitHub repo

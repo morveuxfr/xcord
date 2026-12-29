@@ -63,7 +63,7 @@ export function DiagnosticPanel() {
                 <Rows>
                     <Row
                         title="Mode dépannage"
-                        description="Recharge xCord sans plugins, sans thèmes et sans CSS. Si le problème disparaît, l'un d'eux en est la cause. Tes réglages ne changent pas."
+                        description="Recharge Vyx sans plugins, sans thèmes et sans CSS. Si le problème disparaît, l'un d'eux en est la cause. Tes réglages ne changent pas."
                     >
                         <Button size="small" variant={isSafeMode ? "primary" : "secondary"} onClick={() => setSafeMode(!isSafeMode)}>
                             {isSafeMode ? "Quitter le mode dépannage" : "Relancer sans plugins"}
@@ -72,7 +72,7 @@ export function DiagnosticPanel() {
                 </Rows>
             </Section>
 
-            <Section title="Journal des erreurs" description="Les 50 dernières erreurs de xCord depuis son ouverture. Rien n'est envoyé.">
+            <Section title="Journal des erreurs" description="Les 50 dernières erreurs de Vyx depuis son ouverture. Rien n'est envoyé.">
                 {errors.length
                     ? <ul className="xc-card xcord-diag-log">
                         {errors.map((e, i) => (

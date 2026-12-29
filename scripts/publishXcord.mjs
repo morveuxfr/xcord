@@ -16,7 +16,7 @@ const TAG = "v1.15.19-xCord";
 const GH_CANDIDATE = "C:\\Program Files\\GitHub CLI\\gh.exe";
 const GH = existsSync(GH_CANDIDATE) ? GH_CANDIDATE : "gh";
 const RELEASE_DIR = join(ROOT, "dist", "release");
-const ASSET = join(ROOT, "dist", "xcord-installer", "xCord-Installer.exe");
+const ASSET = join(ROOT, "dist", "xcord-installer", "Vyx-Installer.exe");
 
 const gh = (args, options = {}) => execFileSync(GH, args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, ...options });
 
@@ -63,7 +63,7 @@ function updateAnnouncements(version) {
     data.messages = data.messages.filter(item => !String(item?.id ?? "").startsWith("xcord-update-"));
     data.messages.unshift({
         id: `xcord-update-${version}`,
-        title: "xCord update",
+        title: "Vyx update",
         body: `Nouvelle mise à jour ${version} disponible. Ouvre Paramètres > Mises à jour et clique sur Installer : aucune réinstallation n'est nécessaire.`,
         buttonText: "OK"
     });
@@ -72,10 +72,10 @@ function updateAnnouncements(version) {
 }
 
 function listSourceFiles() {
-    const roots = ["src", "scripts", "browser", "packages", "assets", "phoenix", "native", ".github"];
+    const roots = ["src", "scripts", "browser", "packages", "assets", "phoenix", "native"];
     const rootFiles = [
         ".editorconfig", ".gitattributes", ".gitignore", ".oxlintrc.json",
-        "README.md", "LICENSE", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json",
+        "README.md", "CONTRIBUTING.md", "LICENSE", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.json",
         "announcements.json", "xcord-users.json"
     ];
     const files = rootFiles.filter(name => existsSync(join(ROOT, name)));
@@ -95,6 +95,8 @@ function listSourceFiles() {
 }
 
 const TREE_CHUNK = 40;
+// main only holds the project page and the files Vyx reads online
+const SOURCE_BRANCH = "source";
 
 function sleep(ms) {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -108,7 +110,7 @@ function retry(label, action, attempts = 4) {
             return action();
         } catch (error) {
             if (attempt === attempts) throw error;
-            console.log(`[xCord] ${label}: tentative ${attempt}/${attempts} échouée, nouvel essai`);
+            console.log(`[Vyx] ${label}: tentative ${attempt}/${attempts} échouée, nouvel essai`);
             sleep(attempt * 2000);
         }
     }
@@ -131,7 +133,7 @@ function remoteBlobs(treeSha) {
 
 function pushSource(version) {
     const paths = listSourceFiles();
-    const ref = gh(["api", `repos/${REPO}/branches/main`, "--jq", ".commit.sha"]).trim();
+    const ref = gh(["api", `repos/${REPO}/branches/${SOURCE_BRANCH}`, "--jq", ".commit.sha"]).trim();
     const baseTree = gh(["api", `repos/${REPO}/git/commits/${ref}`, "--jq", ".tree.sha"]).trim();
     const published = remoteBlobs(baseTree);
 
@@ -145,11 +147,11 @@ function pushSource(version) {
     }
 
     if (!changed.length) {
-        console.log("[xCord] Source déjà à jour");
+        console.log("[Vyx] Source déjà à jour");
         return;
     }
 
-    console.log(`[xCord] ${changed.length} fichiers modifiés sur ${paths.length}`);
+    console.log(`[Vyx] ${changed.length} fichiers modifiés sur ${paths.length}`);
 
     const entries = changed.map(({ path, content }, index) => {
         const sha = retry(`blob ${path}`, () => gh(
@@ -157,7 +159,7 @@ function pushSource(version) {
             { input: JSON.stringify({ content: content.toString("base64"), encoding: "base64" }) }
         ).trim());
 
-        if ((index + 1) % 25 === 0) console.log(`[xCord] Blobs ${index + 1}/${changed.length}`);
+        if ((index + 1) % 25 === 0) console.log(`[Vyx] Blobs ${index + 1}/${changed.length}`);
         return { path, mode: "100644", type: "blob", sha };
     });
 
@@ -176,11 +178,11 @@ function pushSource(version) {
     ).trim());
 
     retry("ref", () => gh(
-        ["api", "--method", "PATCH", `repos/${REPO}/git/refs/heads/main`, "--input", "-", "--jq", ".object.sha"],
+        ["api", "--method", "PATCH", `repos/${REPO}/git/refs/heads/${SOURCE_BRANCH}`, "--input", "-", "--jq", ".object.sha"],
         { input: JSON.stringify({ sha: commit, force: false }) }
     ));
 
-    console.log(`[xCord] Source publiée: ${changed.length} fichiers mis à jour`);
+    console.log(`[Vyx] Source publiée: ${changed.length} fichiers mis à jour`);
 }
 
 async function replaceReleaseAsset(token, releaseId) {
@@ -188,7 +190,7 @@ async function replaceReleaseAsset(token, releaseId) {
     const assets = JSON.parse(assetsJson);
 
     for (const asset of assets) {
-        if (asset.name !== "xCord-Installer.exe") continue;
+        if (asset.name !== "Vyx-Installer.exe") continue;
         gh(["api", "--method", "DELETE", `repos/${REPO}/releases/assets/${asset.id}`]);
     }
 
@@ -196,11 +198,11 @@ async function replaceReleaseAsset(token, releaseId) {
     const headers = {
         Authorization: `Bearer ${token}`,
         Accept: "application/vnd.github+json",
-        "User-Agent": "xCord-Publish",
+        "User-Agent": "Vyx-Publish",
         "Content-Type": "application/octet-stream"
     };
 
-    const response = await fetch(`https://uploads.github.com/repos/${REPO}/releases/${releaseId}/assets?name=xCord-Installer.exe`, {
+    const response = await fetch(`https://uploads.github.com/repos/${REPO}/releases/${releaseId}/assets?name=Vyx-Installer.exe`, {
         method: "POST",
         headers,
         body: bytes
@@ -210,7 +212,7 @@ async function replaceReleaseAsset(token, releaseId) {
 
     const uploaded = await response.json();
     const verify = await fetch(`https://api.github.com/repos/${REPO}/releases/assets/${uploaded.id}`, {
-        headers: { ...headers, Accept: "application/octet-stream", "User-Agent": "xCord-Verify" }
+        headers: { ...headers, Accept: "application/octet-stream", "User-Agent": "Vyx-Verify" }
     });
     if (!verify.ok)
         throw new Error(`Asset verify failed: ${verify.status}`);
@@ -227,23 +229,18 @@ const SOURCE_ONLY = process.argv.includes("--source-only");
 
 if (SOURCE_ONLY) {
     const manifest = JSON.parse(readFileSync(join(RELEASE_DIR, "manifest.json"), "utf8"));
-    console.log("[xCord] Publishing source only...");
+    console.log("[Vyx] Publishing source only...");
     pushSource(manifest.version);
-    console.log(`[xCord] Published source for ${manifest.version}`);
+    console.log(`[Vyx] Published source for ${manifest.version}`);
     process.exit(0);
 }
 
-console.log("[xCord] Building installer...");
+console.log("[Vyx] Building installer...");
 execFileSync("cmd.exe", ["/c", "npx.cmd --yes pnpm@12.15.0 buildInstaller"], { cwd: ROOT, stdio: "inherit" });
-
-// After the installer, which empties the release folder.
-console.log("[xCord] Building Phoenix...");
-execFileSync("cmd.exe", ["/c", "npx.cmd --yes pnpm@12.15.0 buildWeb"], { cwd: ROOT, stdio: "inherit" });
-execFileSync(process.execPath, [join(ROOT, "scripts", "buildPhoenix.mjs"), "--pack-only"], { cwd: ROOT, stdio: "inherit" });
 
 const manifest = JSON.parse(readFileSync(join(RELEASE_DIR, "manifest.json"), "utf8"));
 
-console.log("[xCord] Publishing update files...");
+console.log("[Vyx] Publishing update files...");
 updateAnnouncements(manifest.version);
 const rootNames = listNames("");
 const releaseNames = listNames("release");
@@ -254,17 +251,17 @@ const badgeNames = tryListNames("assets/badges");
 for (const name of ["owner.svg", "developer.svg", "user.svg"])
     uploadContent(join(ROOT, "assets", "badges", name), `assets/badges/${name}`, badgeNames);
 
-// phoenix.txt announces the package, so it goes last.
-for (const name of readdirSync(RELEASE_DIR).sort((a, b) => Number(a === "phoenix.txt") - Number(b === "phoenix.txt")))
+// manifest.json announces the other files, so it goes last.
+for (const name of readdirSync(RELEASE_DIR).sort((a, b) => Number(a === "manifest.json") - Number(b === "manifest.json")))
     uploadContent(join(RELEASE_DIR, name), `release/${name}`, releaseNames);
 
-console.log("[xCord] Publishing release asset...");
+console.log("[Vyx] Publishing release asset...");
 const releaseId = gh(["api", `repos/${REPO}/releases/tags/${TAG}`, "--jq", ".id"]).trim();
 const token = gh(["auth", "token"]).trim();
 const asset = await replaceReleaseAsset(token, releaseId);
 
-console.log("[xCord] Publishing source...");
+console.log("[Vyx] Publishing source...");
 pushSource(manifest.version);
 
-console.log(`[xCord] Published ${manifest.version}`);
-console.log(`[xCord] Asset ${asset.name} sha256:${asset.sha256}`);
+console.log(`[Vyx] Published ${manifest.version}`);
+console.log(`[Vyx] Asset ${asset.name} sha256:${asset.sha256}`);

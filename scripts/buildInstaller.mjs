@@ -7,9 +7,14 @@
 
 // @ts-check
 
+// Builds what is published for the official Discord. Run `pnpm build` first (pnpm buildInstaller does it).
+//   dist/xcord-installer/Vyx-Installer.exe   the installer, for a GitHub release or to give to someone
+//   dist/release/                              what an installed Vyx downloads to update itself
+
 import { execFileSync } from "child_process";
 import { createHash } from "crypto";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -19,97 +24,76 @@ import { xcordVersion } from "./utils.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
 const OUT_DIR = join(DIST, "xcord-installer");
-const PAYLOAD_DIR = join(OUT_DIR, "payload");
 const RELEASE_DIR = join(DIST, "release");
-const SOURCE_FILE = join(ROOT, "scripts", "xcord-installer.cs");
-const OUTPUT_EXE = join(OUT_DIR, "xCord-Installer.exe");
-const FRAMEWORK_DIR = join(process.env.WINDIR ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319");
-const CSC = join(FRAMEWORK_DIR, "csc.exe");
+const OUTPUT_EXE = join(OUT_DIR, "Vyx-Installer.exe");
+const WINDOWS = process.env.WINDIR ?? "C:\\Windows";
+const FRAMEWORK_DIR = join(WINDOWS, "Microsoft.NET", "Framework64", "v4.0.30319");
 const BUILD_VERSION = `${xcordVersion()}@${gitHash}`;
+const RUNTIME_FILES = ["patcher.js", "preload.js", "renderer.js", "renderer.css"];
 
-/** @type {{ src: string, name: string }[]} */
-const RUNTIME_FILES = [
-    { src: join(DIST, "patcher.js"), name: "patcher.js" },
-    { src: join(DIST, "preload.js"), name: "preload.js" },
-    { src: join(DIST, "renderer.js"), name: "renderer.js" },
-    { src: join(DIST, "renderer.css"), name: "renderer.css" },
-    { src: join(DIST, "vencordDesktopMain.js"), name: "vencordDesktopMain.js" },
-    { src: join(DIST, "vencordDesktopPreload.js"), name: "vencordDesktopPreload.js" },
-    { src: join(DIST, "vencordDesktopRenderer.js"), name: "vencordDesktopRenderer.js" },
-    { src: join(DIST, "vencordDesktopRenderer.css"), name: "vencordDesktopRenderer.css" },
-    { src: join(DIST, "Installer", "VencordInstallerCli.exe"), name: "VencordInstallerCli.exe" }
-];
-
-async function ensureInstallerCli() {
-    const cli = RUNTIME_FILES.find(file => file.name === "VencordInstallerCli.exe");
-    if (!cli || existsSync(cli.src)) return;
-
-    console.log("[xCord] Downloading installer CLI...");
-    mkdirSync(dirname(cli.src), { recursive: true });
-    const res = await fetch("https://github.com/Vencord/Installer/releases/latest/download/VencordInstallerCli.exe", {
-        headers: { "User-Agent": "xCord Installer Builder" }
-    });
-    if (!res.ok)
-        throw new Error(`Failed to download installer CLI: ${res.status} ${res.statusText}`);
-
-    writeFileSync(cli.src, Buffer.from(await res.arrayBuffer()), { mode: 0o755 });
-}
-
+/** @param {string} path */
 function sha256(path) {
     return createHash("sha256").update(readFileSync(path)).digest("hex");
 }
 
-await ensureInstallerCli();
+for (const dir of [OUT_DIR, RELEASE_DIR]) {
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+}
 
-if (!existsSync(CSC))
-    throw new Error(`C# compiler not found at ${CSC}`);
+for (const name of RUNTIME_FILES)
+    copyFileSync(join(DIST, name), join(RELEASE_DIR, name));
+writeFileSync(join(RELEASE_DIR, "version.txt"), BUILD_VERSION);
 
-rmSync(OUT_DIR, { recursive: true, force: true });
-mkdirSync(PAYLOAD_DIR, { recursive: true });
+// The installer carries the same files as the updates.
+const names = [...RUNTIME_FILES, "version.txt"];
+const files = names.map(name => ({ name, dest: `dist/${name}`, sha256: sha256(join(RELEASE_DIR, name)) }));
+writeFileSync(join(RELEASE_DIR, "manifest.json"), JSON.stringify({ version: BUILD_VERSION, files }, null, 4) + "\n");
 
-for (const file of RUNTIME_FILES)
-    copyFileSync(file.src, join(PAYLOAD_DIR, file.name));
+const work = mkdtempSync(join(tmpdir(), "xcord-installer-"));
+const zip = join(work, "package.zip");
+execFileSync(join(WINDOWS, "System32", "tar.exe"), ["-a", "-cf", zip, "-C", RELEASE_DIR, ...names]);
 
-writeFileSync(join(PAYLOAD_DIR, "version.txt"), BUILD_VERSION, "utf8");
+// An .ico file is a small header in front of the PNG.
+const logo = join(ROOT, "browser", "icon.png");
+const png = readFileSync(logo);
+const header = Buffer.alloc(22);
+header.writeUInt16LE(1, 2);
+header.writeUInt16LE(1, 4);
+header.writeUInt8(png.readUInt32BE(16) % 256, 6);
+header.writeUInt8(png.readUInt32BE(20) % 256, 7);
+header.writeUInt16LE(1, 10);
+header.writeUInt16LE(32, 12);
+header.writeUInt32LE(png.length, 14);
+header.writeUInt32LE(header.length, 18);
+const icon = join(work, "icon.ico");
+writeFileSync(icon, Buffer.concat([header, png]));
 
-const embeddedFiles = [...RUNTIME_FILES, { src: join(PAYLOAD_DIR, "version.txt"), name: "version.txt" }];
-const resourceArgs = embeddedFiles.map(file => `/resource:${join(PAYLOAD_DIR, file.name)},res_${file.name}`);
-const referenceArgs = ["System.dll", "System.Core.dll", "System.Drawing.dll", "System.Web.Extensions.dll", "System.Windows.Forms.dll"].map(name => `/reference:${join(FRAMEWORK_DIR, name)}`);
+// Sharp text on any screen, and no administrator question.
+const manifest = join(work, "app.manifest");
+writeFileSync(manifest, `<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application></compatibility>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings><dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware></windowsSettings></application>
+</assembly>`);
 
-execFileSync(CSC, [
+execFileSync(join(FRAMEWORK_DIR, "csc.exe"), [
     "/nologo",
+    "/codepage:65001",
     "/target:winexe",
     "/optimize+",
-    "/platform:anycpu",
     `/out:${OUTPUT_EXE}`,
-    ...referenceArgs,
-    ...resourceArgs,
-    SOURCE_FILE
-], { stdio: "inherit", cwd: ROOT });
+    `/win32icon:${icon}`,
+    `/win32manifest:${manifest}`,
+    `/resource:${zip},package`,
+    `/resource:${logo},logo`,
+    `/resource:${join(ROOT, "scripts", "xcord-installer.xaml")},window`,
+    ...["System.dll", "System.Core.dll", "System.Xaml.dll", "System.IO.Compression.dll", "Microsoft.CSharp.dll", "WPF/WindowsBase.dll", "WPF/PresentationCore.dll", "WPF/PresentationFramework.dll"].map(name => `/reference:${join(FRAMEWORK_DIR, name)}`),
+    join(ROOT, "scripts", "xcord-installer.cs")
+], { stdio: "inherit" });
 
-if (!existsSync(OUTPUT_EXE))
-    throw new Error(`Compiler did not create ${OUTPUT_EXE}`);
-
-const remoteFiles = [
-    ...RUNTIME_FILES.filter(file => file.name !== "VencordInstallerCli.exe").map(file => ({
-        name: file.name,
-        dest: `dist/${file.name}`,
-        sha256: sha256(join(PAYLOAD_DIR, file.name))
-    })),
-    {
-        name: "version.txt",
-        dest: "dist/version.txt",
-        sha256: sha256(join(PAYLOAD_DIR, "version.txt"))
-    }
-];
-
-rmSync(RELEASE_DIR, { recursive: true, force: true });
-mkdirSync(RELEASE_DIR, { recursive: true });
-for (const file of remoteFiles)
-    copyFileSync(join(PAYLOAD_DIR, file.name), join(RELEASE_DIR, file.name));
-writeFileSync(join(RELEASE_DIR, "manifest.json"), JSON.stringify({ version: BUILD_VERSION, files: remoteFiles }, null, 4) + "\n", "utf8");
-
-console.log(`[xCord] Installer written to ${OUTPUT_EXE}`);
-console.log(`[xCord] Release manifest written to ${RELEASE_DIR}`);
-console.log(`[xCord] Payload files: ${readdirSync(PAYLOAD_DIR).length}`);
-console.log(`[xCord] Installer SHA256: ${sha256(OUTPUT_EXE)}`);
+rmSync(work, { recursive: true });
+console.log(`[Vyx] ${BUILD_VERSION}`);
+console.log(`[Vyx] Installer: ${OUTPUT_EXE} (sha256 ${sha256(OUTPUT_EXE)})`);
+console.log(`[Vyx] Updates: ${RELEASE_DIR}`);

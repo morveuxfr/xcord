@@ -87,7 +87,6 @@ export default {
         getVersions: () => process.versions as Partial<NodeJS.ProcessVersions>,
         supportsWindowsMaterial: () => sendSync<boolean>(IpcEvents.SUPPORTS_WINDOWS_MATERIAL),
         openExternal: (url: string) => invoke<void>(IpcEvents.OPEN_EXTERNAL, url),
-        openDiscordWeb: () => invoke<void>(IpcEvents.OPEN_DISCORD_WEB),
         runInstaller: () => invoke<boolean>(IpcEvents.RUN_INSTALLER),
         getRendererCss: () => invoke<string>(IpcEvents.GET_RENDERER_CSS),
         onRendererCssUpdate: (cb: (newCss: string) => void) => {

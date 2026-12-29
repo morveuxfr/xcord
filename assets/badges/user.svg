@@ -1,4 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="Utilisateur xCord">
-  <path d="M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z" fill="#23A55A"/>
-  <path d="m8.9 8.9 6.2 6.2M15.1 8.9l-6.2 6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="24" height="24" role="img" aria-label="Utilisateur Vyx">
+  <path d="M27 0H73A27 27 0 0 1 100 27V100H27A27 27 0 0 1 0 73V27A27 27 0 0 1 27 0Z" fill="#23A55A"/>
+  <g transform="translate(13 13) scale(.74)">
+    <path d="M9.91,17.31Q8,15 11,15L31,15Q34,15 35.91,17.31L48.09,32Q50,34.31 51.91,32L64.09,17.31Q66,15 69,15L89,15Q92,15 90.09,17.31L51.91,63.38Q50,65.69 48.09,63.38Z" fill="#fff"/>
+    <path d="M31.59,56.53Q33.5,54.22 35.41,56.53L44.59,67.6Q46.5,69.91 44.59,72.22L35.91,82.69Q34,85 31,85L11,85Q8,85 9.91,82.69Z" fill="#fff" fill-opacity=".8"/>
+    <path d="M90.09,82.69Q92,85 89,85L69,85Q66,85 64.09,82.69L55.41,72.22Q53.5,69.91 55.41,67.6L64.59,56.53Q66.5,54.22 68.41,56.53Z" fill="#fff" fill-opacity=".6"/>
+  </g>
 </svg>

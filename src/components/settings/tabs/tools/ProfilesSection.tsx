@@ -13,7 +13,7 @@ import { React, useState } from "@webpack/common";
 
 // Starting points: what each one adds to, or removes from, the plugins that are on.
 const STARTERS: Array<{ name: string; description: string; add: string[]; remove: string[]; }> = [
-    { name: "Jeu", description: "Tes plugins actuels, sans les effets visuels ni les alertes", add: [], remove: ["Wallpaper", "AutoBlur", "KeywordRadar", "BackOnline"] },
+    { name: "Jeu", description: "Tes plugins actuels, sans les effets visuels ni les alertes", add: [], remove: ["Glass", "Wallpaper", "AutoBlur", "KeywordRadar", "BackOnline"] },
     { name: "Discret", description: "Tes plugins actuels, avec le flou automatique et les liens propres", add: ["AutoBlur", "ClearURLs"], remove: [] }
 ];
 

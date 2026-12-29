@@ -25,7 +25,7 @@ const CATEGORIES: Array<{ id: PluginCategory | "all"; label: string; }> = [
     { id: "privacy", label: "Confidentialité" },
     { id: "interface", label: "Interface" },
     { id: "widgets", label: "Widgets" },
-    { id: "xcord", label: "xCord" }
+    { id: "xcord", label: "Vyx" }
 ];
 
 type Filter = "all" | "on" | "off";

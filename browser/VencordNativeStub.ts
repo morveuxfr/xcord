@@ -63,7 +63,6 @@ window.VencordNative = {
         getVersions: () => ({}),
         supportsWindowsMaterial: () => false,
         openExternal: async url => void open(url, "_blank"),
-        openDiscordWeb: async () => void open("https://discord.com/app", "_blank"),
         runInstaller: async () => false,
         getRendererCss: async () => {
             if (IS_USERSCRIPT)
@@ -88,7 +87,7 @@ window.VencordNative = {
     xcordUpdater: {
         async check() {
             const base = { supported: isPhoenix, available: false, restartRequired: false, localVersion: XCORD_PATCH_NOTES.version, remoteVersion: "", fileCount: 1 };
-            if (!isPhoenix) return { ...base, error: "Les mises à jour xCord ne sont pas disponibles sur le web." };
+            if (!isPhoenix) return { ...base, error: "Les mises à jour Vyx ne sont pas disponibles sur le web." };
 
             const res = await fetch(`https://raw.githubusercontent.com/morveuxfr/xcord/main/release/phoenix.txt?cb=${Date.now()}`, { cache: "no-store" });
             if (res.status === 404) return { ...base, remoteVersion: base.localVersion };
@@ -100,7 +99,7 @@ window.VencordNative = {
         },
         // The native side downloads and checks the package, then swaps the files on the next start.
         apply: () => new Promise(resolve => {
-            if (!isPhoenix) return resolve({ ok: false, error: "Les mises à jour xCord ne sont pas disponibles sur le web." });
+            if (!isPhoenix) return resolve({ ok: false, error: "Les mises à jour Vyx ne sont pas disponibles sur le web." });
             window.addEventListener("xcord-phoenix-update", event => resolve((event as CustomEvent).detail), { once: true });
             (window as any).ipc.postMessage("xcord:update");
         }),

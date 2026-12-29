@@ -1,4 +1,4 @@
-/* xCord UI overrides: scoped to panels injected by xCord. */
+/* Vyx UI overrides: scoped to panels injected by Vyx. */
 
 .vc-settings-switches {
     grid-template-columns: minmax(0, 1fr);
@@ -97,18 +97,13 @@
     display: block;
 }
 
-[aria-label="Ouvrir dans le navigateur"],
-.xcord-web-icon {
-    -webkit-app-region: no-drag;
-}
-
-.xcord-web-icon {
+.xcord-news-icon {
     color: var(--interactive-icon-default);
+    -webkit-app-region: no-drag;
     transition: color 120ms ease;
 }
 
-[aria-label="Ouvrir dans le navigateur"]:hover .xcord-web-icon,
-.xcord-web-btn:hover .xcord-web-icon {
+.xcord-news-btn:hover .xcord-news-icon {
     color: var(--xcord-brand, var(--brand-500, #5865f2));
 }
 

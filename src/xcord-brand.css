@@ -1,7 +1,7 @@
 /*
- * xCord Pro — branding only
+ * Vyx Pro — branding only
  * Discord's native colors, statuses, badges and media are preserved.
- * Only xCord marks and glyphs replace the default private-channel icons.
+ * Only Vyx marks and glyphs replace the default private-channel icons.
  */
 
 :root {
@@ -9,15 +9,16 @@
     --xcord-paper: #ffffff;
     --xcord-line-strong: rgba(255, 255, 255, 0.22);
 
-    --xcord-logo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z' fill='%23000'/%3E%3Cpath d='m8.9 8.9 6.2 6.2M15.1 8.9l-6.2 6.2' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
     --xcord-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E");
-    --xcord-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-    --xcord-nitro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.4 2.6 6.4 13.2h4.6l-.4 8.2 7.2-10.8h-4.6l.2-8Z' fill='%23fff'/%3E%3C/svg%3E");
-    --xcord-shop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 8.2h10.8l1 12H5.6l1-12Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M9.4 8.2V6.6a2.6 2.6 0 0 1 5.2 0v1.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --xcord-quests: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.2 3.2v17.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6.2 4.4h11.4l-2.4 3.6 2.4 3.6H6.2z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --xcord-discover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.8' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='m15.4 8.6-1.9 4.9-4.9 1.9 1.9-4.9 4.9-1.9Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --xcord-friends: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4.4a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4ZM2.3 19.2c0-3.5 3-5.7 6.7-5.7s6.7 2.2 6.7 5.7c0 .8-.5 1.3-1.3 1.3H3.6c-.8 0-1.3-.5-1.3-1.3Z'/%3E%3Cpath d='M16.6 5.4a3.1 3.1 0 1 1-1.5 5.8 5.2 5.2 0 0 0 0-5.4c.4-.3 1-.4 1.5-.4ZM17.4 20.5h3c.8 0 1.3-.5 1.3-1.3 0-3-2.3-5.2-5.2-5.3 1.2 1.3 1.7 3.2 1.5 5.3 0 .5-.2 1-.6 1.3Z' fill-opacity='.45'/%3E%3C/svg%3E");
+    --xcord-nitro: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.7 3.8h8.6c.4 0 .8.2 1 .5l3.6 4.7H3.1l3.6-4.7c.2-.3.6-.5 1-.5Z' fill-opacity='.45'/%3E%3Cpath d='M3 10.6h18l-8 9.5a1.3 1.3 0 0 1-2 0L3 10.6Z'/%3E%3C/svg%3E");
+    --xcord-shop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.4 7.4V6.6a3.6 3.6 0 0 1 7.2 0v.8' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.45'/%3E%3Cmask id='a'%3E%3Cpath d='M0 0h24v24H0z' fill='%23fff'/%3E%3Cpath d='M8.8 12a3.3 3.3 0 0 0 6.4 0' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/mask%3E%3Cpath d='M6.9 8.4h10.2c.9 0 1.6.6 1.7 1.5l.9 8.5a2.2 2.2 0 0 1-2.2 2.4h-11a2.2 2.2 0 0 1-2.2-2.4l.9-8.5c.1-.9.8-1.5 1.7-1.5Z' mask='url(%23a)'/%3E%3C/svg%3E");
+    --xcord-quests: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 5.6H3.9v1.2a3.7 3.7 0 0 0 3.5 3.7M17.5 5.6h2.6v1.2a3.7 3.7 0 0 1-3.5 3.7' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.45'/%3E%3Cpath d='M7.7 3.3h8.6c.5 0 .9.4.9.9V9a5.2 5.2 0 0 1-4.2 5.1v3h2.2c1.2 0 2.1.9 2.1 2.1v.6c0 .5-.4.9-.9.9H7.6a.9.9 0 0 1-.9-.9v-.6c0-1.2.9-2.1 2.1-2.1H11v-3A5.2 5.2 0 0 1 6.8 9V4.2c0-.5.4-.9.9-.9Z'/%3E%3C/svg%3E");
+    --xcord-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='6.5' fill-opacity='.3'/%3E%3Cpath d='M12 7.2v9.6M7.2 12h9.6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --xcord-discover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10.2' fill-opacity='.3'/%3E%3Cpath fill-rule='evenodd' d='M16.5 6.6c.6-.2 1.1.3.9.9l-2.3 6.6a1.6 1.6 0 0 1-1 1l-6.6 2.3c-.6.2-1.1-.3-.9-.9l2.3-6.6a1.6 1.6 0 0 1 1-1l6.6-2.3ZM12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z'/%3E%3C/svg%3E");
+    --xcord-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.6v10.6M7.4 9.8 12 14.4l4.6-4.6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 16.2v1.6a2.6 2.6 0 0 0 2.6 2.6h10.8a2.6 2.6 0 0 0 2.6-2.6v-1.6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.45'/%3E%3C/svg%3E");
     --xcord-favorite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 2.8 14.7 9.3 21.2 12l-6.5 2.7L12 21.2 9.3 14.7 2.8 12l6.5-2.7L12 2.8Z'/%3E%3Cpath fill='%23000' d='M12 8.4 13.3 12 12 15.6 10.7 12 12 8.4Z'/%3E%3C/svg%3E");
-    --xcord-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='m8.9 8.9 6.2 6.2M15.1 8.9l-6.2 6.2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+    --xcord-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M9.91,17.31Q8,15 11,15L31,15Q34,15 35.91,17.31L48.09,32Q50,34.31 51.91,32L64.09,17.31Q66,15 69,15L89,15Q92,15 90.09,17.31L51.91,63.38Q50,65.69 48.09,63.38Z' fill='%23fff'/%3E%3Cpath d='M31.59,56.53Q33.5,54.22 35.41,56.53L44.59,67.6Q46.5,69.91 44.59,72.22L35.91,82.69Q34,85 31,85L11,85Q8,85 9.91,82.69Z' fill='%23fff' fill-opacity='.68'/%3E%3Cpath d='M90.09,82.69Q92,85 89,85L69,85Q66,85 64.09,82.69L55.41,72.22Q53.5,69.91 55.41,67.6L64.59,56.53Q66.5,54.22 68.41,56.53Z' fill='%23fff' fill-opacity='.4'/%3E%3C/svg%3E");
 
     --xcord-on-brand: var(--control-primary-text-default, #ffffff);
     --xcord-base: var(--background-base-lowest, #1e1f22);
@@ -44,8 +45,7 @@
 }
 
 /* Startup mark, visible before Discord's renderer mounts. */
-#app-mount:empty::before,
-#app-mount:not(:has(> div))::before {
+#app-mount:empty::before {
     content: "";
     position: fixed;
     left: 50%;
@@ -59,21 +59,17 @@
     z-index: 9999;
 }
 
-/* Top-left home button: Discord mark → xCord. */
+/* Top-left home button: Discord mark → Vyx. */
 [data-list-item-id="guildsnav___home"] [class*="childWrapper_"] > svg {
     display: none !important;
     opacity: 0 !important;
 }
 
-div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
+[data-list-item-id="guildsnav___home"] {
     background:
-        var(--xcord-mark) center / 26px 26px no-repeat,
+        var(--xcord-mark) center / 32px 32px no-repeat,
         var(--xcord-ink) !important;
     border-radius: 14px;
-}
-
-[data-list-item-id="guildsnav___home"] {
-    background: transparent !important;
 }
 
 [data-list-item-id="guildsnav___home"] [class*="childWrapper_"] {
@@ -84,46 +80,120 @@ div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
     content: none !important;
 }
 
-/* Private-channel shortcut glyphs. */
-[data-list-item-id$="___nitro"] svg,
-[data-list-item-id$="___shop"] svg,
-[data-list-item-id$="___quests"] svg {
-    opacity: 0 !important;
-}
-
-[data-list-item-id$="___friends"] svg {
-    color: var(--xcord-paper) !important;
-    opacity: 1 !important;
-}
-
-[data-list-item-id$="___nitro"] [class*="avatar_"],
-[data-list-item-id$="___shop"] [class*="avatar_"],
-[data-list-item-id$="___quests"] [class*="avatar_"] {
+/* Friends, Nitro, shop and quests: one row of icons (grouped by groupShortcuts in xcordCore.tsx). */
+.xcord-shortcuts {
     position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 4px;
+    height: 40px;
+    margin-left: 8px;
 }
 
-[data-list-item-id$="___nitro"] [class*="avatar_"]::before,
-[data-list-item-id$="___shop"] [class*="avatar_"]::before,
-[data-list-item-id$="___quests"] [class*="avatar_"]::before {
+.xcord-shortcuts > * {
+    flex: 1;
+    min-width: 0;
+}
+
+.xcord-shortcuts [class*="channel_"] {
+    margin: 0;
+    max-width: none;
+}
+
+.xcord-shortcuts a {
+    position: relative;
+    overflow: visible;
+    justify-content: center;
+    padding-inline: 0;
+    color: var(--interactive-icon-default);
+}
+
+.xcord-shortcuts a:hover,
+.xcord-shortcuts a:focus-visible,
+.xcord-shortcuts [class*="selected_"] a {
+    color: var(--interactive-icon-active, var(--text-strong));
+}
+
+.xcord-shortcuts [class*="layout_"] {
+    flex: none;
+    padding: 0;
+}
+
+.xcord-shortcuts [class*="avatar_"] {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+}
+
+.xcord-shortcuts svg[class*="linkButtonIcon_"] {
+    display: none;
+}
+
+.xcord-shortcuts [class*="avatar_"]::before {
     content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentcolor;
+    mask: var(--xcord-shortcut) center / contain no-repeat;
+}
+
+.xcord-shortcuts [data-list-item-id$="___friends"] {
+    --xcord-shortcut: var(--xcord-friends);
+}
+
+.xcord-shortcuts [data-list-item-id$="___nitro"] {
+    --xcord-shortcut: var(--xcord-nitro);
+}
+
+.xcord-shortcuts [data-list-item-id$="___shop"] {
+    --xcord-shortcut: var(--xcord-shop);
+}
+
+.xcord-shortcuts [data-list-item-id$="___quests"] {
+    --xcord-shortcut: var(--xcord-quests);
+}
+
+/* Counters and "new" labels sit in the corner. */
+.xcord-shortcuts [class*="content_"],
+.xcord-shortcuts a > :not([class*="layout_"]) {
     position: absolute;
-    inset: 1px;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: contain;
+    top: 3px;
+    right: 3px;
+    margin: 0;
+}
+
+.xcord-shortcuts [class*="content_"],
+.xcord-shortcuts [class*="nameAndDecorators_"] {
+    overflow: visible;
+}
+
+/* The name shows under the icon. */
+.xcord-shortcuts [class*="name_"] {
+    position: absolute;
+    top: 39px;
+    right: 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--background-surface-highest, #111214);
+    color: var(--text-default);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
+    font-size: 13px;
+    line-height: 16px;
+    white-space: nowrap;
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 100ms ease;
 }
 
-[data-list-item-id$="___nitro"] [class*="avatar_"]::before {
-    background-image: var(--xcord-nitro);
+.xcord-shortcuts > :first-child [class*="name_"] {
+    right: auto;
+    left: -30px;
 }
 
-[data-list-item-id$="___shop"] [class*="avatar_"]::before {
-    background-image: var(--xcord-shop);
-}
-
-[data-list-item-id$="___quests"] [class*="avatar_"]::before {
-    background-image: var(--xcord-quests);
+.xcord-shortcuts a:hover [class*="name_"],
+.xcord-shortcuts a:focus-visible [class*="name_"] {
+    opacity: 1;
 }
 
 /* Search field: a magnifier and left-aligned text, like every other Discord search box. */
@@ -155,23 +225,17 @@ div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
     mask: var(--xcord-search) center / contain no-repeat;
 }
 
+/* Orbs balance: Discord gives a balance of 0 no width, so the digit slides under the icon. */
+[class*="balanceCounterText_"] {
+    min-width: 1ch;
+}
+
 /* Guild rail glyphs. */
 [data-list-item-id="guildsnav___favorites"] svg,
 [data-list-item-id="guildsnav___create-join-button"] svg,
-[data-list-item-id="guildsnav___guild-discover-button"] svg {
+[data-list-item-id="guildsnav___guild-discover-button"] svg,
+[data-list-item-id="guildsnav___app-download-button"] svg {
     opacity: 0 !important;
-}
-
-[data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"]::before,
-[data-list-item-id="guildsnav___create-join-button"]::before,
-[data-list-item-id="guildsnav___guild-discover-button"]::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    pointer-events: none;
 }
 
 [data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"] {
@@ -179,20 +243,39 @@ div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
 }
 
 [data-list-item-id="guildsnav___favorites"] [class*="childWrapper_"]::before {
-    background-image: var(--xcord-favorite);
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background: var(--xcord-favorite) center / contain no-repeat;
+    pointer-events: none;
 }
 
 [data-list-item-id="guildsnav___create-join-button"],
-[data-list-item-id="guildsnav___guild-discover-button"] {
+[data-list-item-id="guildsnav___guild-discover-button"],
+[data-list-item-id="guildsnav___app-download-button"] {
     position: relative;
 }
 
+[data-list-item-id="guildsnav___create-join-button"]::before,
+[data-list-item-id="guildsnav___guild-discover-button"]::before,
+[data-list-item-id="guildsnav___app-download-button"]::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    background: currentcolor;
+    pointer-events: none;
+}
+
 [data-list-item-id="guildsnav___create-join-button"]::before {
-    background-image: var(--xcord-plus);
+    mask: var(--xcord-plus) center / contain no-repeat;
 }
 
 [data-list-item-id="guildsnav___guild-discover-button"]::before {
-    background-image: var(--xcord-discover);
+    mask: var(--xcord-discover) center / contain no-repeat;
+}
+
+[data-list-item-id="guildsnav___app-download-button"]::before {
+    mask: var(--xcord-download) center / contain no-repeat;
 }
 
 /* Chat input tools menu. */
@@ -395,12 +478,12 @@ div[class*="wrapper_hqZPsU"]:has([data-list-item-id="guildsnav___home"]) {
     display: none !important;
 }
 
-/* xCord Inbox. */
+/* Vyx Inbox. */
 .xcord-inbox-icon {
     color: var(--text-default);
 }
 
-[aria-label="Inbox xCord"]:hover .xcord-inbox-icon {
+[aria-label="Inbox Vyx"]:hover .xcord-inbox-icon {
     color: var(--xcord-brand);
 }
 

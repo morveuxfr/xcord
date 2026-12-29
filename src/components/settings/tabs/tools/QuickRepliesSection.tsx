@@ -59,7 +59,7 @@ export function QuickRepliesSection() {
     return (
         <Section
             title="Réponses prêtes"
-            description="Tes textes fréquents. Le bouton Outils xCord, à côté de la zone de message, les insère sans les envoyer."
+            description="Tes textes fréquents. Le bouton Outils Vyx, à côté de la zone de message, les insère sans les envoyer."
             actions={<Button size="small" onClick={() => setEditing("new")}>Ajouter</Button>}
         >
             {editing === "new" && <ReplyForm onClose={close} />}

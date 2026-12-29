@@ -33,7 +33,6 @@ export const enum IpcEvents {
     THEME_UPDATE = "VencordThemeUpdate",
 
     OPEN_EXTERNAL = "VencordOpenExternal",
-    OPEN_DISCORD_WEB = "VencordOpenDiscordWeb",
     RUN_INSTALLER = "xCordRunInstaller",
 
     XCORD_UPDATE_CHECK = "xCordUpdateCheck",

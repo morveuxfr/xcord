@@ -27,6 +27,15 @@ const TRACKER_PATHS = [
     { host: "discord.com", prefix: "/api/v9/analytics" }
 ];
 
+/** Same targets as isTrackerUrl, for Electron to filter requests by itself. */
+export const TRACKER_PATTERNS = [
+    ...TRACKER_HOSTS.map(host => `*://*.${host}/*`),
+    ...TRACKER_PATHS.map(({ host, prefix }) => `*://*.${host}${prefix}*`)
+];
+
+/** Addresses that stripTrackingFromUrl would change. */
+export const TRACKING_PARAM_PATTERNS = [...TRACKING_PARAMS].map(param => `*://*/*${param}=*`);
+
 export const SAFE_PROTOCOLS = new Set([
     "http:", "https:", "mailto:", "tel:", "discord:",
     "steam:", "spotify:", "com.epicgames.launcher:", "tidal:", "itunes:"

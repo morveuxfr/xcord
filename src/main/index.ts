@@ -69,8 +69,8 @@ if (IS_VESKTOP || !IS_VANILLA) {
         try {
             if (RendererSettings.store.enableReactDevtools)
                 installExt("fmkadmapgofadopljbjfkapdkoienihi")
-                    .then(() => console.info("[xCord] Installed React Developer Tools"))
-                    .catch(err => console.error("[xCord] Failed to install React Developer Tools", err));
+                    .then(() => console.info("[Vyx] Installed React Developer Tools"))
+                    .catch(err => console.error("[Vyx] Failed to install React Developer Tools", err));
         } catch { }
 
 

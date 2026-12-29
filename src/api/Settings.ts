@@ -51,14 +51,14 @@ export interface Settings {
     winCtrlQ: boolean;
     xcordRpcEnabled: boolean;
     xcordRpcText: string;
-    /** Let other xCord clients see the "Utilisateur xCord" badge on this account */
+    /** Let other Vyx clients see the "Utilisateur Vyx" badge on this account */
     /** Replaces xcordUserBadge, which was saved as on for everyone: it writes to the Discord status, so it has to be chosen. */
     xcordStatusBadge: boolean;
     announcementsEnabled: boolean;
     announcementsUrl: string;
-    /** Check GitHub for published xCord builds and offer to install them in place */
+    /** Check GitHub for published Vyx builds and offer to install them in place */
     xcordUpdateCheck: boolean;
-    /** Install a published xCord build as soon as it is found, without asking first */
+    /** Install a published Vyx build as soon as it is found, without asking first */
     xcordAutoUpdate: boolean;
     /** Keep a daily copy of the settings on this PC */
     xcordAutoBackup: boolean;
@@ -125,7 +125,7 @@ const DefaultSettings: Settings = {
     transparent: false,
     winCtrlQ: false,
     xcordRpcEnabled: false,
-    xcordRpcText: "Using xCord",
+    xcordRpcText: "Using Vyx",
     xcordStatusBadge: false,
     announcementsEnabled: true,
     announcementsUrl: "https://raw.githubusercontent.com/morveuxfr/xcord/main/announcements.json",

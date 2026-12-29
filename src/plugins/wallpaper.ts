@@ -22,7 +22,7 @@ let style: HTMLStyleElement | undefined;
 
 const clamp = (value: any, max: number) => Math.min(max, Math.max(0, Number(value) || 0));
 
-// Not on <html style>: Discord rewrites that attribute.
+// Neither the style nor the class of <html>: Discord rewrites both, the class at every focus change.
 function applySettings() {
     if (!url) return;
     const { dim, blur } = pluginSettings("Wallpaper");
@@ -35,7 +35,7 @@ function applySettings() {
 }
 
 function clear() {
-    document.documentElement.classList.remove("xcord-wallpaper");
+    document.documentElement.removeAttribute("data-xcord-wallpaper");
     style?.remove();
     style = undefined;
     if (url) URL.revokeObjectURL(url);
@@ -46,7 +46,7 @@ function show(image: Blob) {
     clear();
     url = URL.createObjectURL(image);
     applySettings();
-    document.documentElement.classList.add("xcord-wallpaper");
+    document.documentElement.setAttribute("data-xcord-wallpaper", "");
 }
 
 async function choose() {

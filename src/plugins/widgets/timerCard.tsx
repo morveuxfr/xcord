@@ -18,7 +18,7 @@ import { createSignal, formatClock, Icon, IconButton, Icons, useNow, Widget } fr
 const NAME = "TimerCard";
 const KEY = "xcord-timer";
 const MINUTE = 60_000;
-const logger = new Logger("xCord:Timer", "#5865f2");
+const logger = new Logger("Vyx:Timer", "#5865f2");
 
 type Phase = "work" | "break";
 

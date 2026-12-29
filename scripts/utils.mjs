@@ -34,7 +34,7 @@ export function getPluginTarget(filePath) {
 /** The one version number: the one shown in the app, in the patch notes. */
 export function xcordVersion() {
     const notes = readFileSync(new URL("../src/components/settings/tabs/xcord/changelog.ts", import.meta.url), "utf8");
-    const version = /version: "([\d.]+-xCord-r\d+)"/.exec(notes)?.[1];
+    const version = /version: "([\d.]+-Vyx-r\d+)"/.exec(notes)?.[1];
     if (!version) throw new Error("No version in changelog.ts");
     return version;
 }

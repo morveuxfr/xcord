@@ -9,7 +9,7 @@ import { Settings } from "@api/Settings";
 import { exportSettings, importSettings } from "@api/SettingsSync/offline";
 import { Logger } from "@utils/Logger";
 
-const logger = new Logger("xCord:Backup", "#5865f2");
+const logger = new Logger("Vyx:Backup", "#5865f2");
 const KEY = "xcord-auto-backups";
 const MAX_COPIES = 7;
 const DAY = 24 * 60 * 60_000;

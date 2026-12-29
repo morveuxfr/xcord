@@ -9,7 +9,7 @@ import { definePlugin } from "./types";
 export default definePlugin({
     name: "AppPresence",
     title: "Affiché comme application",
-    description: "Les autres te voient sur ordinateur, et plus sur navigateur. xCord se présente à Discord comme son application officielle : ses règles ne le prévoient pas, active-le en connaissance de cause.",
+    description: "Les autres te voient sur ordinateur, et plus sur navigateur. Vyx se présente à Discord comme son application officielle : ses règles ne le prévoient pas, active-le en connaissance de cause.",
     category: "xcord",
 
     beforeDiscord() {

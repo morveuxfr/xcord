@@ -11,7 +11,7 @@ import { Settings } from "@api/Settings";
 import { Logger } from "@utils/Logger";
 import { React } from "@webpack/common";
 
-const logger = new Logger("xCord:Messages", "#5865f2");
+const logger = new Logger("Vyx:Messages", "#5865f2");
 const SEEN_KEY = "xcord-announcements-seen";
 const MAX_SEEN = 200;
 
@@ -50,7 +50,7 @@ function parseAnnouncements(raw: unknown): Announcement[] {
 
         return {
             id,
-            title: cleanString(record.title, "Message xCord", 120),
+            title: cleanString(record.title, "Message Vyx", 120),
             body: cleanString(record.body, "", 2000),
             url: isHttpsUrl(record.url) ? record.url : undefined,
             buttonText: cleanString(record.buttonText, "OK", 40)

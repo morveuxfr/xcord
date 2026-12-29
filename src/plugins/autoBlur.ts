@@ -11,7 +11,7 @@ import { definePlugin } from "./types";
 
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-const setBlurred = (on: boolean) => document.documentElement.classList.toggle("xcord-blurred", on);
+const setBlurred = (on: boolean) => document.documentElement.toggleAttribute("data-xcord-blurred", on);
 
 function onBlur() {
     clearTimeout(timer);

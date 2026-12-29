@@ -17,14 +17,16 @@
 */
 
 import { onceDefined } from "@shared/onceDefined";
-import electron, { app, BrowserWindowConstructorOptions, Menu } from "electron";
+import electron, { app, BrowserWindowConstructorOptions, Menu, nativeImage } from "electron";
+import iconBase64 from "file://icon.png?base64";
 import { dirname, join } from "path";
 
 import { RendererSettings } from "./settings";
+import { patchTrayIcons } from "./trayIcons";
 import { patchTrayMenu } from "./trayMenu";
 import { IS_VANILLA } from "./utils/constants";
 
-console.log("[xCord] Starting up...");
+console.log("[Vyx] Starting up...");
 
 // Our injector file at app/index.js
 const injectorPath = require.main!.filename;
@@ -45,6 +47,7 @@ if (!IS_VANILLA) {
     const settings = RendererSettings.store;
 
     patchTrayMenu();
+    if (process.platform === "win32") patchTrayIcons();
 
     // Repatch after host updates on Windows and Linux
     if (process.platform === "win32" || process.platform === "linux") {
@@ -82,6 +85,7 @@ if (!IS_VANILLA) {
             const original = options.webPreferences.preload;
             options.webPreferences.preload = join(__dirname, "preload.js");
             options.webPreferences.sandbox = false;
+            options.icon = nativeImage.createFromBuffer(Buffer.from(iconBase64, "base64"));
 
             if (nativeTitleBar) {
                 delete options.frame;
@@ -136,12 +140,12 @@ if (!IS_VANILLA) {
 
     process.env.DATA_DIR = join(app.getPath("userData"), "..", "xCord");
 
-    if (settings.disableBackgroundOptimization !== false) {
+    if (settings.disableBackgroundOptimization) {
         app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
     }
 } else {
-    console.log("[xCord] Running in vanilla mode. Not loading xCord");
+    console.log("[Vyx] Running in vanilla mode. Not loading Vyx");
 }
 
-console.log("[xCord] Loading original Discord app.asar");
+console.log("[Vyx] Loading original Discord app.asar");
 require(require.main!.filename);

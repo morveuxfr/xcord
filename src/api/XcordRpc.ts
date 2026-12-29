@@ -19,10 +19,11 @@ const AUTO_MARKER = "\u200B\u2060\u200B";
 export const XCORD_RPC_EVENT = "xcord-rpc-update";
 const SETTINGS_PATH = "/users/@me/settings";
 const OWNER_USER_ID = "1558180826406060143";
-const DEFAULT_RPC_TEXT = "Using xCord";
+const DEFAULT_RPC_TEXT = "Using Vyx";
+const OLD_DEFAULT_RPC_TEXT = "Using xCord";
 const MAX_STATUS_LENGTH = 128;
 
-const logger = new Logger("xCord:RPC", "#5865F2");
+const logger = new Logger("Vyx:RPC", "#5865F2");
 
 interface CustomStatus {
     text: string;
@@ -32,9 +33,9 @@ interface CustomStatus {
 }
 
 interface RpcState {
-    /** the custom status text xCord last wrote, so we can tell our own writes apart */
+    /** the custom status text Vyx last wrote, so we can tell our own writes apart */
     applied?: string;
-    /** the status the user had before xCord touched it */
+    /** the status the user had before Vyx touched it */
     originalStatus?: CustomStatus | null;
     rpcActive?: boolean;
     markerActive?: boolean;
@@ -56,7 +57,7 @@ let syncing: Promise<void> | null = null;
 let syncQueued = false;
 
 const BADGE_ASSETS = "https://raw.githubusercontent.com/morveuxfr/xcord/main/assets/badges";
-const BADGE_ASSET_VERSION = "3";
+const BADGE_ASSET_VERSION = "4";
 const OWNER_ICON = `${BADGE_ASSETS}/owner.svg?v=${BADGE_ASSET_VERSION}`;
 const DEVELOPER_ICON = `${BADGE_ASSETS}/developer.svg?v=${BADGE_ASSET_VERSION}`;
 const USER_ICON = `${BADGE_ASSETS}/user.svg?v=${BADGE_ASSET_VERSION}`;
@@ -94,6 +95,8 @@ function notifyRpcUpdate() {
 
 export function loadXcordRpc(): Promise<void> {
     return loadPromise ??= (async () => {
+        if (Settings.xcordRpcText === OLD_DEFAULT_RPC_TEXT) Settings.xcordRpcText = DEFAULT_RPC_TEXT;
+
         try {
             const stored = await get(RPC_STATE_KEY) as (RpcState & { active?: boolean; }) | undefined;
             rpcState = stored && typeof stored === "object" ? stored : {};
@@ -151,8 +154,8 @@ function rpcText() {
 }
 
 /**
- * Builds the custom status xCord wants right now: the user's own status, optionally
- * replaced by the RPC text, optionally carrying the invisible marker other xCord
+ * Builds the custom status Vyx wants right now: the user's own status, optionally
+ * replaced by the RPC text, optionally carrying the invisible marker other Vyx
  * clients read to show the user badge. Both features write a single status, so
  * turning one on no longer wipes the other.
  */
@@ -219,7 +222,7 @@ export function syncXcordStatus(): Promise<void> {
 
     syncing = runSync()
         .catch(error => {
-            logger.error("Statut xCord non appliqué", error);
+            logger.error("Statut Vyx non appliqué", error);
         })
         .finally(() => {
             syncing = null;
@@ -264,7 +267,7 @@ export async function loadXcordUserRegistry() {
         knownXcordUsers = new Set(ids);
         await set(USER_REGISTRY_KEY, ids);
     } catch (error) {
-        logger.error("Registre utilisateurs xCord indisponible", error);
+        logger.error("Registre utilisateurs Vyx indisponible", error);
     }
 
     if (!registryLoaded) {
@@ -278,9 +281,9 @@ export function isXcordOwner(userId?: string) {
 }
 
 /**
- * A user runs xCord when they are in the published registry, or when their custom
- * status carries the invisible marker xCord writes for them. The marker is the only
- * text signal that is used: matching "xCord" anywhere in an activity badged people
+ * A user runs Vyx when they are in the published registry, or when their custom
+ * status carries the invisible marker Vyx writes for them. The marker is the only
+ * text signal that is used: matching "Vyx" anywhere in an activity badged people
  * who merely played a game or typed the word.
  */
 export function userHasXcord(userId?: string) {
@@ -294,10 +297,10 @@ export function userHasXcord(userId?: string) {
 
 const ownerBadge: ProfileBadge = {
     id: "xcord-owner",
-    description: "Owner xCord",
-    name: "Owner xCord",
-    detail: "Propriétaire du projet xCord.",
-    infoLabel: "xCord",
+    description: "Owner Vyx",
+    name: "Owner Vyx",
+    detail: "Propriétaire du projet Vyx.",
+    infoLabel: "Vyx",
     rarity: BadgeRarity.MYTHIC,
     iconSrc: OWNER_ICON,
     largeIconSrc: OWNER_ICON,
@@ -307,10 +310,10 @@ const ownerBadge: ProfileBadge = {
 
 const developerBadge: ProfileBadge = {
     id: "xcord-developer",
-    description: "Développeur xCord",
-    name: "Développeur xCord",
-    detail: "Développeur du projet xCord.",
-    infoLabel: "xCord",
+    description: "Développeur Vyx",
+    name: "Développeur Vyx",
+    detail: "Développeur du projet Vyx.",
+    infoLabel: "Vyx",
     rarity: BadgeRarity.MYTHIC,
     iconSrc: DEVELOPER_ICON,
     largeIconSrc: DEVELOPER_ICON,
@@ -327,11 +330,11 @@ function buildXcordIdentityBadges(userId: string): ProfileBadge[] {
         badges.push({
             id: "xcord-user",
             description: active && userId === AuthenticationStore.getId()
-                ? `Utilisateur xCord · RPC : ${text}`
-                : "Utilisateur xCord",
-            name: "Utilisateur xCord",
-            detail: "A installé xCord sur ce compte.",
-            infoLabel: "xCord",
+                ? `Utilisateur Vyx · RPC : ${text}`
+                : "Utilisateur Vyx",
+            name: "Utilisateur Vyx",
+            detail: "A installé Vyx sur ce compte.",
+            infoLabel: "Vyx",
             rarity: BadgeRarity.RARE,
             iconSrc: USER_ICON,
             largeIconSrc: USER_ICON,
@@ -376,7 +379,7 @@ export function getXcordDirectoryBadges(userId?: string, pendingHidden?: unknown
         badge_id: badge.id,
         name: badge.name ?? badge.description ?? badge.id,
         description: badge.detail ?? badge.description ?? badge.name ?? badge.id,
-        info_label: badge.infoLabel ?? "xCord",
+        info_label: badge.infoLabel ?? "Vyx",
         rarity: badge.rarity ?? BadgeRarity.COMMON,
         simple_icon_url: badge.iconSrc!,
         complex_icon_static_url: badge.largeIconSrc ?? badge.iconSrc!,

@@ -11,7 +11,7 @@ import "./xcordUpdater";
 
 import { debounce } from "@shared/debounce";
 import { IpcEvents } from "@shared/IpcEvents";
-import { isSuspiciousUrl, isTrackerUrl, redactSensitive, stripTrackingFromUrl } from "@shared/opsec";
+import { isSuspiciousUrl, isTrackerUrl, redactSensitive, stripTrackingFromUrl, TRACKER_PATTERNS, TRACKING_PARAM_PATTERNS } from "@shared/opsec";
 import { spawn } from "child_process";
 import { app, BrowserView, BrowserWindow, dialog, globalShortcut, ipcMain, type MessageBoxOptions, nativeTheme, screen, type Session, session, shell, systemPreferences, type WebContents, WebContentsView } from "electron";
 import { appendFileSync, existsSync, FSWatcher, mkdirSync, readFileSync, watch, writeFileSync } from "fs";
@@ -61,24 +61,14 @@ function getThemeData(fileName: string) {
 
 ipcMain.handle(IpcEvents.OPEN_QUICKCSS, () => shell.openPath(QUICK_CSS_PATH));
 
-// Repair path only: re-runs the installer already present on this machine (no download,
-// no new installer). The normal update flow is the in-place updater in ./xcordUpdater.
+// Repair path only: opens the installer left next to the installed files (no download).
+// The normal update flow is the in-place updater in ./xcordUpdater.
 ipcMain.handle(IpcEvents.RUN_INSTALLER, () => {
-    const installer = [
-        join(DATA_DIR, "xCordInstaller.exe"),
-        join(DATA_DIR, "update.cmd"),
-        join(DATA_DIR, "install-xcord.cmd")
-    ].find(existsSync);
-    if (!installer) return false;
+    const installer = join(__dirname, "..", "xCord-Setup.exe");
+    if (!existsSync(installer)) return false;
 
-    const isScript = installer.endsWith(".cmd");
-    const child = spawn(installer, isScript ? [] : ["--update", "--silent"], {
-        detached: true,
-        shell: isScript,
-        stdio: "ignore",
-        windowsHide: true
-    });
-    child.on("error", error => console.error("[xCord] Failed to start installer", error));
+    const child = spawn(installer, { detached: true, stdio: "ignore" });
+    child.on("error", error => console.error("[Vyx] Failed to start installer", error));
     child.unref();
     return true;
 });
@@ -88,7 +78,7 @@ async function confirmExternalUrl(url: string, parent?: BrowserWindow) {
 
     const options: MessageBoxOptions = {
         type: "warning",
-        title: "xCord OpSec",
+        title: "Vyx OpSec",
         message: "Lien suspect",
         detail: `${redactSensitive(url)}\n\nCe lien peut être une tentative de phishing ou de suivi.`,
         buttons: ["Annuler", "Ouvrir quand même"],
@@ -118,7 +108,7 @@ async function openExternalChecked(url: string, parent?: BrowserWindow) {
     if (parent?.isDestroyed()) return;
 
     await shell.openExternal(url)
-        .catch(err => console.error("[xCord] Failed to open external link", url, err));
+        .catch(err => console.error("[Vyx] Failed to open external link", url, err));
 }
 
 ipcMain.handle(IpcEvents.OPEN_EXTERNAL, async (_, url) => {
@@ -133,22 +123,24 @@ function installNoTracking(target: Session) {
     if (trackedSessions.has(target)) return;
     trackedSessions.add(target);
 
-    target.webRequest.onBeforeRequest({ urls: ["*://*/*"] }, details => {
+    // Electron only reads the answer given to callback: without it, the request waits forever.
+    // Precise addresses: a filter for all of them would make every request wait for the main process.
+    target.webRequest.onBeforeRequest({ urls: [...TRACKER_PATTERNS, ...TRACKING_PARAM_PATTERNS] }, (details, callback) => {
         if (details.resourceType === "mainFrame") {
             const clean = stripTrackingFromUrl(details.url);
-            if (clean !== details.url) return { redirectURL: clean };
+            if (clean !== details.url) return callback({ redirectURL: clean });
         }
 
-        if (!isTrackerUrl(details.url)) return;
+        if (!isTrackerUrl(details.url)) return callback({});
 
         if (!loggedTrackers.has(details.url) && loggedTrackers.size < LOG_LIMIT) {
             loggedTrackers.add(details.url);
-            console.info("[xCord:NoTrack] blocked", details.url);
+            console.info("[Vyx:NoTrack] blocked", details.url);
         }
-        return { cancel: true };
+        callback({ cancel: true });
     });
 
-    target.webRequest.onBeforeSendHeaders({ urls: ["*://*/*"] }, (details, callback) => {
+    target.webRequest.onBeforeSendHeaders({ urls: TRACKER_PATTERNS }, (details, callback) => {
         if (!isTrackerUrl(details.url)) return callback({ requestHeaders: details.requestHeaders });
 
         for (const header of Object.keys(details.requestHeaders)) {
@@ -183,7 +175,7 @@ function logWeb(message: string) {
     try {
         appendFileSync(XCORD_WEB_LOG, `${new Date().toISOString()} ${message}\n`, "utf8");
     } catch (error) {
-        console.error("[xCord] Web log failed", error);
+        console.error("[Vyx] Web log failed", error);
     }
 }
 
@@ -246,7 +238,7 @@ function wire() {
         back.disabled = !state.canGoBack;
         forward.disabled = !state.canGoForward;
         document.body.classList.toggle("loading", state.loading);
-        document.title = state.title ? state.title + " — xCord Web" : "xCord Web";
+        document.title = state.title ? state.title + " — Vyx Web" : "Vyx Web";
         if (state.focusUrl) { url.focus(); url.select(); }
     });
 
@@ -261,7 +253,7 @@ const XCORD_WEB_TOOLBAR = `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>xCord Web</title>
+<title>Vyx Web</title>
 <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; overflow: hidden; background: #1e1f22; color: #dbdee1;
@@ -293,9 +285,13 @@ const XCORD_WEB_TOOLBAR = `<!doctype html>
 </head>
 <body>
 <div id="bar">
-    <svg id="mark" viewBox="0 0 24 24" role="img" aria-label="xCord">
-        <path d="M8 3h8a5 5 0 0 1 5 5v13H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5Z" fill="#000"/>
-        <path d="m8.9 8.9 6.2 6.2M15.1 8.9l-6.2 6.2" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <svg id="mark" viewBox="0 0 100 100" role="img" aria-label="Vyx">
+        <path d="M27 0H73A27 27 0 0 1 100 27V100H27A27 27 0 0 1 0 73V27A27 27 0 0 1 27 0Z" fill="#000"/>
+        <g transform="translate(17 17) scale(.66)">
+            <path d="M9.91,17.31Q8,15 11,15L31,15Q34,15 35.91,17.31L48.09,32Q50,34.31 51.91,32L64.09,17.31Q66,15 69,15L89,15Q92,15 90.09,17.31L51.91,63.38Q50,65.69 48.09,63.38Z" fill="#fff"/>
+            <path d="M31.59,56.53Q33.5,54.22 35.41,56.53L44.59,67.6Q46.5,69.91 44.59,72.22L35.91,82.69Q34,85 31,85L11,85Q8,85 9.91,82.69Z" fill="#fff" fill-opacity=".68"/>
+            <path d="M90.09,82.69Q92,85 89,85L69,85Q66,85 64.09,82.69L55.41,72.22Q53.5,69.91 55.41,67.6L64.59,56.53Q66.5,54.22 68.41,56.53Z" fill="#fff" fill-opacity=".4"/>
+        </g>
     </svg>
     <div class="nav">
         <button id="back" title="Retour" disabled><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -381,7 +377,7 @@ code{display:block;margin-top:12px;color:#949ba4;font-size:12px;word-break:break
 }
 
 /**
- * xCord Web: one window holding its own toolbar, with the site in a child view below it.
+ * Vyx Web: one window holding its own toolbar, with the site in a child view below it.
  * The toolbar is a real file driven entirely from its preload, and the window runs in its
  * own session, so nothing Discord does to the default session can make it inert.
  */
@@ -396,11 +392,11 @@ const openXcordWeb = (initialUrl = XCORD_WEB_HOME) => {
         openXcordWebWindow(initialUrl);
     } catch (error) {
         logWeb(`FATAL ${String(error)}`);
-        console.error("[xCord] xCord Web failed to open", error);
+        console.error("[Vyx] Vyx Web failed to open", error);
         void dialog.showMessageBox({
             type: "error",
-            title: "xCord Web",
-            message: "xCord Web n'a pas pu s'ouvrir.",
+            title: "Vyx Web",
+            message: "Vyx Web n'a pas pu s'ouvrir.",
             detail: `${String(error)}\n\nDétails dans ${XCORD_WEB_LOG}`
         });
     }
@@ -415,7 +411,7 @@ function openXcordWebWindow(initialUrl: string) {
     logWeb(`open ${initialUrl} (WebContentsView=${typeof WebContentsView === "function"})`);
 
     const win = new BrowserWindow({
-        title: "xCord Web",
+        title: "Vyx Web",
         x: area.x + Math.round((area.width - width) / 2),
         y: area.y + Math.round((area.height - height) / 2),
         width,
@@ -595,8 +591,6 @@ app.whenReady().then(() => {
     globalShortcut.register("Control+Alt+W", () => openXcordWeb());
 });
 
-ipcMain.handle(IpcEvents.OPEN_DISCORD_WEB, () => openXcordWeb());
-
 ipcMain.handle(IpcEvents.GET_QUICK_CSS, () => readCss());
 ipcMain.handle(IpcEvents.SET_QUICK_CSS, (_, css) =>
     writeFileSync(QUICK_CSS_PATH, css)
@@ -662,7 +656,7 @@ ipcMain.on(IpcEvents.GET_MONACO_THEME, e => {
 });
 
 ipcMain.handle(IpcEvents.OPEN_MONACO_EDITOR, async () => {
-    const title = "xCord QuickCSS Editor";
+    const title = "Vyx QuickCSS Editor";
     const existingWindow = BrowserWindow.getAllWindows().find(w => w.title === title);
     if (existingWindow && !existingWindow.isDestroyed()) {
         existingWindow.focus();

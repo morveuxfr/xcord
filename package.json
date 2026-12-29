@@ -2,7 +2,7 @@
     "name": "xcord",
     "version": "1.15.19",
     "private": true,
-    "description": "xCord, a minimal Discord client mod",
+    "description": "Vyx, a minimal Discord client mod",
     "homepage": "https://github.com/morveuxfr/xcord#readme",
     "bugs": {
         "url": "https://github.com/morveuxfr/xcord/issues"

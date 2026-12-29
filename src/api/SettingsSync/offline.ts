@@ -10,7 +10,7 @@ import { chooseFile, saveFile } from "@utils/web";
 import { moment, showToast } from "@webpack/common";
 
 const toastSuccess = () =>
-    showToast({ text: "Réglages importés. Redémarre xCord pour les appliquer.", variant: "success" });
+    showToast({ text: "Réglages importés. Redémarre Vyx pour les appliquer.", variant: "success" });
 
 const toastFailure = (err: any) =>
     showToast({ text: `Import impossible : ${String(err)}`, variant: "critical" });
@@ -48,7 +48,7 @@ export async function importSettings(data: string) {
         await VencordNative.settings.set(parsed.settings);
         await VencordNative.quickCss.set(parsed.quickCss);
     } else
-        throw new Error("Invalid Settings. Is this even a xCord Settings file?");
+        throw new Error("Invalid Settings. Is this even a Vyx Settings file?");
 }
 
 export async function exportSettings({ minify }: { minify?: boolean; } = {}) {
@@ -73,7 +73,7 @@ export async function uploadSettingsBackup(showToast = true): Promise<void> {
     if (IS_DISCORD_DESKTOP) {
         const [file] = await DiscordNative.fileManager.openFiles({
             filters: [
-                { name: "xCord Settings Backup", extensions: ["json"] },
+                { name: "Vyx Settings Backup", extensions: ["json"] },
                 { name: "all", extensions: ["*"] }
             ]
         });

@@ -8,6 +8,7 @@ import { AccountPanel } from "@api/AccountPanel";
 import { BadgePosition } from "@api/Badges";
 import { addChatBarButton, ChatBarButton } from "@api/ChatButtons";
 import { recordConnection } from "@api/LastConnection";
+import { useNews } from "@api/News";
 import { showNotification } from "@api/Notifications";
 import { insertQuickReply } from "@api/QuickReplies";
 import { Settings, SettingsStore, useSettings } from "@api/Settings";
@@ -16,6 +17,7 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { BackupRestoreIcon, NotesIcon, PaintbrushIcon, UpdaterIcon } from "@components/Icons";
 import { BackupAndRestoreTab, MaintenanceTab, PluginsTab, ThemesTab, ToolsTab, XCordTab } from "@components/settings/tabs";
 import InboxDashboard from "@components/xcord/Inbox";
+import NewsScreen from "@components/xcord/News";
 import { useOpenInbox } from "@components/xcord/Screen";
 import { openXcordPage } from "@components/xcord/ui";
 import { XCordLogo } from "@components/XCordLogo";
@@ -42,7 +44,7 @@ function addCorePatch(patch: any) {
     patches.push({ ...patch, replacement, plugin: "xCordCore" });
 }
 
-const noTrackLogger = new Logger("xCord:NoTrack", "#666666");
+const noTrackLogger = new Logger("Vyx:NoTrack", "#666666");
 let xcordFluxDispatcher: any;
 let badgeCustomizationStore: any;
 
@@ -60,7 +62,7 @@ waitFor(["dispatch", "subscribe"], dispatcher => {
 registerXcordIdentityBadges();
 
 // Les tâches non critiques sont différées après le démarrage de Discord :
-// l'interface s'affiche vite, puis xCord fait son travail d'arrière-plan.
+// l'interface s'affiche vite, puis Vyx fait son travail d'arrière-plan.
 setTimeout(() => void recordConnection(), 2500);
 setTimeout(() => void loadXcordUserRegistry(), 4500);
 
@@ -97,7 +99,7 @@ async function syncStatusWithRetry() {
             return;
         } catch (error) {
             if (attempt === 4) {
-                noTrackLogger.error("Statut xCord non appliqué", error);
+                noTrackLogger.error("Statut Vyx non appliqué", error);
                 return;
             }
             await new Promise(resolve => setTimeout(resolve, 2000));
@@ -105,7 +107,7 @@ async function syncStatusWithRetry() {
     }
 }
 
-// Only once connected, and only if the user asked for it: xCord never touches the status on its own.
+// Only once connected, and only if the user asked for it: Vyx never touches the status on its own.
 void onceReady.then(() => setTimeout(() => void loadXcordRpc().then(() => {
     if (Settings.xcordRpcEnabled || Settings.xcordStatusBadge) void syncStatusWithRetry();
 }), 5500));
@@ -121,7 +123,7 @@ function xcordAnalyticsTrackingStoreMaker() {
         requestDrain() { }
 
         async submitEventsImmediately(): Promise<never> {
-            const body = { message: "Analytics tracking is disabled by xCord", code: 0 };
+            const body = { message: "Analytics tracking is disabled by Vyx", code: 0 };
             throw {
                 ok: false,
                 status: 500,
@@ -165,7 +167,7 @@ function disableXcordSentry() {
             noTrackLogger.info("Sentry désactivé");
             Reflect.deleteProperty(Function.prototype, "d");
             Reflect.deleteProperty(window, "DiscordSentry");
-            throw new Error("Sentry disabled by xCord");
+            throw new Error("Sentry disabled by Vyx");
         }
     });
 
@@ -188,7 +190,7 @@ function installRendererNoTrack() {
     const nativeFetch = w.fetch.bind(w);
     w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
         const url = input instanceof Request ? input.url : String(input);
-        if (isTrackerUrl(url)) return Promise.reject(new TypeError("Bloqué par xCord:NoTrack"));
+        if (isTrackerUrl(url)) return Promise.reject(new TypeError("Bloqué par Vyx:NoTrack"));
         return nativeFetch(input, init);
     };
 
@@ -223,23 +225,34 @@ try {
 
 const HeaderBarIcon = findComponentByCodeLazy(".HEADER_BAR_BADGE_BOTTOM,", 'position:"bottom"');
 
-function WebIcon() {
+function NewsIcon({ unread }: { unread: boolean; }) {
     return (
-        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" className="xcord-web-icon">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z" stroke="currentColor" strokeWidth="1.8" />
+        <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="xcord-news-icon" aria-hidden="true">
+            <path d="M3.5 10v4A1.5 1.5 0 0 0 5 15.5h3l8.5 4v-15l-8.5 4H5A1.5 1.5 0 0 0 3.5 10Z" />
+            <path d="M8 15.5v3.7a1.3 1.3 0 0 0 1.3 1.3h1.2M20.5 9.5v5" strokeOpacity=".5" />
+            {unread && <circle cx="19" cy="5" r="4.5" fill="var(--status-danger, #da373c)" stroke="none" />}
         </svg>
     );
 }
 
-function WebButton() {
+function NewsButton() {
+    const [open, setOpen] = useState(false);
+    const { items, read } = useNews();
+    const unread = items.some(item => !read.includes(item.id));
     return (
-        <HeaderBarIcon
-            className="xcord-web-btn"
-            onClick={() => void VencordNative.native.openDiscordWeb()}
-            tooltip="Ouvrir dans le navigateur"
-            icon={() => <WebIcon />}
-        />
+        <>
+            <HeaderBarIcon
+                className="xcord-news-btn"
+                onClick={() => setOpen(true)}
+                tooltip={unread ? "Nouvelle annonce" : "Annonces"}
+                icon={() => <NewsIcon unread={unread} />}
+            />
+            {open && (
+                <ErrorBoundary noop>
+                    <NewsScreen onClose={() => setOpen(false)} />
+                </ErrorBoundary>
+            )}
+        </>
     );
 }
 
@@ -264,7 +277,7 @@ function InboxButton() {
             <HeaderBarIcon
                 className="xcord-inbox-btn"
                 onClick={() => setOpen(true)}
-                tooltip="Inbox xCord"
+                tooltip="Inbox Vyx"
                 icon={() => <InboxIcon />}
             />
             {open && (
@@ -334,7 +347,7 @@ function showDeleteProgress(total: number) {
     const head = document.createElement("div");
     head.className = "xcord-delete-progress-head";
     const title = document.createElement("span");
-    title.textContent = "Suppression xCord...";
+    title.textContent = "Suppression Vyx...";
     head.append(title);
 
     const count = document.createElement("div");
@@ -358,7 +371,7 @@ function updateDeleteProgress(deleted: number, total: number, active = true) {
     const count = xcordProgressRoot.querySelector(".xcord-delete-progress-count");
     const fill = xcordProgressRoot.querySelector(".xcord-delete-progress-track > div") as HTMLDivElement | null;
 
-    if (title) title.textContent = active ? "Suppression xCord..." : "Suppression terminée";
+    if (title) title.textContent = active ? "Suppression Vyx..." : "Suppression terminée";
     if (count) count.textContent = `${deleted} / ${total} message(s)`;
     if (fill) fill.style.width = `${total ? deleted / total * 100 : 0}%`;
 
@@ -380,7 +393,7 @@ function updateDeleteProgress(deleted: number, total: number, active = true) {
 
 async function opsecNotify(body: string) {
     void showNotification({
-        title: "xCord OpSec",
+        title: "Vyx OpSec",
         body: redactSensitive(body),
         color: "var(--background-brand)"
     });
@@ -606,7 +619,7 @@ function XCordPluginButton(props: any) {
             setStatus(`${deleted}/${ownMessages.length} message(s) supprimé(s).`);
             void opsecNotify(`${deleted}/${ownMessages.length} message(s) supprimé(s). Le reste est masqué localement.`);
         } catch (error) {
-            console.error("[xCord] Failed to delete messages", error);
+            console.error("[Vyx] Failed to delete messages", error);
             updateDeleteProgress(0, ownMessages.length, false);
             setStatus("Suppression interrompue.");
             void opsecNotify("Suppression interrompue.");
@@ -630,7 +643,7 @@ function XCordPluginButton(props: any) {
     return (
         <>
             <div className="xcord-plugin-wrap" ref={wrapRef}>
-                <ChatBarButton tooltip="Outils xCord" onClick={toggleMenu}>
+                <ChatBarButton tooltip="Outils Vyx" onClick={toggleMenu}>
                     <PluginIcon />
                 </ChatBarButton>
             </div>
@@ -658,7 +671,7 @@ function XCordPluginButton(props: any) {
                         </button>
                     </>}
 
-                    <div className="xcord-plugin-menu-title">xCord</div>
+                    <div className="xcord-plugin-menu-title">Vyx</div>
                     {XCORD_QUICK_PLUGINS.map(({ name, label }) => {
                         const enabled = isPluginEnabled(name);
                         return (
@@ -703,8 +716,8 @@ function TrailingWrapper({ children }: React.PropsWithChildren) {
     return (
         <>
             {children}
-            <ErrorBoundary key="xcord-web" noop>
-                <WebButton />
+            <ErrorBoundary key="xcord-news" noop>
+                <NewsButton />
             </ErrorBoundary>
             <ErrorBoundary key="xcord-widgets" noop>
                 <WidgetsButton Button={HeaderBarIcon} />
@@ -791,7 +804,7 @@ function buildLayout(originalLayoutBuilder: SettingsLayoutBuilder) {
     const section: SettingsLayoutNode = {
         key: "vencord_section",
         type: LayoutTypes.SECTION,
-        useTitle: () => "xCord",
+        useTitle: () => "Vyx",
         buildLayout: () => entries
     };
 
@@ -801,7 +814,7 @@ function buildLayout(originalLayoutBuilder: SettingsLayoutBuilder) {
 }
 
 function getInfoRows() {
-    const rows = [`xCord ${gitHash}`];
+    const rows = [`Vyx ${gitHash}`];
     const electronVersion = VencordNative.native.getVersions().electron;
     const chromiumVersion = VencordNative.native.getVersions().chrome;
 
@@ -856,7 +869,21 @@ function getDirectoryBadge(badgeId: unknown, userId?: string) {
     };
 }
 
+const SHORTCUTS = new Set(["friends", "nitro-tab-group", "discord-shop", "quests"]);
+
+/** Puts these lines of the DM list in a single one, before Discord counts the lines to compute heights. */
+function groupShortcuts(children: React.ReactElement[]) {
+    const isShortcut = (child: React.ReactElement) => SHORTCUTS.has(String(child.key));
+    const index = children.findIndex(isShortcut);
+    if (index === -1) return children;
+
+    const lines = children.filter(child => !isShortcut(child));
+    lines.splice(index, 0, <div key="xcord-shortcuts" className="xcord-shortcuts">{children.filter(isShortcut)}</div>);
+    return lines;
+}
+
 const xCordCore = {
+    groupShortcuts,
     AccountPanel,
     buildLayout,
     getInfoString,
@@ -954,6 +981,14 @@ addCorePatch({
     replacement: {
         match: /decorators:(\i\.isSystemDM\(\)\?.+?:null)/,
         replace: "decorators:[Vencord.Api.MemberListDecorators.__getDecorators(arguments[0],'dm'),$1]"
+    }
+});
+
+addCorePatch({
+    find: '"dm-quick-launcher"===',
+    replacement: {
+        match: /(?<=let \i=)(\i\.filter\(\i=>null!=\i&&!1!==\i\))(?=,\i=\i\.length;return\{preRenderedChildren)/,
+        replace: "window.xCordCore.groupShortcuts($1)"
     }
 });
 

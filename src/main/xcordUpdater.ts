@@ -83,7 +83,7 @@ let applying: Promise<XcordUpdateResult> | null = null;
 const isSupported = Boolean(BOOT_VERSION);
 
 function log(...args: unknown[]) {
-    console.log("[xCord:Updater]", ...args);
+    console.log("[Vyx:Updater]", ...args);
 }
 
 function revision(version: string) {
@@ -101,7 +101,7 @@ function cacheBust(url: string) {
 
 const REQUEST_INIT: RequestInit = {
     cache: "no-store",
-    headers: { "User-Agent": "xCord-Updater" }
+    headers: { "User-Agent": "Vyx-Updater" }
 };
 
 function download(name: string) {

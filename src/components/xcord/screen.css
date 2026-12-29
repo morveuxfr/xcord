@@ -1,4 +1,4 @@
-/* Shared look of the xCord windows (the Inbox): same surfaces, radii and
+/* Shared look of the Vyx windows (the Inbox): same surfaces, radii and
    sidebar as Discord's own settings window. */
 
 @keyframes xc-in {
@@ -200,7 +200,7 @@
     background: var(--card-background-default);
 }
 
-/* One field style for every xCord input */
+/* One field style for every Vyx input */
 .xc-input {
     box-sizing: border-box;
     width: 100%;
@@ -318,6 +318,28 @@ textarea.xc-input { resize: vertical; font-family: var(--font-code); font-size: 
     border-radius: 50%;
     background: var(--background-brand);
 }
+
+.xn-card > .xi-title {
+    margin: 0;
+    color: var(--text-strong);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.xn-body {
+    margin-top: 8px;
+    color: var(--text-default);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: break-spaces;
+    user-select: text;
+}
+
+.xn-body ul,
+.xn-body ol { margin: 4px 0; padding-left: 20px; }
+.xn-body ul { list-style: disc; }
+.xn-body ol { list-style: decimal; }
 
 .xi-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 

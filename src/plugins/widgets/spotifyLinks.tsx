@@ -6,7 +6,7 @@
 
 import { addMessageAccessory, removeMessageAccessory } from "@api/MessageAccessories";
 import type { Message } from "@vencord/discord-types";
-import { showToast, SpotifyStore, useState, useStateFromStores } from "@webpack/common";
+import { showToast, SpotifyStore, useLayoutEffect, useRef, useState, useStateFromStores } from "@webpack/common";
 
 import { Icon, SPOTIFY, spotify } from "../spotifyPlayer";
 import { definePlugin } from "../types";
@@ -24,8 +24,18 @@ function LinkCard({ message }: { message?: Message; }) {
     const [busy, setBusy] = useState(false);
     const premium = useStateFromStores([SpotifyStore], () => !!SpotifyStore.getActiveSocketAndDevice()?.socket.isPremium);
     const link = parseSpotifyLink(message?.content);
+    const card = useRef<HTMLDivElement>(null);
     // Without Premium the buttons would do nothing: Discord's own preview stays.
-    if (!link || !premium) return null;
+    const shown = !!link && premium;
+
+    // Marks the parent to hide Discord's preview: a :has() rule would be checked on the whole page at every change.
+    useLayoutEffect(() => {
+        const parent = card.current?.parentElement;
+        parent?.setAttribute("data-xcord-splink", "");
+        return () => parent?.removeAttribute("data-xcord-splink");
+    }, [shown]);
+
+    if (!link || !shown) return null;
 
     const embed: any = message!.embeds?.find((entry: any) => entry.url?.includes(link.id));
     const uri = `spotify:${link.kind}:${link.id}`;
@@ -38,7 +48,7 @@ function LinkCard({ message }: { message?: Message; }) {
     };
 
     return (
-        <div className="xcord-splink">
+        <div className="xcord-splink" ref={card}>
             {cover ? <img src={cover} alt="" /> : <span className="xcord-splink-logo"><Icon d={SPOTIFY} size={24} /></span>}
             <div>
                 <strong>{embed?.rawTitle || `${KINDS[link.kind]} Spotify`}</strong>

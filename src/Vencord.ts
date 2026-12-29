@@ -72,7 +72,7 @@ async function runUpdateCheck() {
             await update();
             if (Settings.autoUpdateNotification) {
                 notify({
-                    title: "xCord has been updated!",
+                    title: "Vyx has been updated!",
                     body: "Click here to restart",
                     onClick: relaunch
                 });
@@ -81,7 +81,7 @@ async function runUpdateCheck() {
         }
 
         notify({
-            title: "A xCord update is available!",
+            title: "A Vyx update is available!",
             body: "Click here to view the update",
             onClick: () => openSettingsTabModal(UpdaterTab!)
         });

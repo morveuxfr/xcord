@@ -17,7 +17,7 @@ import { formatClock, Icon, Icons, useNow, Widget } from "./shared";
 const NAME = "GameCard";
 const PLAYING = 0;
 
-// Phoenix is a web page and cannot see running games: another open Discord tells it.
+// The game can also run on another PC: Discord tells it through the other sessions.
 function currentGame(): Activity | null {
     const sessions = Object.values(SessionsStore.getSessions?.() ?? {}) as Array<{ activities?: Activity[]; }>;
     const all = [...SelfPresenceStore.getActivities(), ...sessions.flatMap(session => session.activities ?? [])];
@@ -64,7 +64,7 @@ function Card() {
 export default definePlugin({
     name: NAME,
     title: "Partie en cours",
-    description: "Le jeu lancé et le temps de jeu, avec un bouton pour ton profil « Jeu » s'il existe. Dans Phoenix, il faut aussi que Discord soit ouvert à côté pour détecter le jeu.",
+    description: "Le jeu lancé et le temps de jeu, avec un bouton pour ton profil « Jeu » s'il existe.",
     category: "widgets",
     enabledByDefault: true,
 

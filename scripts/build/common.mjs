@@ -155,7 +155,7 @@ export const makeAllPackagesExternalPlugin = {
     }
 };
 
-// xCord runs without plugins. Sources remain for reference but are never registered.
+// Vyx runs without plugins. Sources remain for reference but are never registered.
 /** @type {Set<string>} */
 const XCORD_PLUGINS = new Set();
 

@@ -18,7 +18,9 @@ import biggerAvatars from "./biggerAvatars";
 import clearUrls from "./clearUrls";
 import commandPalette from "./commandPalette";
 import contextMenuApi from "./contextMenuApi";
+import doubleClick from "./doubleClick";
 import focusMode from "./focusMode";
+import glass from "./glass";
 import imageZoom from "./imageZoom";
 import keywordRadar from "./keywordRadar";
 import messageLogger from "./messageLogger";
@@ -51,7 +53,7 @@ import voiceCard from "./widgets/voiceCard";
 
 export * from "./types";
 
-const logger = new Logger("xCord:Plugins", "#5865f2");
+const logger = new Logger("Vyx:Plugins", "#5865f2");
 
 const definitions: PluginDefinition[] = [
     contextMenuApi,
@@ -59,6 +61,7 @@ const definitions: PluginDefinition[] = [
     viewRaw,
     biggerAvatars,
     userNotes,
+    doubleClick,
     messageLogger,
     clearUrls,
     keywordRadar,
@@ -73,6 +76,7 @@ const definitions: PluginDefinition[] = [
     pinDms,
     autoBlur,
     wallpaper,
+    glass,
     accentColor,
     focusMode,
     dmSidePanel,
@@ -90,7 +94,8 @@ const definitions: PluginDefinition[] = [
     spotifyLinks,
     readingBar,
     commandPalette,
-    appPresence
+    // The official client already is the application.
+    ...IS_WEB ? [appPresence] : []
 ];
 
 export const plugins: Record<string, PluginDefinition> = Object.fromEntries(

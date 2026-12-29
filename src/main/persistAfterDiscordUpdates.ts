@@ -57,12 +57,12 @@ function patchLatest() {
 
         if (!existsSync(oldVencordAsar) || !existsSync(newAppAsar) || existsSync(newAppAsarBackup)) return;
 
-        console.info(`[xCord] Detected Host Update (${currentVersion} -> ${latestVersion}). Repatching...`);
+        console.info(`[Vyx] Detected Host Update (${currentVersion} -> ${latestVersion}). Repatching...`);
 
         renameSync(newAppAsar, newAppAsarBackup);
         copyFileSync(oldVencordAsar, newAppAsar);
     } catch (err) {
-        console.error("[xCord] Failed to repatch latest host update", err);
+        console.error("[Vyx] Failed to repatch latest host update", err);
     }
 }
 

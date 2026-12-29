@@ -13,7 +13,7 @@ import { createSignal, Icons } from "./shared";
 
 const NAME = "NotesCard";
 const KEY = "xcord-notepad";
-const logger = new Logger("xCord:Notes", "#5865f2");
+const logger = new Logger("Vyx:Notes", "#5865f2");
 
 /** null until the saved text is there, so typing early cannot erase it. */
 const text = createSignal<string | null>(null);

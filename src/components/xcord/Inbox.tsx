@@ -69,7 +69,7 @@ const FAVORITES_KEY = "xcord-inbox-favorites";
 const READ_KEY = "xcord-inbox-read";
 const HISTORY_KEY = "xcord-inbox-history";
 
-const logger = new Logger("xCord:Inbox", "#5865f2");
+const logger = new Logger("Vyx:Inbox", "#5865f2");
 
 const CATEGORIES: Array<{ id: Category; label: string; }> = [
     { id: "all", label: "Tout" },
@@ -412,7 +412,7 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
         if (channelId) {
             const messageId = item.messageId ?? safe(() => ReadStateStore?.lastMessageId?.(channelId) as string | undefined, undefined);
             safe(() => {
-                AckActions.I_(channelId, "xCord Inbox", false, false, messageId);
+                AckActions.I_(channelId, "Vyx Inbox", false, false, messageId);
                 return true;
             }, false);
         }
@@ -426,7 +426,7 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
         for (const channelId of channels) {
             const messageId = safe(() => ReadStateStore?.lastMessageId?.(channelId!) as string | undefined, undefined);
             safe(() => {
-                AckActions.I_(channelId!, "xCord Inbox", false, false, messageId);
+                AckActions.I_(channelId!, "Vyx Inbox", false, false, messageId);
                 return true;
             }, false);
         }
@@ -505,7 +505,7 @@ function InboxDashboard({ onClose }: { onClose(): void; }) {
 
         if (item.userId) {
             safe(() => {
-                PrivateChannelActions.openPrivateChannel({ recipientIds: [item.userId], location: "xCord Inbox" });
+                PrivateChannelActions.openPrivateChannel({ recipientIds: [item.userId], location: "Vyx Inbox" });
                 return true;
             }, false);
             return;

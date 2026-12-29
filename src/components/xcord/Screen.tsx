@@ -38,7 +38,7 @@ export function useOpenInbox(open: () => void) {
     }, []);
 }
 
-/** A full-size xCord window: sidebar, header and content. */
+/** A full-size Vyx window: sidebar, header and content. */
 export function Screen<T extends string>(props: PropsWithChildren<ScreenProps<T>>) {
     const { name, subtitle, tabs, tab, onTab, foot, actions, toast, onDismissToast, onClose, children } = props;
 

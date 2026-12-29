@@ -61,14 +61,14 @@ function createXcordMenuItems(): MenuItemConstructorOptions[] {
         { type: "separator" },
         {
             id: "xcord",
-            label: "xCord",
+            label: "Vyx",
             submenu: [
                 {
-                    label: "À propos de xCord",
+                    label: "À propos de Vyx",
                     click: () => openAboutWindow()
                 },
                 {
-                    label: "Mettre à jour xCord",
+                    label: "Mettre à jour Vyx",
                     async click(_item, window) {
                         if (isUpdating) return;
                         isUpdating = true;
@@ -76,10 +76,10 @@ function createXcordMenuItems(): MenuItemConstructorOptions[] {
                         try {
                             const status = await checkXcordUpdate();
                             if (status.error && !status.available) {
-                                return notify(window, "Mise à jour xCord", status.error);
+                                return notify(window, "Mise à jour Vyx", status.error);
                             }
                             if (!status.available && !status.restartRequired) {
-                                return notify(window, "Aucune mise à jour", "xCord est déjà à jour.");
+                                return notify(window, "Aucune mise à jour", "Vyx est déjà à jour.");
                             }
 
                             if (status.available) {
@@ -89,7 +89,7 @@ function createXcordMenuItems(): MenuItemConstructorOptions[] {
                                 }
                             }
 
-                            await notify(window, "Mise à jour installée", "xCord redémarre pour appliquer la mise à jour.");
+                            await notify(window, "Mise à jour installée", "Vyx redémarre pour appliquer la mise à jour.");
                             app.relaunch();
                             app.exit();
                         } catch (error) {

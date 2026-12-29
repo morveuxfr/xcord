@@ -44,7 +44,7 @@ const [id, title, body, url, buttonText] = args;
 
 if (args[0] === "clear") {
     save([]);
-    console.log(`[xCord] Messages cleared in ${OUTPUT}`);
+    console.log(`[Vyx] Messages cleared in ${OUTPUT}`);
     process.exit(0);
 }
 
@@ -76,5 +76,5 @@ const messages = load().filter(message => message.id !== id);
 messages.push(announcement);
 save(messages);
 
-console.log(`[xCord] Message "${id}" written to ${OUTPUT}`);
-console.log("[xCord] Host this file on HTTPS and point xCord > Messages to its URL.");
+console.log(`[Vyx] Message "${id}" written to ${OUTPUT}`);
+console.log("[Vyx] Host this file on HTTPS and point Vyx > Messages to its URL.");

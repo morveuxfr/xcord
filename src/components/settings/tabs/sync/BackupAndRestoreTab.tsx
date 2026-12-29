@@ -48,7 +48,7 @@ function CopiesSection() {
         await restoreCopy(copy);
         promptToRestart(IS_WEB ? "reload" : "relaunch", {
             title: "Réglages restaurés",
-            subtitle: "Redémarre xCord pour les appliquer.",
+            subtitle: "Redémarre Vyx pour les appliquer.",
             confirmText: "Redémarrer",
             cancelText: "Plus tard"
         });
@@ -57,7 +57,7 @@ function CopiesSection() {
     return (
         <Section
             title="Copies automatiques"
-            description="Les 7 dernières copies restent dans xCord, sur ce PC. Pour changer de PC ou réinstaller, exporte un fichier."
+            description="Les 7 dernières copies restent dans Vyx, sur ce PC. Pour changer de PC ou réinstaller, exporte un fichier."
             actions={<Button size="small" variant="secondary" onClick={() => run(create)}>Copier maintenant</Button>}
         >
             <Rows>

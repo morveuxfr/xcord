@@ -152,7 +152,7 @@ function VencordSettings() {
                 : (
                     <SpecialCard
                         title="Support the Project"
-                        description="Please consider supporting the development of xCord by donating!"
+                        description="Please consider supporting the development of Vyx by donating!"
                         cardImage={donateImage}
                         backgroundImage={DONOR_BACKGROUND_IMAGE}
                         backgroundColor="#c3a3ce"
@@ -222,4 +222,4 @@ function VencordSettings() {
     );
 }
 
-export default wrapTab(VencordSettings, "xCord Settings");
+export default wrapTab(VencordSettings, "Vyx Settings");

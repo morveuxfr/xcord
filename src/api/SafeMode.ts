@@ -8,7 +8,7 @@
 const storage = window.sessionStorage;
 const KEY = "xcord-safe-mode";
 
-/** This page was loaded without plugins, themes or custom CSS. Lasts until xCord is closed. */
+/** This page was loaded without plugins, themes or custom CSS. Lasts until Vyx is closed. */
 export const isSafeMode = storage?.getItem(KEY) === "1";
 
 export function setSafeMode(on: boolean) {

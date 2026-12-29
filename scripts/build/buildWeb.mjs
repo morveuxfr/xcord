@@ -125,7 +125,7 @@ async function buildExtension(target, files) {
     const monacoFiles = await loadDir("node_modules/@vencord/monaco-editor/dist", "vendor/monaco");
     const monacoIndex = Object.keys(monacoFiles).find(f => f.endsWith("index.html"));
     if (monacoIndex)
-        monacoFiles[monacoIndex] = Buffer.from(monacoFiles[monacoIndex].toString("utf8").replaceAll("Vencord QuickCSS Editor", "xCord QuickCSS Editor"));
+        monacoFiles[monacoIndex] = Buffer.from(monacoFiles[monacoIndex].toString("utf8").replaceAll("Vencord QuickCSS Editor", "Vyx QuickCSS Editor"));
 
     const entries = {
         "dist/xCord.js": await readFile("dist/extension.js"),

@@ -83,7 +83,7 @@ export async function installExt(id: string) {
 
         const buf = await fetchBuffer(url, {
             headers: {
-                "User-Agent": `Electron ${process.versions.electron} ~ xCord (https://github.com/morveuxfr/xcord)`
+                "User-Agent": `Electron ${process.versions.electron} ~ Vyx (https://github.com/morveuxfr/xcord)`
             }
         });
 

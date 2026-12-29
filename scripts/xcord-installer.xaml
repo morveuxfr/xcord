@@ -1,0 +1,144 @@
+<!-- The window of the installer. Embedded by scripts/buildInstaller.mjs, driven by SetupWindow in xcord-installer.cs. -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#17181A" TextElement.Foreground="#F4F4F5" TextElement.FontFamily="Segoe UI Variable Display, Segoe UI"
+      UseLayoutRounding="True">
+    <Grid.Resources>
+        <Style x:Key="Focus">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Rectangle Margin="-4" RadiusX="12" RadiusY="12" Stroke="#F4F4F5" StrokeThickness="2" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Background: the button. BorderBrush: what covers it under the mouse. -->
+        <Style TargetType="Button">
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="22,0" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#B9BAC0" />
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border CornerRadius="9" Background="{TemplateBinding Background}" />
+                            <Border x:Name="Over" CornerRadius="9" Background="{TemplateBinding BorderBrush}" Opacity="0" />
+                            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Opacity" Value=".09" /></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Over" Property="Opacity" Value=".18" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Caption" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#8E9097" />
+            <Setter Property="BorderBrush" Value="#2A2B2F" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="{TemplateBinding Background}">
+                            <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="{TemplateBinding Foreground}"
+                                  StrokeThickness="1.2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{Binding BorderBrush, RelativeSource={RelativeSource TemplatedParent}}" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".35" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#D6D7DB" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent">
+                            <Border x:Name="Track" Width="38" Height="22" CornerRadius="11" Background="#3A3B40" Margin="0,0,12,0">
+                                <Ellipse x:Name="Knob" Width="16" Height="16" Fill="#B9BAC0" HorizontalAlignment="Left" Margin="3,0" />
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#F4F4F5" />
+                                <Setter TargetName="Knob" Property="Fill" Value="#111214" />
+                                <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Geometry x:Key="Top">M9.91,17.31Q8,15 11,15L31,15Q34,15 35.91,17.31L48.09,32Q50,34.31 51.91,32L64.09,17.31Q66,15 69,15L89,15Q92,15 90.09,17.31L51.91,63.38Q50,65.69 48.09,63.38Z</Geometry>
+        <Geometry x:Key="Left">M31.59,56.53Q33.5,54.22 35.41,56.53L44.59,67.6Q46.5,69.91 44.59,72.22L35.91,82.69Q34,85 31,85L11,85Q8,85 9.91,82.69Z</Geometry>
+        <Geometry x:Key="Right">M90.09,82.69Q92,85 89,85L69,85Q66,85 64.09,82.69L55.41,72.22Q53.5,69.91 55.41,67.6L64.59,56.53Q66.5,54.22 68.41,56.53Z</Geometry>
+    </Grid.Resources>
+
+    <!-- The logo, which fills up during the installation -->
+    <Viewbox Width="300" Height="300" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,12,44,0">
+        <Canvas Width="100" Height="100">
+            <Path Fill="#000000" Data="M27 0H73A27 27 0 0 1 100 27V100H27A27 27 0 0 1 0 73V27A27 27 0 0 1 27 0Z" />
+            <Canvas Width="100" Height="100">
+                <Canvas.RenderTransform>
+                    <TransformGroup><ScaleTransform ScaleX=".66" ScaleY=".66" /><TranslateTransform X="17" Y="17" /></TransformGroup>
+                </Canvas.RenderTransform>
+                <Canvas Opacity=".14">
+                    <Path Data="{StaticResource Top}" Fill="#FFFFFF" />
+                    <Path Data="{StaticResource Left}" Fill="#FFFFFF" />
+                    <Path Data="{StaticResource Right}" Fill="#FFFFFF" />
+                </Canvas>
+                <Canvas x:Name="Lit" Width="100" Height="100">
+                    <Path x:Name="PartTop" Data="{StaticResource Top}" Fill="#FFFFFF"><Path.RenderTransform><TranslateTransform /></Path.RenderTransform></Path>
+                    <Path x:Name="PartLeft" Data="{StaticResource Left}" Fill="#ADADAD"><Path.RenderTransform><TranslateTransform /></Path.RenderTransform></Path>
+                    <Path x:Name="PartRight" Data="{StaticResource Right}" Fill="#666666"><Path.RenderTransform><TranslateTransform /></Path.RenderTransform></Path>
+                </Canvas>
+            </Canvas>
+        </Canvas>
+    </Viewbox>
+
+    <Grid Width="340" HorizontalAlignment="Left" Margin="44,84,0,44">
+        <StackPanel x:Name="Words" VerticalAlignment="Top">
+            <TextBlock x:Name="Heading" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="38" LineStackingStrategy="BlockLineHeight" />
+            <TextBlock x:Name="Message" FontSize="15" Foreground="#B9BAC0" TextWrapping="Wrap" LineHeight="22" LineStackingStrategy="BlockLineHeight" Margin="0,10,0,0" />
+            <TextBlock x:Name="Note" FontSize="13" Foreground="#8E9097" TextWrapping="Wrap" LineHeight="19" LineStackingStrategy="BlockLineHeight" Margin="0,14,0,0" />
+            <CheckBox x:Name="Option" HorizontalAlignment="Left" Margin="0,20,0,0" />
+        </StackPanel>
+
+        <StackPanel x:Name="Buttons" Orientation="Horizontal" VerticalAlignment="Bottom">
+            <Button x:Name="Main" IsDefault="True" Margin="0,0,8,0" />
+            <Button x:Name="Second" />
+        </StackPanel>
+        <TextBlock x:Name="Percent" FontSize="52" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="-2,0,0,-12" Typography.NumeralAlignment="Tabular" />
+    </Grid>
+
+    <TextBlock x:Name="Version" FontSize="12" Foreground="#8E9097" VerticalAlignment="Top" Margin="44,20,0,0" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Button x:Name="Minimize" Style="{StaticResource Caption}" Tag="M0,5.5H10" AutomationProperties.Name="Réduire" />
+        <Button x:Name="Quit" Style="{StaticResource Caption}" Tag="M0,0 10,10M10,0 0,10" BorderBrush="#C42B1C" AutomationProperties.Name="Fermer" />
+    </StackPanel>
+</Grid>

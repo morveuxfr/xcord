@@ -10,7 +10,7 @@ import { Logger } from "@utils/Logger";
 import type { Message } from "@vencord/discord-types";
 import { ChannelStore, NavigationRouter, useEffect, useState } from "@webpack/common";
 
-const logger = new Logger("xCord:Reminders", "#5865f2");
+const logger = new Logger("Vyx:Reminders", "#5865f2");
 const KEY = "xcord-reminders";
 const CHANGE_EVENT = "xcord-reminders-change";
 const CHECK_INTERVAL = 20_000;

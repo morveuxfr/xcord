@@ -31,7 +31,7 @@ function PatchNoteIcon({ kind }: { kind: PatchNoteKind }) {
 }
 
 export function shortVersion(version: string) {
-    return version.replace(/^1\.15\.19-xCord-/, "").replace(/@.*$/, "") || version;
+    return version.replace(/^1\.15\.19-\w+-/, "").replace(/@.*$/, "") || version;
 }
 
 export function useXcordUpdateState(): XcordUpdateState {
@@ -56,7 +56,7 @@ export function updateLabel(state: XcordUpdateState) {
 }
 
 export function statusLabel(state: XcordUpdateState) {
-    if (IS_WEB && !isPhoenix) return "xCord Web";
+    if (IS_WEB && !isPhoenix) return "Vyx Web";
     if (state.restartPending) return "Mise à jour installée. Redémarre pour l'appliquer.";
     if (state.installing) return "Téléchargement…";
     if (state.checking) return "Vérification…";
@@ -64,7 +64,7 @@ export function statusLabel(state: XcordUpdateState) {
     if (!state.status) return "Pas encore vérifié.";
     if (!state.status.supported) return "Cette installation ne gère pas les mises à jour automatiques.";
     if (state.status.available) return `Version ${shortVersion(state.status.remoteVersion)} disponible`;
-    return "xCord est à jour";
+    return "Vyx est à jour";
 }
 
 export function UpdatePanel() {
@@ -77,7 +77,7 @@ export function UpdatePanel() {
 
         try {
             const started = await VencordNative.native.runInstaller();
-            showNotice({ message: started ? "Réparation xCord lancée." : "Installateur xCord introuvable." });
+            showNotice({ message: started ? "Réparation Vyx lancée." : "Installateur Vyx introuvable." });
         } catch (error) {
             showNotice({ message: `Réparation impossible : ${String(error)}` });
         }

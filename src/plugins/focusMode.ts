@@ -18,7 +18,7 @@ let active = false;
 function apply() {
     const settings = pluginSettings<Record<typeof PARTS[number], boolean>>("FocusMode");
     for (const part of PARTS)
-        document.documentElement.classList.toggle(`xcord-focus-${part}`, active && settings[part]);
+        document.documentElement.toggleAttribute(`data-xcord-focus-${part}`, active && settings[part]);
 }
 
 // Not saved: after a restart the whole interface is always there.

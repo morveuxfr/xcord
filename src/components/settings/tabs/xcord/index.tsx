@@ -83,7 +83,7 @@ function Overview() {
             <header className="xc-hero">
                 <XCordMark width={56} height={56} />
                 <div>
-                    <h2>xCord</h2>
+                    <h2>Vyx</h2>
                     <p>
                         {[
                             `Version ${shortVersion(XCORD_PATCH_NOTES.version)}`,
@@ -130,7 +130,7 @@ function Shortcuts() {
                 <Tile Icon={LogIcon} label="Journal des notifications" onClick={openNotificationLogModal} />
                 <Tile Icon={PaintbrushIcon} label="Modifier le CSS" onClick={() => void VencordNative.quickCss.openEditor()} />
                 {!IS_WEB && <Tile Icon={FolderIcon} label="Dossier de données" onClick={() => void VencordNative.settings.openFolder()} />}
-                <Tile Icon={RestartIcon} label="Relancer xCord" onClick={relaunch} />
+                <Tile Icon={RestartIcon} label="Relancer Vyx" onClick={relaunch} />
             </div>
         </Section>
     );
@@ -184,7 +184,7 @@ function WindowSection() {
             <Rows>
                 <SwitchRow
                     title="Lancer avec Windows"
-                    description="xCord démarre en arrière-plan, à côté de l'horloge"
+                    description="Vyx démarre en arrière-plan, à côté de l'horloge"
                     value={state.autostart}
                     onChange={() => askPhoenix("autostart")}
                 />
@@ -218,17 +218,17 @@ function IdentitySection() {
     return (
         <Section
             title="Identité"
-            description={`Ce que les autres voient de xCord sur ton profil. Badge ${status.marked ? "visible" : "masqué"}, statut ${status.active ? "affiché" : "non affiché"}.`}
+            description={`Ce que les autres voient de Vyx sur ton profil. Badge ${status.marked ? "visible" : "masqué"}, statut ${status.active ? "affiché" : "non affiché"}.`}
         >
             <Rows>
                 <SwitchRow
-                    title="Badge xCord"
-                    description="Les autres utilisateurs de xCord voient un badge sur ton profil. Ajoute une marque invisible à ton statut Discord"
+                    title="Badge Vyx"
+                    description="Les autres utilisateurs de Vyx voient un badge sur ton profil. Ajoute une marque invisible à ton statut Discord"
                     value={settings.xcordStatusBadge}
                     onChange={value => { settings.xcordStatusBadge = value; }}
                 />
                 <SwitchRow
-                    title="Statut xCord"
+                    title="Statut Vyx"
                     description="Affiche un texte de ton choix dans ton statut. Ton statut d'avant revient si tu désactives"
                     value={settings.xcordRpcEnabled}
                     onChange={value => { settings.xcordRpcEnabled = value; }}
@@ -252,14 +252,14 @@ function AnnouncementsSection() {
         <Section title="Annonces">
             <Rows>
                 <SwitchRow
-                    title="Annonces xCord"
-                    description="Affiche les messages envoyés à tous les utilisateurs de xCord"
+                    title="Annonces Vyx"
+                    description="Affiche les messages envoyés à tous les utilisateurs de Vyx"
                     value={settings.announcementsEnabled}
                     onChange={value => { settings.announcementsEnabled = value; }}
                 />
                 <Row
                     title="Adresse des annonces"
-                    description="Le lien https:// où xCord lit les annonces"
+                    description="Le lien https:// où Vyx lit les annonces"
                     below={(
                         <CheckedTextInput
                             initialValue={settings.announcementsUrl}
@@ -268,7 +268,7 @@ function AnnouncementsSection() {
                         />
                     )}
                 />
-                <Row title="Revoir les annonces" description="Recharge xCord et affiche de nouveau celles que tu as déjà lues">
+                <Row title="Revoir les annonces" description="Recharge Vyx et affiche de nouveau celles que tu as déjà lues">
                     <Button size="small" variant="secondary" onClick={() => void clearSeenAnnouncements().then(() => location.reload())}>Revoir</Button>
                 </Row>
             </Rows>

@@ -10,3 +10,21 @@
 .xcord-message-deleted [class*="buttons"] {
     display: none;
 }
+
+.xcord-old-texts { display: grid; gap: 2px; margin-top: 2px; }
+
+.xcord-old-text {
+    padding-left: 8px;
+    border-left: 2px solid var(--border-strong, var(--border-subtle));
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    white-space: break-spaces;
+}
+
+.xcord-old-text-label {
+    margin-right: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}

@@ -49,7 +49,7 @@ function StatusMenu({ current, close }: { current: string; close(): void; }) {
         try {
             await setStatus({ nextStatus: id, durationMillis: minutes ? minutes * MINUTE : undefined });
         } catch (error) {
-            new Logger("xCord:Dock").error("Impossible de changer le statut", error);
+            new Logger("Vyx:Dock").error("Impossible de changer le statut", error);
             showToast({ text: "Discord n'a pas changé ton statut", variant: "critical" });
             return;
         }
@@ -69,6 +69,14 @@ function StatusMenu({ current, close }: { current: string; close(): void; }) {
         </>
     );
 }
+
+/** Two stacked sheets, the lower one lighter like in the logo. */
+const DockIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
+        <path d="M12 3.5 21 8.7 12 13.9 3 8.7 12 3.5Z" />
+        <path d="m3.5 14.7 8.5 4.9 8.5-4.9" strokeOpacity=".5" />
+    </svg>
+);
 
 const VIEWS = { profiles: "Profils", replies: "Réponses prêtes", status: "Statut" };
 
@@ -119,7 +127,7 @@ export function WidgetsButton({ Button }: { Button: ComponentType<any>; }) {
 
     return (
         <span ref={ref} className="xcord-widgets-btn">
-            <Button tooltip="Widgets xCord" selected={open} onClick={() => setOpen(!open)} icon={() => <Icon d={Icons.profile} />} />
+            <Button tooltip="Widgets Vyx" selected={open} onClick={() => setOpen(!open)} icon={DockIcon} />
             {open && ref.current && <PopMenu anchor={ref.current} onClose={() => setOpen(false)}><Menu close={() => setOpen(false)} /></PopMenu>}
         </span>
     );

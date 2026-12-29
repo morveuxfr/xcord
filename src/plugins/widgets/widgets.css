@@ -248,7 +248,7 @@ i[data-status="streaming"] { background: #9147ff; }
 .xcord-splink strong { color: var(--text-strong); font-size: 15px; font-weight: 600; }
 .xcord-splink > div > span { color: var(--text-muted); }
 .xcord-w-btn.xcord-splink-play { background: #1ed760; color: #000; }
-:has(> .xcord-splink) [class*="embedSpotify_"] { display: none; }
+[data-xcord-splink] [class*="embedSpotify_"] { display: none; }
 
 /* Unread progress */
 .xcord-reading { position: fixed; z-index: 5; height: 2px; pointer-events: none; }
@@ -257,4 +257,4 @@ i[data-status="streaming"] { background: #9147ff; }
 
 @media (prefers-reduced-motion: reduce) { .xcord-reading-done { transition: none; } }
 
-.xcord-blurred :is(.xcord-w[aria-label="Dernier message privé"], .xcord-notes) { filter: blur(8px); }
+[data-xcord-blurred] :is(.xcord-w[aria-label="Dernier message privé"], .xcord-notes) { filter: blur(8px); }
