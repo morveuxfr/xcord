@@ -10,7 +10,7 @@ import { addMemberListDecorator, removeMemberListDecorator } from "@api/MemberLi
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
 import { ModalSize, openModal } from "@utils/modal";
-import type { User } from "@vencord/discord-types";
+import type { RenderModalProps, User } from "@vencord/discord-types";
 import { Menu, React, Tooltip, useState } from "@webpack/common";
 
 import { definePlugin } from "./types";
@@ -65,11 +65,11 @@ function NoteBadge({ userId }: { userId: string; }) {
     );
 }
 
-function NoteModal({ user, onClose }: { user: User; onClose(): void; }) {
+function NoteModal({ user, transitionState, onClose }: RenderModalProps & { user: User; }) {
     const [value, setValue] = useState(notes[user.id] ?? "");
 
     return (
-        <Modal size={ModalSize.SMALL} className="xcord-note-modal">
+        <Modal transitionState={transitionState} size={ModalSize.SMALL} className="xcord-note-modal">
             <ModalTitle>
                 <Heading>Note sur {user.username}</Heading>
             </ModalTitle>
@@ -113,7 +113,7 @@ const patch: NavContextMenuPatchCallback = (children, props: { user?: User; }) =
             <Menu.MenuItem
                 id="xcord-user-note"
                 label={notes[user.id] ? "Modifier ma note" : "Ajouter une note"}
-                action={() => openModal(modalProps => <NoteModal user={user} onClose={modalProps.onClose} />)}
+                action={() => openModal(modalProps => <NoteModal {...modalProps} user={user} />)}
             />
         </Menu.MenuGroup>
     );

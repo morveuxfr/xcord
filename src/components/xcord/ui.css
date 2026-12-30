@@ -115,6 +115,10 @@
 }
 
 .xc-form { display: grid; gap: 12px; }
+.theme-dark .xc-input { color-scheme: dark; }
+
+/* Discord gives its windows a minimum height, too much for a single field. */
+.xcord-compact.xcord-compact { min-height: 0; padding-bottom: 16px; }
 .xc-form textarea.xc-input { min-height: 96px; font-family: inherit; font-size: 15px; }
 
 .xc-page .xc-empty {

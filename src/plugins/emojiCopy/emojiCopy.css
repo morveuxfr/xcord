@@ -1,0 +1,15 @@
+.xcord-copy-row { display: flex; align-items: center; gap: 12px; }
+.xcord-copy-row label { display: grid; flex: 1; gap: 6px; min-width: 0; color: var(--text-default); font-size: 14px; }
+
+.xcord-copy-preview {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: var(--background-mod-subtle);
+    font-size: 32px;
+}
+
+.xcord-copy-preview img { width: 48px; height: 48px; object-fit: contain; }

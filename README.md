@@ -76,7 +76,7 @@ Mentions, messages privés, demandes d'amis, invitations et rappels sont réunis
 | **Réponses prêtes** | Tes textes fréquents, insérés en un clic. |
 | **Messages supprimés et modifiés** | Garde un moment les messages supprimés, en rouge, et l'ancien texte des messages modifiés. |
 | **Alertes de mots-clés** | Te prévient quand un mot choisi apparaît sur l'un de tes serveurs. |
-| **Copier un emoji** | Clic droit sur un emoji pour l'ajouter à un autre de tes serveurs. |
+| **Copier emojis, autocollants et sons** | Clic droit pour les ajouter à un autre de tes serveurs. Une image peut aussi devenir un emoji. |
 | **Message brut** | Affiche et copie le texte d'origine d'un message. |
 
 </details>

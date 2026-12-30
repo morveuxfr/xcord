@@ -8,7 +8,7 @@ import { addMessagePopoverButton, removeMessagePopoverButton } from "@api/Messag
 import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
 import { ModalSize, openModal } from "@utils/modal";
-import type { Message } from "@vencord/discord-types";
+import type { Message, RenderModalProps } from "@vencord/discord-types";
 import { React, showToast, useState } from "@webpack/common";
 
 import { definePlugin } from "./types";
@@ -29,7 +29,7 @@ function copy(label: string, value: string) {
         .catch(() => showToast({ text: "Copie impossible", variant: "critical" }));
 }
 
-function RawModal({ message, onClose }: { message: Message; onClose(): void; }) {
+function RawModal({ message, transitionState, onClose }: RenderModalProps & { message: Message; }) {
     const [tab, setTab] = useState<"content" | "json">("content");
 
     const shown = tab === "content"
@@ -37,7 +37,7 @@ function RawModal({ message, onClose }: { message: Message; onClose(): void; }) 
         : JSON.stringify(message, null, 2);
 
     return (
-        <Modal size={ModalSize.LARGE} className="xcord-raw-modal">
+        <Modal transitionState={transitionState} size={ModalSize.LARGE} className="xcord-raw-modal">
             <ModalTitle>
                 <Heading>Source du message</Heading>
             </ModalTitle>
@@ -73,7 +73,7 @@ export default definePlugin({
             label: "Voir la source",
             icon: RawIcon,
             onClick: () => openModal(props => (
-                <RawModal message={message} onClose={props.onClose} />
+                <RawModal {...props} message={message} />
             ))
         }), RawIcon);
     },

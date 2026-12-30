@@ -10,7 +10,7 @@ import { Button } from "@components/Button";
 import { Heading } from "@components/Heading";
 import { ClockIcon } from "@components/Icons";
 import { ModalSize, openModal } from "@utils/modal";
-import type { Message } from "@vencord/discord-types";
+import type { Message, RenderModalProps } from "@vencord/discord-types";
 import { Menu, moment, React, showToast, useState } from "@webpack/common";
 
 import { definePlugin } from "./types";
@@ -27,13 +27,13 @@ async function remind(message: Message, at: number) {
 
 const inputValue = (at: number) => moment(at).format("YYYY-MM-DDTHH:mm");
 
-function TimeModal({ onPick, onClose }: { onPick(at: number): void; onClose(): void; }) {
+function TimeModal({ onPick, transitionState, onClose }: RenderModalProps & { onPick(at: number): void; }) {
     const [value, setValue] = useState(() => inputValue(Date.now() + HOUR));
     const at = new Date(value).getTime();
     const valid = at > Date.now();
 
     return (
-        <Modal size={ModalSize.SMALL}>
+        <Modal transitionState={transitionState} size={ModalSize.SMALL} className="xcord-compact">
             <ModalTitle><Heading>Me le rappeler</Heading></ModalTitle>
             <ModalBody>
                 <form
@@ -65,7 +65,7 @@ function TimeModal({ onPick, onClose }: { onPick(at: number): void; onClose(): v
 }
 
 export function openTimePicker(onPick: (at: number) => void) {
-    openModal(props => <TimeModal onPick={onPick} onClose={props.onClose} />);
+    openModal(props => <TimeModal {...props} onPick={onPick} />);
 }
 
 const menuPatch: NavContextMenuPatchCallback = (children, { message }: { message?: Message; }) => {

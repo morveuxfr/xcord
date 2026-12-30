@@ -11,7 +11,7 @@ import { Heading } from "@components/Heading";
 import { fold } from "@components/xcord/ui";
 import { openPrivateChannel } from "@utils/discord";
 import { ModalSize, openModal } from "@utils/modal";
-import type { Activity } from "@vencord/discord-types";
+import type { Activity, RenderModalProps } from "@vencord/discord-types";
 import { ChannelStore, PresenceStore, RelationshipStore, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 import { definePlugin } from "../types";
@@ -54,7 +54,7 @@ function useOnline() {
 
 const useCardState = (): CardState => "ready";
 
-function FriendPicker({ onClose }: { onClose(): void; }) {
+function FriendPicker({ transitionState, onClose }: RenderModalProps) {
     const [query, setQuery] = useState("");
     const { xcordFavoriteFriends: favorites } = useSettings(["xcordFavoriteFriends"]);
     const friends = RelationshipStore.getFriendIDs()
@@ -63,7 +63,7 @@ function FriendPicker({ onClose }: { onClose(): void; }) {
         .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "fr"));
 
     return (
-        <Modal size={ModalSize.SMALL}>
+        <Modal transitionState={transitionState} size={ModalSize.SMALL}>
             <ModalTitle><Heading>Amis à suivre</Heading></ModalTitle>
             <ModalBody>
                 <div className="xcord-friends-picker">
@@ -114,7 +114,7 @@ function Card() {
         <section className="xcord-w" aria-label="Amis en ligne">
             <div className="xcord-w-head">
                 <span>{chosen ? "Amis suivis en ligne" : "Amis récents en ligne"} · {online.length}</span>
-                <IconButton d={Icons.edit} label="Choisir les amis à suivre" onClick={() => openModal(props => <FriendPicker onClose={props.onClose} />)} />
+                <IconButton d={Icons.edit} label="Choisir les amis à suivre" onClick={() => openModal(props => <FriendPicker {...props} />)} />
             </div>
             {online.slice(0, SHOWN_FRIENDS).map(id => <Friend key={id} id={id} />)}
             {!online.length && <p className="xcord-w-empty">Personne en ligne pour l'instant.</p>}

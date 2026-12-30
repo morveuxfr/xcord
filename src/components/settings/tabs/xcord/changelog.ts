@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-Vyx-r54",
+    version: "1.15.19-Vyx-r55",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -34,8 +34,8 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             label: "Ajouts",
             notes: [
                 {
-                    title: "Copier un emoji",
-                    detail: "Clic droit sur un emoji, puis « Copier l'emoji vers » : il s'ajoute à un autre de tes serveurs, si tu as le droit d'y créer des emojis."
+                    title: "Copier emojis, autocollants et sons",
+                    detail: "Clic droit sur un emoji, un autocollant ou un son du soundboard, choisis le serveur, puis le nom. Une image du chat peut aussi devenir un emoji, réduite toute seule."
                 },
                 {
                     title: "xCord devient Vyx",
@@ -213,6 +213,10 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             kind: "fixed",
             label: "Corrections",
             notes: [
+                {
+                    title: "Petites fenêtres invisibles",
+                    detail: "L'heure d'un rappel, une note, un avatar en grand, la source d'un message, une catégorie de MP et les amis à suivre s'ouvraient sans s'afficher."
+                },
                 {
                     title: "Flou automatique, fond d'écran et mode concentration",
                     detail: "Ils ne sautent plus quand tu changes de fenêtre ou que tu appuies sur une touche."

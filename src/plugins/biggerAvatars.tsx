@@ -7,7 +7,7 @@
 import { addContextMenuPatch, type NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { Button } from "@components/Button";
 import { ModalSize, openModal } from "@utils/modal";
-import type { User } from "@vencord/discord-types";
+import type { RenderModalProps, User } from "@vencord/discord-types";
 import { Menu, React } from "@webpack/common";
 
 import { definePlugin } from "./types";
@@ -27,9 +27,9 @@ function bannerUrl(user: User, size: number) {
     return `https://cdn.discordapp.com/banners/${user.id}/${user.banner}.${extension}?size=${size}`;
 }
 
-function MediaModal({ title, url, onClose }: { title: string; url: string; onClose(): void; }) {
+function MediaModal({ title, url, transitionState, onClose }: RenderModalProps & { title: string; url: string; }) {
     return (
-        <Modal size={ModalSize.DYNAMIC} className="xcord-media-modal">
+        <Modal transitionState={transitionState} size={ModalSize.DYNAMIC} className="xcord-media-modal">
             <ModalBody>
                 <img className="xcord-media-image" src={url} alt={title} />
                 <div className="xcord-media-actions">
@@ -44,7 +44,7 @@ function MediaModal({ title, url, onClose }: { title: string; url: string; onClo
 }
 
 function open(title: string, url: string) {
-    openModal(props => <MediaModal title={title} url={url} onClose={props.onClose} />);
+    openModal(props => <MediaModal {...props} title={title} url={url} />);
 }
 
 const patch: NavContextMenuPatchCallback = (children, props: { user?: User; }) => {
