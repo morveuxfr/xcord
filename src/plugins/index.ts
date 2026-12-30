@@ -19,6 +19,7 @@ import clearUrls from "./clearUrls";
 import commandPalette from "./commandPalette";
 import contextMenuApi from "./contextMenuApi";
 import doubleClick from "./doubleClick";
+import emojiCopy from "./emojiCopy";
 import focusMode from "./focusMode";
 import glass from "./glass";
 import imageZoom from "./imageZoom";
@@ -66,6 +67,7 @@ const definitions: PluginDefinition[] = [
     clearUrls,
     keywordRadar,
     reminders,
+    emojiCopy,
     backOnline,
     spotifyPlayer,
     translate,

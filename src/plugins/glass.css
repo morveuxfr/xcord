@@ -31,6 +31,12 @@
     backdrop-filter: blur(20px) saturate(1.5);
 }
 
+/* A submenu lives inside its menu, where the browser cannot blur what is behind it. */
+[data-xcord-glass] [role="menu"] [role="menu"] {
+    background: var(--background-surface-high);
+    backdrop-filter: none;
+}
+
 [data-xcord-glass] section[class*="panels_"] {
     box-shadow: inset 0 1px 0 var(--xcord-glass-edge);
 }

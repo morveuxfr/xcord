@@ -25,7 +25,7 @@ export interface PatchRelease {
 }
 
 export const XCORD_PATCH_NOTES: PatchRelease = {
-    version: "1.15.19-Vyx-r53",
+    version: "1.15.19-Vyx-r54",
     title: "Patch notes",
     summary: "Toutes les nouveautés, corrections et changements de sécurité de la build actuelle.",
     groups: [
@@ -33,6 +33,10 @@ export const XCORD_PATCH_NOTES: PatchRelease = {
             kind: "added",
             label: "Ajouts",
             notes: [
+                {
+                    title: "Copier un emoji",
+                    detail: "Clic droit sur un emoji, puis « Copier l'emoji vers » : il s'ajoute à un autre de tes serveurs, si tu as le droit d'y créer des emojis."
+                },
                 {
                     title: "xCord devient Vyx",
                     detail: "Nouveau nom et nouveau logo, partout. Tes réglages, tes thèmes et ta connexion ne changent pas."

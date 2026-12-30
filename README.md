@@ -16,7 +16,7 @@ Windows 10 et 11 · Gratuit · En français
 
 ## Aperçu
 
-Vyx s'ajoute au Discord déjà installé sur ton PC. Il apporte 38 plugins et une interface plus claire ; ton compte, tes
+Vyx s'ajoute au Discord déjà installé sur ton PC. Il apporte 39 plugins et une interface plus claire ; ton compte, tes
 serveurs et tes messages ne changent pas.
 
 <img src="assets/page/apercu.png" alt="Vyx ouvert sur un serveur : lecteur Spotify à gauche, message privé en petite fenêtre à droite">
@@ -76,6 +76,7 @@ Mentions, messages privés, demandes d'amis, invitations et rappels sont réunis
 | **Réponses prêtes** | Tes textes fréquents, insérés en un clic. |
 | **Messages supprimés et modifiés** | Garde un moment les messages supprimés, en rouge, et l'ancien texte des messages modifiés. |
 | **Alertes de mots-clés** | Te prévient quand un mot choisi apparaît sur l'un de tes serveurs. |
+| **Copier un emoji** | Clic droit sur un emoji pour l'ajouter à un autre de tes serveurs. |
 | **Message brut** | Affiche et copie le texte d'origine d'un message. |
 
 </details>
