@@ -5,6 +5,13 @@ Pour une image, glisse-la dans l'éditeur de GitHub ou colle-la avec Ctrl + V.
 Vyx l'affiche tout seul, sans mise à jour à faire. Compte jusqu'à 30 minutes.
 -->
 
+## Vyx r55 : autocollants, sons et images 30/12/2026
+
+- **Autocollants et soundboard** : clic droit, puis « Copier l'autocollant vers » ou « Copier le son vers », et choisis le serveur.
+- **Image en emoji** : clic droit sur une image du chat, puis « En faire un emoji sur ». Vyx la réduit tout seul.
+- **Choix du nom** : une petite fenêtre montre l'aperçu et te laisse changer le nom avant d'ajouter.
+- **Correction** : plusieurs petites fenêtres de Vyx s'ouvraient sans s'afficher, comme l'heure d'un rappel ou un avatar en grand.
+
 ## Vyx r54 : copie tes emojis 30/12/2026
 
 - **Copier un emoji** : clic droit sur un emoji, puis « Copier l'emoji vers », et choisis le serveur. Ça marche dans les messages, les réactions et le sélecteur d'emojis. Il faut avoir le droit de créer des emojis sur ce serveur.

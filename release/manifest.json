@@ -1,5 +1,5 @@
 {
-    "version": "1.15.19-Vyx-r54@local",
+    "version": "1.15.19-Vyx-r55@local",
     "files": [
         {
             "name": "patcher.js",
@@ -14,17 +14,17 @@
         {
             "name": "renderer.js",
             "dest": "dist/renderer.js",
-            "sha256": "2932d624bf0c99775bffae1d9ce61771a7ab0b9db1c8d1b980e1127931865c93"
+            "sha256": "be6034a1a39d344bd828d87cc9126996ced9bb8fc4c55657d7aa04a2b636314c"
         },
         {
             "name": "renderer.css",
             "dest": "dist/renderer.css",
-            "sha256": "c7241d8b05832c37805e255e1bde50dbbbe576812e0ac008f5e15fc796ba5b73"
+            "sha256": "99fa2fb6c53a6c8ca97220bbf35f04ec81602a0b1c4b4162ec04bdf33811f6d8"
         },
         {
             "name": "version.txt",
             "dest": "dist/version.txt",
-            "sha256": "2cc9632317677573f043161b15f9817e7606618148ee8c337e408005b572276d"
+            "sha256": "cc0d42c317536de6bef10a121f4d6083693fd791e0514239345ca0d25e235ca5"
         }
     ]
 }
